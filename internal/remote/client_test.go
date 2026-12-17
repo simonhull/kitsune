@@ -17,17 +17,11 @@ import (
 // secret is a key that must never appear in an error.
 const secret = "k3y-th4t-must-n0t-leak"
 
-// memory answers requests in memory with h, for a synctest bubble.
-type memory struct{ h http.Handler }
-
-func (m memory) RoundTrip(req *http.Request) (*http.Response, error) {
-	rec := httptest.NewRecorder()
-	m.h.ServeHTTP(rec, req)
-	return rec.Result(), nil
-}
-
-func client(h http.HandlerFunc, o *remote.Options) *remote.Client {
-	o.HTTP = &http.Client{Transport: memory{h}}
+// client returns a client whose every request h answers over an in-memory
+// network, which a synctest bubble's clock can run over.
+func client(t *testing.T, h http.HandlerFunc, o *remote.Options) *remote.Client {
+	t.Helper()
+	o.HTTP = httptest.NewTestServer(t, h).Client()
 	return remote.New(*o)
 }
 
@@ -45,7 +39,7 @@ func TestStatusesAreSentinels(t *testing.T) {
 		{http.StatusServiceUnavailable, remote.ErrUnavailable},
 		{http.StatusTooManyRequests, remote.ErrUnavailable},
 	} {
-		cl := client(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(c.status) }, &remote.Options{Retries: -1})
+		cl := client(t, func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(c.status) }, &remote.Options{Retries: -1})
 		_, err := cl.Get(t.Context(), "k", "http://service.test/a?api_key="+secret, nil)
 		if !errors.Is(err, c.want) {
 			t.Errorf("%d: %v, want %v", c.status, err, c.want)
@@ -78,11 +72,11 @@ func (failing) RoundTrip(*http.Request) (*http.Response, error) {
 
 func TestBodiesAreCapped(t *testing.T) {
 	t.Parallel()
-	c := client(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(make([]byte, 101)) }, &remote.Options{MaxBody: 100})
+	c := client(t, func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(make([]byte, 101)) }, &remote.Options{MaxBody: 100})
 	if _, err := c.Get(t.Context(), "k", "http://service.test/", nil); !errors.Is(err, remote.ErrTooLarge) {
 		t.Errorf("err = %v, want too large", err)
 	}
-	c = client(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(make([]byte, 100)) }, &remote.Options{MaxBody: 100})
+	c = client(t, func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(make([]byte, 100)) }, &remote.Options{MaxBody: 100})
 	if body, err := c.Get(t.Context(), "k", "http://service.test/", nil); err != nil || len(body) != 100 {
 		t.Errorf("at the cap: %d bytes, %v", len(body), err)
 	}
@@ -94,7 +88,7 @@ func TestBusyIsAskedAgainAfterRetryAfter(t *testing.T) {
 		var mu sync.Mutex
 		var at []time.Duration
 		start := time.Now()
-		c := client(func(w http.ResponseWriter, r *http.Request) {
+		c := client(t, func(w http.ResponseWriter, r *http.Request) {
 			mu.Lock()
 			defer mu.Unlock()
 			at = append(at, time.Since(start))
@@ -125,7 +119,7 @@ func TestBusyIsAskedAgainAfterRetryAfter(t *testing.T) {
 func TestALongRetryAfterEndsTheRequest(t *testing.T) {
 	t.Parallel()
 	var calls atomic.Int32
-	c := client(func(w http.ResponseWriter, _ *http.Request) {
+	c := client(t, func(w http.ResponseWriter, _ *http.Request) {
 		calls.Add(1)
 		w.Header().Set("Retry-After", "3600")
 		w.WriteHeader(http.StatusTooManyRequests)
@@ -142,7 +136,7 @@ func TestPeopleGoBeforeBackgroundWork(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		var mu sync.Mutex
 		var order []string
-		c := client(func(_ http.ResponseWriter, r *http.Request) {
+		c := client(t, func(_ http.ResponseWriter, r *http.Request) {
 			mu.Lock()
 			order = append(order, r.URL.Path)
 			mu.Unlock()
@@ -165,7 +159,7 @@ func TestOneKeyIsAskedOnce(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		var calls atomic.Int32
-		c := client(func(w http.ResponseWriter, _ *http.Request) {
+		c := client(t, func(w http.ResponseWriter, _ *http.Request) {
 			calls.Add(1)
 			_, _ = w.Write([]byte("x"))
 		}, &remote.Options{Gate: remote.NewGate(time.Second)})
@@ -191,17 +185,18 @@ func TestOneKeyIsAskedOnce(t *testing.T) {
 // the request instead of asking again forever.
 func TestATimeoutIsUnavailable(t *testing.T) {
 	t.Parallel()
-	slow := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
-		select {
-		case <-r.Context().Done():
-		case <-time.After(5 * time.Second):
+	synctest.Test(t, func(t *testing.T) {
+		slow := httptest.NewTestServer(t, http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+			select {
+			case <-r.Context().Done():
+			case <-time.After(5 * time.Second):
+			}
+		}))
+		hc := slow.Client()
+		hc.Timeout = 50 * time.Millisecond
+		_, err := remote.New(remote.Options{HTTP: hc}).Get(t.Context(), "k", "http://service.test/", nil)
+		if !errors.Is(err, remote.ErrUnavailable) {
+			t.Errorf("err = %v, want unavailable", err)
 		}
-	}))
-	t.Cleanup(slow.Close)
-	hc := slow.Client()
-	hc.Timeout = 50 * time.Millisecond
-	_, err := remote.New(remote.Options{HTTP: hc}).Get(t.Context(), "k", slow.URL, nil)
-	if !errors.Is(err, remote.ErrUnavailable) {
-		t.Errorf("err = %v, want unavailable", err)
-	}
+	})
 }
