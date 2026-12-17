@@ -82,8 +82,10 @@
 			class:open
 			aria-label={`Why ${title} came up: ${line}`}
 			aria-expanded={open}
-			onclick={show}>{line}</button
+			onclick={show}
 		>
+			{line}
+		</button>
 		{#if open}
 			<div
 				class="pop"
@@ -106,10 +108,10 @@
 				{#each whyFactors(why) as f (f.name)}
 					<div class="factor">
 						<span>{f.name}</span>
-						<span class="track"
-							><span class="fill" class:lifts={f.lifts} style:width={`${String(f.bar * 100)}%`}
-							></span></span
-						>
+						<span class="track">
+							<span class="fill" class:lifts={f.lifts} style:width={`${String(f.bar * 100)}%`}
+							></span>
+						</span>
 						<span class="times">{f.times}</span>
 					</div>
 				{/each}

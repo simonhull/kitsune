@@ -29,9 +29,9 @@
 
 {#snippet face()}
 	{#if thumb === null}
-		<span class="initial" style:background={own.ground} style:color={own.ink}
-			>{initialOf(name)}</span
-		>
+		<span class="initial" style:background={own.ground} style:color={own.ink}>
+			{initialOf(name)}
+		</span>
 	{:else if thumb !== undefined}
 		<Picture image={thumb} kind="thumb" box={size * 1.25} {lazy} />
 	{/if}
@@ -40,9 +40,9 @@
 {#if slot === undefined}
 	<span class="thumb" aria-hidden="true" style:--size={`${String(size)}px`}>{@render face()}</span>
 {:else}
-	<span class="thumb" aria-hidden="true" style:--size={`${String(size)}px`} use:morph={params}
-		>{@render face()}</span
-	>
+	<span class="thumb" aria-hidden="true" style:--size={`${String(size)}px`} use:morph={params}>
+		{@render face()}
+	</span>
 {/if}
 
 <style>

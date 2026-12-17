@@ -152,9 +152,9 @@
 						? 'The album or that release is gone.'
 						: 'That release can’t be read just now. Go back and pick it again in a moment.'}
 				</p>
-				<button type="button" class="ghost" onclick={() => matchSheet.back()}
-					>Back to the releases</button
-				>
+				<button type="button" class="ghost" onclick={() => matchSheet.back()}>
+					Back to the releases
+				</button>
 			</div>
 		{:else}
 			<p class="asking" role="status">

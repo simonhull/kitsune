@@ -278,14 +278,14 @@
 </script>
 
 {#snippet grip()}
-	<svg class="grip" width="5" height="9" viewBox="0 0 5 9" aria-hidden="true"
-		><circle cx="1" cy="1" r="0.9"></circle><circle cx="4" cy="1" r="0.9"></circle><circle
+	<svg class="grip" width="5" height="9" viewBox="0 0 5 9" aria-hidden="true">
+		<circle cx="1" cy="1" r="0.9"></circle><circle cx="4" cy="1" r="0.9"></circle><circle
 			cx="1"
 			cy="4.5"
 			r="0.9"
 		></circle><circle cx="4" cy="4.5" r="0.9"></circle><circle cx="1" cy="8" r="0.9"
-		></circle><circle cx="4" cy="8" r="0.9"></circle></svg
-	>
+		></circle><circle cx="4" cy="8" r="0.9"></circle>
+	</svg>
 {/snippet}
 
 <div
@@ -340,8 +340,10 @@
 				}}
 				onkeydown={(event) => {
 					onkeydown(event, id);
-				}}>{headOf(id)}</span
+				}}
 			>
+				{headOf(id)}
+			</span>
 			{#if column !== undefined && range !== undefined && onresize !== undefined}
 				<!--
 					A divider at its right edge: drag, double-click to fit, or the arrows. A focusable
@@ -380,8 +382,10 @@
 		tabindex="0"
 		onkeydown={(event) => {
 			onkeydown(event);
-		}}>TIME</span
+		}}
 	>
+		TIME
+	</span>
 	<span class="chip-cell">
 		{#if hiddenCount > 0}
 			<button
@@ -391,8 +395,10 @@
 				onclick={(event) => {
 					const { right, bottom } = event.currentTarget.getBoundingClientRect();
 					openMenu(right - 320, bottom + 6);
-				}}>+{hiddenCount}</button
+				}}
 			>
+				+{hiddenCount}
+			</button>
 		{/if}
 	</span>
 </div>

@@ -130,28 +130,29 @@
 			data-morph-headline
 			aria-label={`${group.title}.`}
 		>
-			<span class="said" use:morph={{ id: `title:${group.key}`, slot: 'hero', kind: 'title' }}
-				>{group.title}</span
-			><span class="dot">.</span>
+			<span class="said" use:morph={{ id: `title:${group.key}`, slot: 'hero', kind: 'title' }}>
+				{group.title}
+			</span><span class="dot">.</span>
 		</h1>
 		<span class="evidence">
-			<span class="chip mono" class:sure={group.confidence !== 'probably'}
-				>{chipWords(group.confidence)}</span
-			>
-			<span class="words mono"
-				>{evidenceWords(
+			<span class="chip mono" class:sure={group.confidence !== 'probably'}>
+				{chipWords(group.confidence)}
+			</span>
+			<span class="words mono">
+				{evidenceWords(
 					group.confidence,
 					group.artist,
 					group.copies.map((c) => c.durationMs)
-				)}</span
-			>
+				)}
+			</span>
 		</span>
 	</div>
 	{#if group.pair !== undefined}
 		<p class="pair-note mono">
 			ONE OF AN ALBUM PAIR ·
-			<a href={resolve('/server/duplicates/[group]', { group: group.pair })}>COMPARE THE ALBUMS ›</a
-			>
+			<a href={resolve('/server/duplicates/[group]', { group: group.pair })}>
+				COMPARE THE ALBUMS ›
+			</a>
 		</p>
 	{/if}
 
@@ -205,18 +206,19 @@
 					onclick={() => {
 						confirming = true;
 					}}
-					>{others.length === 1
+				>
+					{others.length === 1
 						? `Keep ${keeperName}, trash the other`
-						: `Keep ${keeperName}, trash the others`}</button
-				>
+						: `Keep ${keeperName}, trash the others`}
+				</button>
 			{/if}
-			<button type="button" class="outline" disabled={busy} onclick={() => void notDuplicates()}
-				>{group.dismissed === true ? 'Bring back' : 'Not duplicates'}</button
-			>
+			<button type="button" class="outline" disabled={busy} onclick={() => void notDuplicates()}>
+				{group.dismissed === true ? 'Bring back' : 'Not duplicates'}
+			</button>
 			{#if !writes}
-				<span class="note"
-					>Tag writes are off, so nothing on disk changes. Turn them on in Server › Library.</span
-				>
+				<span class="note">
+					Tag writes are off, so nothing on disk changes. Turn them on in Server › Library.
+				</span>
 			{:else if !phone}
 				<span class="note mono">NOTHING HAPPENS UNTIL YOU CONFIRM</span>
 			{/if}

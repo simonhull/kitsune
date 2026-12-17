@@ -64,12 +64,12 @@
 	>
 		{#snippet below()}
 			<span class="progress">
-				<span class="track" aria-hidden="true"
-					><span class="fill" style:width={percent}></span></span
-				>
-				<span class="time"
-					>{clock(position)}<span class="total">{` / ${clock(seconds)}`}</span></span
-				>
+				<span class="track" aria-hidden="true">
+					<span class="fill" style:width={percent}></span>
+				</span>
+				<span class="time">
+					{clock(position)}<span class="total">{` / ${clock(seconds)}`}</span>
+				</span>
 			</span>
 		{/snippet}
 	</FeatureTile>

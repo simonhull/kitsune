@@ -213,9 +213,9 @@
 		</form>
 	{/if}
 
-	<span class="fox" use:morph={{ id: 'fox', slot: 'door', kind: 'control' }}
-		><Icon name="fox" size={26} /></span
-	>
+	<span class="fox" use:morph={{ id: 'fox', slot: 'door', kind: 'control' }}>
+		<Icon name="fox" size={26} />
+	</span>
 </div>
 
 <style>

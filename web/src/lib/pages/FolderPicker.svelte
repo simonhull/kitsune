@@ -138,8 +138,10 @@
 						class="crumb mono"
 						class:here={crumb.path === listing?.path}
 						aria-current={crumb.path === listing?.path ? 'location' : undefined}
-						onclick={() => void go(crumb.path)}>{crumb.name}</button
+						onclick={() => void go(crumb.path)}
 					>
+						{crumb.name}
+					</button>
 				{/each}
 			</nav>
 
@@ -178,15 +180,15 @@
 							<path class="tick" d="M5 12.5l4.5 4.5L19 7.5"></path>
 						</svg>
 					{/if}
-					<span
-						>{trouble !== ''
+					<span>
+						{trouble !== ''
 							? trouble
 							: within === undefined
 								? checkLine(listing)
 								: addable
 									? `It goes in ${listing.path}.`
-									: 'Open one of the library’s folders.'}</span
-					>
+									: 'Open one of the library’s folders.'}
+					</span>
 				</div>
 			{/if}
 

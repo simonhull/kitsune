@@ -150,63 +150,75 @@
 			aria-label={attention ? 'You: Last.fm needs reconnecting' : 'You'}
 			aria-current={you ? 'page' : undefined}
 			use:morph={{ id: 'fox', slot: 'nav', kind: 'control' }}
-			><Icon name="fox" size={22} />{#if attention}<span class="dot" aria-hidden="true"
-				></span>{/if}</a
 		>
+			<Icon name="fox" size={22} />{#if attention}<span class="dot" aria-hidden="true"></span>{/if}
+		</a>
 		<a
 			class="item"
 			href={resolve('/')}
 			data-room="home"
 			aria-current={current === 'home' ? 'page' : undefined}
-			data-sveltekit-reset="false">Home</a
+			data-sveltekit-reset="false"
 		>
+			Home
+		</a>
 		<a
 			class="item"
 			href={resolve('/library')}
 			data-room="library"
-			aria-current={current === 'library' ? 'page' : undefined}>Library</a
+			aria-current={current === 'library' ? 'page' : undefined}
 		>
+			Library
+		</a>
 		<a
 			class="item"
 			href={resolve('/albums')}
 			data-room="albums"
-			aria-current={current === 'albums' ? 'page' : undefined}>Albums</a
+			aria-current={current === 'albums' ? 'page' : undefined}
 		>
+			Albums
+		</a>
 		<a
 			class="item"
 			href={resolve('/artists')}
 			data-room="artists"
-			aria-current={current === 'artists' ? 'page' : undefined}>Artists</a
+			aria-current={current === 'artists' ? 'page' : undefined}
 		>
+			Artists
+		</a>
 		<a
 			class="item playlists"
 			href={resolve('/playlists')}
 			data-room="playlists"
-			aria-current={current === 'playlists' ? 'page' : undefined}>Playlists</a
+			aria-current={current === 'playlists' ? 'page' : undefined}
 		>
+			Playlists
+		</a>
 		{#if organizing !== null}
 			<a
 				class="organizing"
 				href={resolve('/server/organize')}
 				data-room="organize"
 				aria-label={`Organizing: ${String(organizing.done)} of ${String(organizing.total)} songs`}
-				>{navNote(organizing.done, organizing.total)}</a
 			>
+				{navNote(organizing.done, organizing.total)}
+			</a>
 		{:else if writingGain !== null}
 			<a
 				class="organizing"
 				href={resolve('/health')}
 				aria-label={`Writing ReplayGain: ${String(writingGain.done)} of ${String(writingGain.total)} songs`}
-				>{gainNote(writingGain.done, writingGain.total)}</a
 			>
+				{gainNote(writingGain.done, writingGain.total)}
+			</a>
 		{/if}
 		<span class="fold wide home-only" inert={look === 'album'}>
 			<span class="fold-in">
 				<a class="item health" href={resolve('/health')} data-room="health">
 					Health
-					{#if healthIssues !== undefined && healthIssues > 0}<span class="badge"
-							>{healthIssues.toLocaleString('en-US')}</span
-						>{/if}
+					{#if healthIssues !== undefined && healthIssues > 0}<span class="badge">
+							{healthIssues.toLocaleString('en-US')}
+						</span>{/if}
 				</a>
 			</span>
 		</span>
@@ -220,9 +232,9 @@
 			<Icon name="search" size={16} />
 			<span class="fold home-only wide">
 				<span class="fold-in">
-					<span class="search-label" use:morph={{ id: 'words:search', slot: 'nav', kind: 'title' }}
-						>Search or jump to…</span
-					>
+					<span class="search-label" use:morph={{ id: 'words:search', slot: 'nav', kind: 'title' }}>
+						Search or jump to…
+					</span>
 				</span>
 			</span>
 		</a>

@@ -133,8 +133,10 @@
 	{#if folderOnce && !phone}
 		<div class="folder mono">
 			<span class="old">{album.fromFolder}/</span><br /><span class="arrow">→ </span><span
-				class="new">{album.toFolder}/</span
+				class="new"
 			>
+				{album.toFolder}/
+			</span>
 		</div>
 	{/if}
 
@@ -142,34 +144,37 @@
 		{@const diff = file.to === undefined ? null : pathDiff(file.from, file.to)}
 		<div class="file mono" class:phone>
 			{#if phone}
-				<span class="new-path"
-					><span class="arrow">→ </span>{#if file.to === undefined}<span class="reason"
-							>{reasonWords[file.reason ?? 'noTags']}</span
-						>{:else}{short(file) ? baseOf(file.to) : file.to}{/if}</span
-				>
+				<span class="new-path">
+					<span class="arrow">→ </span>{#if file.to === undefined}<span class="reason">
+							{reasonWords[file.reason ?? 'noTags']}
+						</span>{:else}{short(file) ? baseOf(file.to) : file.to}{/if}
+				</span>
 				{#if file.kind !== 'inPlace'}
-					<span class="old-path" class:struck={file.to !== undefined}
-						>{short(file) ? baseOf(file.from) : file.from}</span
-					>
+					<span class="old-path" class:struck={file.to !== undefined}>
+						{short(file) ? baseOf(file.from) : file.from}
+					</span>
 				{/if}
 			{:else}
-				<span class="old-path"
-					>{#if short(file) || diff === null}<span
+				<span class="old-path">
+					{#if short(file) || diff === null}<span
 							class:struck={file.kind === 'rename' || file.kind === 'move'}
-							>{baseOf(file.from)}</span
-						>{:else}{#each diff.old as part, i (i)}<span class:struck={part.changed}
-								>{part.text}</span
-							>{/each}{/if}</span
-				>
-				<span class="new-path" class:quiet={file.kind === 'inPlace'}
-					><span class="arrow">→ </span>{#if file.to === undefined}<span class="reason"
-							>{reasonWords[file.reason ?? 'noTags']}</span
-						>{:else if short(file) || diff === null}<span class:changed={file.kind !== 'inPlace'}
-							>{baseOf(file.to)}</span
-						>{:else}{#each diff.new as part, i (i)}<span class:changed={part.changed}
-								>{part.text}</span
-							>{/each}{/if}</span
-				>
+						>
+							{baseOf(file.from)}
+						</span>{:else}{#each diff.old as part, i (i)}<span class:struck={part.changed}>
+								{part.text}
+							</span>{/each}{/if}
+				</span>
+				<span class="new-path" class:quiet={file.kind === 'inPlace'}>
+					<span class="arrow">→ </span>{#if file.to === undefined}<span class="reason">
+							{reasonWords[file.reason ?? 'noTags']}
+						</span>{:else if short(file) || diff === null}<span
+							class:changed={file.kind !== 'inPlace'}
+						>
+							{baseOf(file.to)}
+						</span>{:else}{#each diff.new as part, i (i)}<span class:changed={part.changed}>
+								{part.text}
+							</span>{/each}{/if}
+				</span>
 			{/if}
 			{#if file.kind === 'conflict' && standing === undefined}
 				<button
@@ -178,8 +183,10 @@
 					aria-expanded={open === file.track}
 					onclick={() => {
 						open = open === file.track ? '' : file.track;
-					}}>WHY ›</button
+					}}
 				>
+					WHY ›
+				</button>
 			{:else if file.kind === 'skipped'}
 				<span class="file-chip">{fileChip[file.kind]}</span>
 			{:else if file.caseOnly === true}
@@ -192,9 +199,9 @@
 			<div class="card" role="region" aria-label="Why it stays">
 				{#if file.reason === 'unknownFile'}
 					<p class="card-title">
-						A file Kitsune doesn’t play is already there: <span class="code"
-							>…/{file.unknown ?? ''}</span
-						>. The song stays where it is.
+						A file Kitsune doesn’t play is already there: <span class="code">
+							…/{file.unknown ?? ''}
+						</span>. The song stays where it is.
 					</p>
 				{:else if file.conflict !== undefined}
 					{@const conflict = file.conflict}
@@ -213,13 +220,13 @@
 					<div class="card-foot">
 						{#if conflict.sameRecording}
 							<span class="verdict">They look like the same recording.</span>
-							<span class="mono note"
-								>{conflict.why === 'digest'
+							<span class="mono note">
+								{conflict.why === 'digest'
 									? 'THE SAME AUDIO · BOTH STAY WHERE THEY ARE'
 									: conflict.why === 'recording'
 										? 'ONE MUSICBRAINZ RECORDING · BOTH STAY WHERE THEY ARE'
-										: 'SAME ARTIST, TITLE AND LENGTH · BOTH STAY WHERE THEY ARE'}</span
-							>
+										: 'SAME ARTIST, TITLE AND LENGTH · BOTH STAY WHERE THEY ARE'}
+							</span>
 							<button
 								type="button"
 								class="fox-button"
@@ -230,20 +237,24 @@
 								}}
 								onclick={() => {
 									openDuplicates(conflict.group);
-								}}>Compare in Duplicates ›</button
+								}}
 							>
+								Compare in Duplicates ›
+							</button>
 						{:else}
-							<span class="verdict"
-								>Two songs, one name. Edit a tag so the template tells them apart.</span
-							>
+							<span class="verdict">
+								Two songs, one name. Edit a tag so the template tells them apart.
+							</span>
 						{/if}
 						<button
 							type="button"
 							class="outline"
 							onclick={() => {
 								editBoth(file);
-							}}>Edit tags</button
+							}}
 						>
+							Edit tags
+						</button>
 					</div>
 				{/if}
 			</div>
@@ -256,10 +267,11 @@
 			onclick={() => {
 				all = !all;
 			}}
-			>{all
-				? 'SHOW FEWER'
-				: `+ ${(album.files.length - shown).toLocaleString('en-US')} MORE ${album.files.length - shown === 1 ? 'SONG' : 'SONGS'}`}</button
 		>
+			{all
+				? 'SHOW FEWER'
+				: `+ ${(album.files.length - shown).toLocaleString('en-US')} MORE ${album.files.length - shown === 1 ? 'SONG' : 'SONGS'}`}
+		</button>
 	{/if}
 	{#if album.companions.length > 0}
 		<p class="companions mono">BRINGS ALONG {companionsLine(album.companions).slice(2)}</p>

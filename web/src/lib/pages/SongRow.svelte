@@ -120,21 +120,20 @@
 		<span class="mark combined">COMBINED · {mark.position} OF {mark.length}</span>
 	{/if}
 	{#if mark?.excluded === true}
-		<span class="mark excluded"
-			><svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true"
-				><path d="M4 4l16 16M3 7h3.5c2 0 3.2 1 4.3 2.6M21 17h-3.5c-1.4 0-2.4-.4-3.2-1.2"
-				></path></svg
-			>EXCLUDED</span
-		>
+		<span class="mark excluded">
+			<svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M4 4l16 16M3 7h3.5c2 0 3.2 1 4.3 2.6M21 17h-3.5c-1.4 0-2.4-.4-3.2-1.2"></path>
+			</svg>EXCLUDED
+		</span>
 	{/if}
 {/snippet}
 
 {#snippet titled()}
-	<span class="titled"
-		><span class="name">{track.title}</span>{#if credit !== undefined}<span class="credit"
-				>· {credit}</span
-			>{/if}{@render marks()}</span
-	>
+	<span class="titled">
+		<span class="name">{track.title}</span>{#if credit !== undefined}<span class="credit">
+				· {credit}
+			</span>{/if}{@render marks()}
+	</span>
 {/snippet}
 
 {#snippet number()}
@@ -167,15 +166,15 @@
 		{#if phone && second === undefined}
 			<span class="lines">
 				{@render titled()}
-				<span class="line"
-					><span class="parts"
-						>{fitLine(
+				<span class="line">
+					<span class="parts">
+						{fitLine(
 							phoneLine(order, context, sameOnAlbum ?? (() => false)),
 							timeOf(track),
 							lineChars
-						).join(' · ')}</span
-					><span class="line-time">{timeOf(track)}</span></span
-				>
+						).join(' · ')}
+					</span><span class="line-time">{timeOf(track)}</span>
+				</span>
 			</span>
 		{:else}
 			{@render titled()}
@@ -194,22 +193,24 @@
 			label={`Rating of ${track.title}`}
 		/>
 	{:else if id === 'album' && cell.text !== ''}
-		<span class="cell name" data-col={id}
-			><a class="link" href={resolve('/album/[id]', { id: album.id })}>{cell.text}</a></span
-		>
+		<span class="cell name" data-col={id}>
+			<a class="link" href={resolve('/album/[id]', { id: album.id })}>{cell.text}</a>
+		</span>
 	{:else if cell.measured === true}
-		<span data-col={id} class="cell fact end" title="Measured by Kitsune"
-			><span class="approx" aria-hidden="true">≈</span><span class="visually-hidden"
-				>measured
-			</span>{cell.text}</span
-		>
+		<span data-col={id} class="cell fact end" title="Measured by Kitsune">
+			<span class="approx" aria-hidden="true">≈</span><span class="visually-hidden">
+				measured
+			</span>{cell.text}
+		</span>
 	{:else}
 		<span
 			data-col={id}
 			class={['cell', cell.look]}
 			class:end={id === 'plays' || id === 'bitrate' || id === 'gain'}
-			class:warn={cell.warn === true}>{cell.text}</span
+			class:warn={cell.warn === true}
 		>
+			{cell.text}
+		</span>
 	{/if}
 {/snippet}
 
@@ -251,23 +252,24 @@
 					onmove?.(track.id, event.key === 'ArrowUp' ? -1 : 1);
 				}
 			}}
-			><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"
-				><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle
+		>
+			<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+				<circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle
 					cx="9"
 					cy="12"
 					r="1.6"
 				></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"
-				></circle><circle cx="15" cy="18" r="1.6"></circle></svg
-			></button
-		>
+				></circle><circle cx="15" cy="18" r="1.6"></circle>
+			</svg>
+		</button>
 	{/if}
-	<span class="box pick-gutter" data-own-click
-		><PickBox state={picked ? 'all' : 'none'} label={`Select ${track.title}`} /></span
-	>
+	<span class="box pick-gutter" data-own-click>
+		<PickBox state={picked ? 'all' : 'none'} label={`Select ${track.title}`} />
+	</span>
 	{#if parts.cover}
-		<span class="cover" use:morph={{ id: `cover:${album.id}`, slot: 'thumb', kind: 'cover' }}
-			><Cover albumId={album.id} entry={album} place="small" lazy /></span
-		>
+		<span class="cover" use:morph={{ id: `cover:${album.id}`, slot: 'thumb', kind: 'cover' }}>
+			<Cover albumId={album.id} entry={album} place="small" lazy />
+		</span>
 	{/if}
 	{#if phone}
 		{#if parts.number}{@render number()}{/if}
@@ -285,20 +287,20 @@
 		{/each}
 	{/if}
 	{#if second !== undefined}
-		<span class="second" style:grid-column={phone ? undefined : String(titleColumn)}
-			>{@render second()}</span
-		>
+		<span class="second" style:grid-column={phone ? undefined : String(titleColumn)}>
+			{@render second()}
+		</span>
 	{/if}
 	{#if !phone || second !== undefined}<span class="mono time">{timeOf(track)}</span>{/if}
-	<button type="button" class="more" aria-label={`More for ${track.title}`} aria-haspopup="menu"
-		><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
-			><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle
+	<button type="button" class="more" aria-label={`More for ${track.title}`} aria-haspopup="menu">
+		<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+			<circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle
 				cx="19"
 				cy="12"
 				r="1.8"
-			></circle></svg
-		></button
-	>
+			></circle>
+		</svg>
+	</button>
 </div>
 
 <style>

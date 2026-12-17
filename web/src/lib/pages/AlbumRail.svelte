@@ -62,8 +62,10 @@
 			aria-current={mark === here ? 'true' : undefined}
 			onclick={() => {
 				go(mark);
-			}}>{mark.label}</button
+			}}
 		>
+			{mark.label}
+		</button>
 	{/each}
 </nav>
 

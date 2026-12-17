@@ -48,9 +48,9 @@
 
 	{#if unrated > 0}
 		<div class="give">
-			<span class="give-words"
-				>Give {unrated === 1 ? 'that song' : `those ${unrated.toLocaleString('en-US')} songs`}</span
-			>
+			<span class="give-words">
+				Give {unrated === 1 ? 'that song' : `those ${unrated.toLocaleString('en-US')} songs`}
+			</span>
 			<StarPick
 				size="card"
 				value={stars}
@@ -68,9 +68,9 @@
 						<li>
 							<span class="title">{song.title}</span>
 							<span class="artist">{song.artist ?? ''}</span>
-							<span class="stars" role="img" aria-label={`${String(stars)} stars`}
-								>{'★'.repeat(stars)}<span class="off">{'★'.repeat(5 - stars)}</span></span
-							>
+							<span class="stars" role="img" aria-label={`${String(stars)} stars`}>
+								{'★'.repeat(stars)}<span class="off">{'★'.repeat(5 - stars)}</span>
+							</span>
 						</li>
 					{/each}
 				</ul>
@@ -80,16 +80,16 @@
 
 	<div class="actions">
 		{#if unrated > 0}
-			<button type="button" class="solid" disabled={busy} onclick={() => void convert(stars)}
-				>{rateLabel(unrated, stars)}</button
-			>
-			<button type="button" class="ghost" disabled={busy} onclick={() => void convert(null)}
-				>Leave them unrated</button
-			>
+			<button type="button" class="solid" disabled={busy} onclick={() => void convert(stars)}>
+				{rateLabel(unrated, stars)}
+			</button>
+			<button type="button" class="ghost" disabled={busy} onclick={() => void convert(null)}>
+				Leave them unrated
+			</button>
 		{:else}
-			<button type="button" class="solid" disabled={busy} onclick={() => void convert(null)}
-				>Take the hearts off</button
-			>
+			<button type="button" class="solid" disabled={busy} onclick={() => void convert(null)}>
+				Take the hearts off
+			</button>
 		{/if}
 	</div>
 	{#if foot !== ''}<p class="foot">{foot}</p>{/if}

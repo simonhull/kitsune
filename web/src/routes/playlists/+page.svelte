@@ -115,8 +115,10 @@
 									onclick={() => {
 										naming = false;
 										draft = '';
-									}}>Leave it</button
+									}}
 								>
+									Leave it
+								</button>
 							</span>
 						</span>
 					</form>
@@ -127,9 +129,9 @@
 						onclick={() => {
 							naming = true;
 						}}
-						><span class="dashed-in"><Icon name="plus" size={28} /><span>New playlist</span></span
-						></button
 					>
+						<span class="dashed-in"><Icon name="plus" size={28} /><span>New playlist</span></span>
+					</button>
 				{/if}
 			</div>
 			<a
@@ -138,20 +140,20 @@
 				data-morph-part="card"
 				data-morph-key="new-smart"
 			>
-				<span class="dashed-in"
-					><Icon name="rules" size={28} /><span>New smart playlist</span><span class="sub"
-						>RULES CHOOSE THE SONGS</span
-					></span
-				>
+				<span class="dashed-in">
+					<Icon name="rules" size={28} /><span>New smart playlist</span><span class="sub">
+						RULES CHOOSE THE SONGS
+					</span>
+				</span>
 			</a>
 		</div>
 		{#if files.length > 0}
 			<section class="files" aria-labelledby="from-files">
 				<div class="files-head" data-morph-part="intro" data-morph-key="files-head">
 					<h2 id="from-files">From files</h2>
-					<span class="files-note"
-						>.M3U IN THE LIBRARY · EVERYONE ON THIS SERVER SEES THESE · EDIT THE FILE TO CHANGE ONE</span
-					>
+					<span class="files-note">
+						.M3U IN THE LIBRARY · EVERYONE ON THIS SERVER SEES THESE · EDIT THE FILE TO CHANGE ONE
+					</span>
 				</div>
 				<div class="grid">
 					{#each files as p (p.id)}
@@ -179,13 +181,13 @@
 			early(p.id);
 		}}
 	>
-		<span class="cover" use:morph={{ id: `mosaic:${p.id}`, slot: 'card', kind: 'cover' }}
-			><Mosaic albums={p.mosaic} radius="var(--radius-24)" />{#if p.smart}<SmartStamp
-				/>{:else if p.file !== undefined}<FileTag format={p.file.format} />{/if}</span
-		>
-		<span class="name" use:morph={{ id: `listname:${p.id}`, slot: 'card', kind: 'title' }}
-			>{p.name}</span
-		>
+		<span class="cover" use:morph={{ id: `mosaic:${p.id}`, slot: 'card', kind: 'cover' }}>
+			<Mosaic albums={p.mosaic} radius="var(--radius-24)" />{#if p.smart}<SmartStamp
+				/>{:else if p.file !== undefined}<FileTag format={p.file.format} />{/if}
+		</span>
+		<span class="name" use:morph={{ id: `listname:${p.id}`, slot: 'card', kind: 'title' }}>
+			{p.name}
+		</span>
 		{#if filed === null}
 			<span class="line">{cardLine(p)}</span>
 		{:else}

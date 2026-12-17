@@ -117,8 +117,10 @@
 		width={look === 'line' ? 14 : 16}
 		height={look === 'line' ? 14 : 16}
 		viewBox="0 0 24 24"
-		aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"></path></svg
+		aria-hidden="true"
 	>
+		<path d="M4 6h16M4 12h11M4 18h6"></path>
+	</svg>
 	{#if look !== 'round'}
 		<span class="words">{words}</span>
 		{#if way !== ''}

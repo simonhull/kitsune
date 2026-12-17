@@ -37,19 +37,21 @@
 		onfocus={warm}
 		href={resolve('/album/[id]', { id: album.id })}
 	>
-		<span class="art" use:morph={{ id: `cover:${album.id}`, slot: 'card', kind: 'cover' }}
-			><Cover albumId={album.id} entry={album} place="card" lazy /></span
-		>
+		<span class="art" use:morph={{ id: `cover:${album.id}`, slot: 'card', kind: 'cover' }}>
+			<Cover albumId={album.id} entry={album} place="card" lazy />
+		</span>
 		<span class="names">
 			<span
 				class="title"
 				title={album.title}
-				use:morph={{ id: `title:${album.id}`, slot: 'card', kind: 'title' }}>{album.title}</span
+				use:morph={{ id: `title:${album.id}`, slot: 'card', kind: 'title' }}
 			>
+				{album.title}
+			</span>
 			{#if extra === undefined}
-				<span class="artist" use:morph={{ id: `artist:${album.id}`, slot: 'card', kind: 'title' }}
-					>{album.artist}</span
-				>
+				<span class="artist" use:morph={{ id: `artist:${album.id}`, slot: 'card', kind: 'title' }}>
+					{album.artist}
+				</span>
 			{:else}
 				<span class="extra">{extra}</span>
 			{/if}

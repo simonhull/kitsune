@@ -116,9 +116,9 @@
 	{@const look = scoreLook(c.score)}
 	<span class="score">
 		<span class="number">{c.score}<span class="percent">%</span></span>
-		<span class="bar" aria-hidden="true"
-			><span class:fox={look.fox} style:width={`${String(c.score)}%`}></span></span
-		>
+		<span class="bar" aria-hidden="true">
+			<span class:fox={look.fox} style:width={`${String(c.score)}%`}></span>
+		</span>
 	</span>
 {/snippet}
 
@@ -131,9 +131,9 @@
 					Nothing on MusicBrainz looks like this album
 				{:else if list.kind === 'ready'}
 					{candidates.length}
-					{candidates.length === 1 ? 'release' : 'releases'}<span class="where"
-						>&nbsp;on MusicBrainz</span
-					>
+					{candidates.length === 1 ? 'release' : 'releases'}<span class="where">
+						&nbsp;on MusicBrainz
+					</span>
 				{:else if list.kind === 'failed'}
 					MusicBrainz can’t be reached
 				{:else}
@@ -142,11 +142,9 @@
 			</h2>
 			<p class="sub">
 				{#if list.kind === 'ready' && candidates.length === 0}
-					Asked for <b
-						>{list.value.asked.artist ||
-							list.value.asked.catalogNumber ||
-							list.value.asked.barcode}</b
-					>
+					Asked for <b>
+						{list.value.asked.artist || list.value.asked.catalogNumber || list.value.asked.barcode}
+					</b>
 					{#if list.value.asked.album !== ''}· <b>{list.value.asked.album}</b>{/if} · {songs} songs. Its
 					tags may be off, or the release isn’t there yet.
 				{:else if beside}
@@ -162,13 +160,15 @@
 				type="button"
 				class="ghost terms"
 				aria-expanded={asking}
-				onclick={() => (asking ? (asking = false) : openTerms())}>Search by other terms</button
+				onclick={() => (asking ? (asking = false) : openTerms())}
 			>
+				Search by other terms
+			</button>
 		{/if}
 		{#if !beside}
-			<button type="button" class="close" aria-label="Close" onclick={close}
-				><Icon name="close" size={16} /></button
-			>
+			<button type="button" class="close" aria-label="Close" onclick={close}>
+				<Icon name="close" size={16} />
+			</button>
 		{/if}
 	</header>
 
@@ -176,13 +176,13 @@
 		<form class="ask" onsubmit={search}>
 			<label><span>Artist</span><input bind:value={artist} autocomplete="off" /></label>
 			<label><span>Album</span><input bind:value={title} autocomplete="off" /></label>
-			<label
-				><span>Catalog number or barcode</span><input
+			<label>
+				<span>Catalog number or barcode</span><input
 					bind:value={code}
 					placeholder="From the spine or the back"
 					autocomplete="off"
-				/></label
-			>
+				/>
+			</label>
 			<button type="submit" class="fox">Search again</button>
 		</form>
 	{/if}
@@ -203,9 +203,9 @@
 				{/if}
 			</p>
 			{#if list.failure.kind === 'unavailable'}
-				<button type="button" class="ghost" onclick={() => void matchSheet.find(matchSheet.terms)}
-					>Try again</button
-				>
+				<button type="button" class="ghost" onclick={() => void matchSheet.find(matchSheet.terms)}>
+					Try again
+				</button>
 			{/if}
 		</div>
 	{:else if candidates.length === 0}
@@ -213,9 +213,9 @@
 			<section aria-labelledby="way-terms">
 				<p class="mono" id="way-terms">1 · SEARCH BY OTHER TERMS</p>
 				<p class="note">Change what Kitsune asks for. Your files don’t change.</p>
-				{#if !asking}<button type="button" class="fox wide" onclick={openTerms}
-						>Change the terms</button
-					>{/if}
+				{#if !asking}<button type="button" class="fox wide" onclick={openTerms}>
+						Change the terms
+					</button>{/if}
 			</section>
 			<section aria-labelledby="way-sound">
 				<p class="mono" id="way-sound">2 · MATCH BY SOUND</p>
@@ -236,10 +236,14 @@
 	{:else}
 		<div class="head" aria-hidden="true">
 			<span>MATCH</span><span></span><span>RELEASE</span><span class="wide-only">DATE</span><span
-				class="wide-only">COUNTRY</span
-			><span class="wide-only">LABEL</span><span class="wide-only">FORMAT</span><span
-				class="wide-only songs">SONGS</span
-			><span>WHY</span><span></span>
+				class="wide-only"
+			>
+				COUNTRY
+			</span><span class="wide-only">LABEL</span><span class="wide-only">FORMAT</span><span
+				class="wide-only songs"
+			>
+				SONGS
+			</span><span>WHY</span><span></span>
 		</div>
 		<div class="rows" role="listbox" aria-labelledby="match-heading">
 			{#each candidates as c, index (c.id)}
@@ -261,29 +265,29 @@
 					{@render cover(c, beside ? 110 : 88)}
 					<span class="release">
 						<span class="title">{c.release.title}</span>
-						<span class="artist" class:off={c.evidence.some((e) => e.kind === 'artist')}
-							>{c.release.artist}</span
-						>
+						<span class="artist" class:off={c.evidence.some((e) => e.kind === 'artist')}>
+							{c.release.artist}
+						</span>
 						<span class="facts">{factsLine(c.release)}</span>
-						<span class="facts mono"
-							>{[label, catalog]
+						<span class="facts mono">
+							{[label, catalog]
 								.filter((s) => s !== '')
 								.join(' · ')
-								.toUpperCase()}</span
-						>
+								.toUpperCase()}
+						</span>
 						<span class="narrow-chips">{@render chips(c, true)}</span>
 					</span>
 					<span class="mono wide-only">{c.release.date ?? ''}</span>
 					<span class="mono wide-only">{c.release.country ?? ''}</span>
-					<span class="label wide-only"
-						><span>{label}</span><span class="mono">{catalog}</span></span
-					>
+					<span class="label wide-only">
+						<span>{label}</span><span class="mono">{catalog}</span>
+					</span>
 					<span class="wide-only">{formatLine(c.release.media)}</span>
 					<span class="mono wide-only songs">{c.release.trackCount}</span>
 					<span class="why">{@render chips(c, false)}</span>
-					<span class="go" aria-hidden="true"
-						><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg></span
-					>
+					<span class="go" aria-hidden="true">
+						<svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+					</span>
 				</button>
 			{/each}
 		</div>

@@ -30,18 +30,18 @@
 {#if queue !== null && (todo > 0 || queue.counts.matched > 0)}
 	<section class="card" class:quiet={todo === 0} aria-labelledby="matching-card">
 		<span class="eyebrow">MUSICBRAINZ IDS</span>
-		<span class="number"
-			><span class="said" use:morph={{ id: 'count:matching', slot: 'card', kind: 'title' }}
-				>{todo}</span
-			></span
-		>
-		<span class="what" id="matching-card"
-			>{todo === 1 ? 'album has' : 'albums have'} no MusicBrainz IDs</span
-		>
-		<span class="why"
-			>Matching finds each one’s release and writes its IDs, so later matches are exact and
-			ListenBrainz and Last.fm know the songs.</span
-		>
+		<span class="number">
+			<span class="said" use:morph={{ id: 'count:matching', slot: 'card', kind: 'title' }}>
+				{todo}
+			</span>
+		</span>
+		<span class="what" id="matching-card">
+			{todo === 1 ? 'album has' : 'albums have'} no MusicBrainz IDs
+		</span>
+		<span class="why">
+			Matching finds each one’s release and writes its IDs, so later matches are exact and
+			ListenBrainz and Last.fm know the songs.
+		</span>
 		<span class="act">
 			{#if todo > 0}<a class="fox" href={resolve('/health/matching')}>Work through them</a>{/if}
 			<span class="mono">{queue.counts.matched} MATCHED SO FAR</span>

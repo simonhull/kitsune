@@ -39,9 +39,9 @@
 	<div class="intro">
 		<h1 data-morph-part="intro" data-morph-key="headline" data-morph-headline>Artists</h1>
 		{#if load.kind === 'ready' && load.value.length > 0}
-			<span class="summary" data-morph-part="intro" data-morph-key="summary"
-				>{artistCount(load.value.length)}</span
-			>
+			<span class="summary" data-morph-part="intro" data-morph-key="summary">
+				{artistCount(load.value.length)}
+			</span>
 			<div class="sort" data-morph-part="intro" data-morph-key="sort">
 				<SortControl
 					groups={sortGroups}
@@ -81,8 +81,9 @@
 								class="name"
 								title={artist.name}
 								use:morph={{ id: `name:${artist.id}`, slot: 'row', kind: 'title' }}
-								>{artist.name}</span
 							>
+								{artist.name}
+							</span>
 						</span>
 						<span class="count">{artistFigure(artist, sort)}</span>
 					</a>

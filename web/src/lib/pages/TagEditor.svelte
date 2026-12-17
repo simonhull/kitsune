@@ -222,23 +222,29 @@
 					type="button"
 					onclick={() => {
 						session.numberFromOne();
-					}}>Number from 1</button
+					}}
 				>
+					Number from 1
+				</button>
 				<button
 					type="button"
 					onclick={() => {
 						session.titlesFromFiles();
-					}}>Titles from file names</button
+					}}
 				>
+					Titles from file names
+				</button>
 				<button
 					type="button"
 					onclick={() => {
 						session.titleCase();
-					}}>Title Case</button
+					}}
 				>
-				<button type="button" aria-expanded={finding} onclick={() => (finding = !finding)}
-					>Find and replace</button
-				>
+					Title Case
+				</button>
+				<button type="button" aria-expanded={finding} onclick={() => (finding = !finding)}>
+					Find and replace
+				</button>
 			</div>
 			{#if finding}
 				<form
@@ -309,20 +315,26 @@
 				type="button"
 				role="tab"
 				aria-selected={phoneTab === 'songs'}
-				onclick={() => (phoneTab = 'songs')}>Songs · {ticked} of {total}</button
+				onclick={() => (phoneTab = 'songs')}
 			>
+				Songs · {ticked} of {total}
+			</button>
 			<button
 				type="button"
 				role="tab"
 				aria-selected={phoneTab === 'tags'}
-				onclick={() => (phoneTab = 'tags')}>Tags</button
+				onclick={() => (phoneTab = 'tags')}
 			>
+				Tags
+			</button>
 			<button
 				type="button"
 				role="tab"
 				aria-selected={phoneTab === 'more'}
-				onclick={() => (phoneTab = 'more')}>More</button
+				onclick={() => (phoneTab = 'more')}
 			>
+				More
+			</button>
 		</div>
 
 		<div class="columns" data-phone-tab={phoneTab}>
@@ -359,8 +371,10 @@
 									id={`edit-tab-${id}`}
 									aria-selected={shownTab === id}
 									aria-controls="edit-panel"
-									onclick={() => (tab = id)}>{label}</button
+									onclick={() => (tab = id)}
 								>
+									{label}
+								</button>
 							{/each}
 						</div>
 						<div

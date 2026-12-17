@@ -225,9 +225,9 @@
 >
 	<span class="disc">
 		{#key fired}
-			<span class="glyph" class:fired={fired > 0}
-				><Icon name="shuffle" size={26} pathLength={60} /></span
-			>
+			<span class="glyph" class:fired={fired > 0}>
+				<Icon name="shuffle" size={26} pathLength={60} />
+			</span>
 		{/key}
 	</span>
 	{#key fired}

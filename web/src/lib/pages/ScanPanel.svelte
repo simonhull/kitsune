@@ -111,14 +111,18 @@
 					type="button"
 					class="solid"
 					disabled={running || asking}
-					onclick={() => void start('quick')}>Quick scan</button
+					onclick={() => void start('quick')}
 				>
+					Quick scan
+				</button>
 				<button
 					type="button"
 					class="ghost"
 					disabled={running || asking}
-					onclick={() => void start('full')}>Read every file again</button
+					onclick={() => void start('full')}
 				>
+					Read every file again
+				</button>
 			</div>
 			{#if refusal !== null}
 				<p class="help" role="status">{refusalLine(refusal)}</p>

@@ -147,8 +147,10 @@
 				<h1 data-morph-part="intro" data-morph-key="headline" data-morph-headline>
 					{#if queue === null}Albums to match{:else}<span
 							class="said"
-							use:morph={{ id: 'count:matching', slot: 'hero', kind: 'title' }}>{counts.todo}</span
+							use:morph={{ id: 'count:matching', slot: 'hero', kind: 'title' }}
 						>
+							{counts.todo}
+						</span>
 						{counts.todo === 1 ? 'album' : 'albums'} to match{/if}
 				</h1>
 				<p class="lede">
@@ -159,9 +161,9 @@
 			{#if total > 0}
 				<div class="progress">
 					<p class="mono">
-						<span
-							><b>{counts.matched} MATCHED</b> · {counts.skipped} SKIPPED · {counts.todo} TO GO</span
-						><span>OF {total}</span>
+						<span>
+							<b>{counts.matched} MATCHED</b> · {counts.skipped} SKIPPED · {counts.todo} TO GO
+						</span><span>OF {total}</span>
 					</p>
 					<div
 						class="track"
@@ -184,8 +186,10 @@
 				The queue can’t be read just now. <button
 					type="button"
 					class="link"
-					onclick={() => void load()}>Try again</button
+					onclick={() => void load()}
 				>
+					Try again
+				</button>
 			</p>
 		{:else if queue !== null}
 			<div class="panels">
@@ -196,8 +200,11 @@
 								type="button"
 								role="tab"
 								aria-selected={tab === state}
-								onclick={() => (tab = state)}>{name} {n}</button
+								onclick={() => (tab = state)}
 							>
+								{name}
+								{n}
+							</button>
 						{/each}
 					</div>
 					<div class="rows">
@@ -210,9 +217,9 @@
 								class:done={a.state === 'matched'}
 								onclick={() => void choose(a)}
 							>
-								<span class="art"
-									><Cover albumId={a.id} entry={library.entry(a.id)} place="card" box={48} /></span
-								>
+								<span class="art">
+									<Cover albumId={a.id} entry={library.entry(a.id)} place="card" box={48} />
+								</span>
 								<span class="names">
 									<span class="title">{a.title}</span>
 									<span class="by">{a.artist} · {a.songs} songs</span>
@@ -239,16 +246,16 @@
 				>
 					{#if queuePlace.done !== null}
 						<div class="strip" role="status">
-							<span class="tick" aria-hidden="true"
-								><svg width="14" height="14" viewBox="0 0 24 24"
-									><path d="M4 12.5l5 5L20 6.5" /></svg
-								></span
-							>
-							<span class="said"
-								><b>{queuePlace.done.title} is matched.</b>
+							<span class="tick" aria-hidden="true">
+								<svg width="14" height="14" viewBox="0 0 24 24">
+									<path d="M4 12.5l5 5L20 6.5" />
+								</svg>
+							</span>
+							<span class="said">
+								<b>{queuePlace.done.title} is matched.</b>
 								Wrote {queuePlace.done.files}
-								{queuePlace.done.files === 1 ? 'file' : 'files'}, MusicBrainz IDs on each.</span
-							>
+								{queuePlace.done.files === 1 ? 'file' : 'files'}, MusicBrainz IDs on each.
+							</span>
 							<a href={resolve('/album/[id]', { id: queuePlace.done.id })}>Open the album</a>
 						</div>
 					{/if}
@@ -256,14 +263,14 @@
 						<p class="none big">Nothing left to match. Albums matched here stay under Matched.</p>
 					{:else}
 						<div class="album">
-							<span class="art big"
-								><Cover
+							<span class="art big">
+								<Cover
 									albumId={current.id}
 									entry={library.entry(current.id)}
 									place="card"
 									box={120}
-								/></span
-							>
+								/>
+							</span>
 							<div class="names">
 								<p class="mono">
 									NEXT · {position} OF {albums.length} · {current.artist.toUpperCase()} · {current.songs}
@@ -291,14 +298,14 @@
 									onclick={() => void review(current, c)}
 								>
 									<span class="score">{c.score}<span>%</span></span>
-									<span class="cover"
-										>{#if c.cover !== undefined}<img
+									<span class="cover">
+										{#if c.cover !== undefined}<img
 												src={c.cover}
 												alt=""
 												width="56"
 												height="56"
-											/>{/if}</span
-									>
+											/>{/if}
+									</span>
 									<span class="names">
 										<span class="title">{c.release.title}</span>
 										<span class="by">{factsLine(c.release)}</span>
@@ -318,9 +325,9 @@
 							{/each}
 						{/if}
 						<p class="keys mono" aria-hidden="true">
-							<span>ENTER · REVIEW THE BEST</span><span>S · SKIP</span><span
-								>ESC · STOP FOR NOW, YOUR PLACE IS KEPT</span
-							>
+							<span>ENTER · REVIEW THE BEST</span><span>S · SKIP</span><span>
+								ESC · STOP FOR NOW, YOUR PLACE IS KEPT
+							</span>
 						</p>
 					{/if}
 				</section>

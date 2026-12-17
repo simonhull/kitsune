@@ -189,8 +189,8 @@
 					{@const facts = discFacts(disc)}
 					{@const ids = group.indexes.flatMap((index) => rows.tracks.at(index)?.id ?? [])}
 					<div class="disc" class:first={at === 0} class:none>
-						<span class="disc-box pick-gutter"
-							><PickBox
+						<span class="disc-box pick-gutter">
+							<PickBox
 								state={selection.boxFor(ids)}
 								label={none
 									? 'Select every song with no disc number'
@@ -198,16 +198,16 @@
 								ontoggle={() => {
 									selection.toggleAll(ids);
 								}}
-							/></span
-						>
+							/>
+						</span>
 						<h2 class="disc-no">{label}</h2>
 						<p class="disc-about">
 							{#if disc.name !== undefined}
 								<span class="disc-name">{disc.name}</span>
 							{/if}
-							<span class="disc-facts"
-								><span class="disc-songs">{`${facts.songs} · `}</span>{facts.length}</span
-							>
+							<span class="disc-facts">
+								<span class="disc-songs">{`${facts.songs} · `}</span>{facts.length}
+							</span>
 						</p>
 						<button
 							type="button"

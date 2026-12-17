@@ -68,10 +68,11 @@
 			style:bottom={`calc((${String(lift)}px + env(safe-area-inset-bottom)) / var(--step))`}
 			style:--drain={`${String(playlistToastMs)}ms`}
 		>
-			<span class="words"
-				>{#each toast.words as part, i (i)}{#if part.bold === true}<b>{part.text}</b
-						>{:else}{part.text}{/if}{/each}</span
-			>
+			<span class="words">
+				{#each toast.words as part, i (i)}{#if part.bold === true}<b>
+							{part.text}
+						</b>{:else}{part.text}{/if}{/each}
+			</span>
 			{#if toast.state === 'done'}
 				{#if toast.again !== null}
 					<button
@@ -79,16 +80,20 @@
 						class="again"
 						onclick={() => {
 							playlistActions.again();
-						}}>{toast.again}</button
+						}}
 					>
+						{toast.again}
+					</button>
 				{/if}
 				<button
 					type="button"
 					class="undo"
 					onclick={() => {
 						playlistActions.undo();
-					}}>Undo</button
+					}}
 				>
+					Undo
+				</button>
 			{:else}
 				<button
 					type="button"
@@ -96,8 +101,10 @@
 					aria-label="Dismiss"
 					onclick={() => {
 						playlistActions.dismiss();
-					}}><Icon name="close" size={14} /></button
+					}}
 				>
+					<Icon name="close" size={14} />
+				</button>
 			{/if}
 			{#key face}<span class="drain" aria-hidden="true"></span>{/key}
 		</div>

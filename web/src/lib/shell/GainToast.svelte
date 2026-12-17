@@ -51,17 +51,19 @@
 			style:bottom={`calc((${String(lift)}px + env(safe-area-inset-bottom)) / var(--step))`}
 			style:--drain={`${String(toastMs)}ms`}
 		>
-			<span class="words"
-				>{toast.words}{#if toast.album !== ''}&nbsp;<i>{toast.album}</i>{/if}</span
-			>
+			<span class="words">
+				{toast.words}{#if toast.album !== ''}&nbsp;<i>{toast.album}</i>{/if}
+			</span>
 			{#if toast.undo !== undefined}
 				<button
 					type="button"
 					class="undo"
 					onclick={() => {
 						replayGain.undoToast();
-					}}>Undo</button
+					}}
 				>
+					Undo
+				</button>
 			{:else}
 				<button
 					type="button"
@@ -69,8 +71,10 @@
 					aria-label="Dismiss"
 					onclick={() => {
 						replayGain.dismiss();
-					}}><Icon name="close" size={14} /></button
+					}}
 				>
+					<Icon name="close" size={14} />
+				</button>
 			{/if}
 			{#key face}<span class="drain" aria-hidden="true"></span>{/key}
 		</div>

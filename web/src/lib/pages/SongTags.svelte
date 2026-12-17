@@ -55,14 +55,14 @@
 
 <div class="song" role="group" aria-label={`Every tag of ${title}`} tabindex="-1" bind:this={panel}>
 	<div class="top">
-		<button type="button" class="back" onclick={close}
-			><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"
-				><path d="M15 6l-6 6 6 6"></path></svg
-			>All {session.tracks.length} songs</button
-		>
-		<span class="file"
-			>{track.tags.file}{#if quality !== ''}&nbsp;· {quality}{/if}</span
-		>
+		<button type="button" class="back" onclick={close}>
+			<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M15 6l-6 6 6 6"></path>
+			</svg>All {session.tracks.length} songs
+		</button>
+		<span class="file">
+			{track.tags.file}{#if quality !== ''}&nbsp;· {quality}{/if}
+		</span>
 	</div>
 	<h2>{title}</h2>
 	{#each tagGroups as group (group.name)}

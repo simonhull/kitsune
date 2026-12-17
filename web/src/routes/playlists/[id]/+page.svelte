@@ -244,8 +244,8 @@
 					/>{/if}
 			</span>
 			<div class="words" data-morph-part="words" data-morph-key="words">
-				<span class="facts"
-					>{known === undefined
+				<span class="facts">
+					{known === undefined
 						? 'PLAYLIST'
 						: file !== undefined
 							? phone
@@ -253,17 +253,18 @@
 								: fileHeadLine(known)
 							: phone
 								? phoneHeadLine(known)
-								: headLine(known)}</span
-				>
+								: headLine(known)}
+				</span>
 				{#if file !== undefined}
 					<h1 class="name plain" use:morph={{ id: `listname:${id}`, slot: 'hero', kind: 'title' }}>
 						{known?.name}
 					</h1>
 					<div class="from">
-						<span class="from-words"
-							>FROM <span class="path">{file.path}</span
-							>{#if !phone}{` · ${readWords(file.readAt, now)}`}{/if}</span
-						>
+						<span class="from-words">
+							FROM <span class="path">
+								{file.path}
+							</span>{#if !phone}{` · ${readWords(file.readAt, now)}`}{/if}
+						</span>
 						{#if lost > 0}
 							<button
 								type="button"
@@ -272,9 +273,9 @@
 								onclick={() => {
 									missingOpen = !missingOpen;
 								}}
-								>{notFoundPill(lost, phone)}<span aria-hidden="true">{missingOpen ? '▴' : '›'}</span
-								></button
 							>
+								{notFoundPill(lost, phone)}<span aria-hidden="true">{missingOpen ? '▴' : '›'}</span>
+							</button>
 						{/if}
 					</div>
 				{:else}
@@ -309,10 +310,11 @@
 				{/if}
 				{#if smart && rules !== undefined}
 					{#if phone}
-						<button type="button" class="sentence-phone" data-buds onclick={editRules}
-							><span class="lead">{rules.match === 'all' ? 'ALL OF ' : 'ANY OF '}</span
-							>{phoneSentence(rules, nameOf)} · <span class="edit-words">Edit rules ›</span></button
-						>
+						<button type="button" class="sentence-phone" data-buds onclick={editRules}>
+							<span class="lead">
+								{rules.match === 'all' ? 'ALL OF ' : 'ANY OF '}
+							</span>{phoneSentence(rules, nameOf)} · <span class="edit-words">Edit rules ›</span>
+						</button>
 					{:else}
 						<p class="sentence" aria-label="Its rules">
 							<span class="lead">{sentenceLead(rules)}</span>
@@ -347,11 +349,13 @@
 								class="ghost"
 								onclick={() => {
 									confirming = false;
-								}}>Keep it</button
+								}}
 							>
-							<button type="button" class="delete" onclick={() => void remove()}
-								>Delete playlist</button
-							>
+								Keep it
+							</button>
+							<button type="button" class="delete" onclick={() => void remove()}>
+								Delete playlist
+							</button>
 						</span>
 					</span>
 				{:else}
@@ -365,8 +369,10 @@
 								if (first !== undefined) {
 									playFrom(first.id);
 								}
-							}}><Icon name="play" size={14} />Play</button
+							}}
 						>
+							<Icon name="play" size={14} />Play
+						</button>
 						<button
 							type="button"
 							class="shuffle"
@@ -380,16 +386,18 @@
 								if (source !== undefined) {
 									shuffles.start(source);
 								}
-							}}>Shuffle</button
+							}}
 						>
+							Shuffle
+						</button>
 						{#if smart && !phone}
-							<button type="button" class="edit" data-buds onclick={editRules}
-								><Icon name="rules" size={15} />Edit rules</button
-							>
+							<button type="button" class="edit" data-buds onclick={editRules}>
+								<Icon name="rules" size={15} />Edit rules
+							</button>
 						{/if}
 						{#if file !== undefined && !phone}
-							<button type="button" class="edit" onclick={() => void copy()}
-								><svg
+							<button type="button" class="edit" onclick={() => void copy()}>
+								<svg
 									width="15"
 									height="15"
 									viewBox="0 0 24 24"
@@ -399,11 +407,12 @@
 									stroke-linecap="round"
 									stroke-linejoin="round"
 									aria-hidden="true"
-									><rect x="8" y="8" width="12" height="12" rx="2"></rect><path
+								>
+									<rect x="8" y="8" width="12" height="12" rx="2"></rect><path
 										d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"
-									></path></svg
-								>Copy to a playlist</button
-							>
+									></path>
+								</svg>Copy to a playlist
+							</button>
 						{/if}
 						<button
 							type="button"
@@ -414,11 +423,12 @@
 								const box = event.currentTarget.getBoundingClientRect();
 								menu = { x: box.left, y: box.bottom + 8 };
 							}}
-							><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
-								><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"
-								></circle><circle cx="19" cy="12" r="1.8"></circle></svg
-							></button
 						>
+							<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+								<circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"
+								></circle><circle cx="19" cy="12" r="1.8"></circle>
+							</svg>
+						</button>
 						{#if !phone}
 							<span class="grow"></span>
 							<a class="all" href={resolve('/playlists')}>All playlists</a>
@@ -446,9 +456,9 @@
 		{:else if load.kind === 'unavailable'}
 			<p class="note" role="status" data-morph-part="panel" data-morph-key="unavailable">
 				Its songs couldn't be loaded.
-				<button type="button" onclick={() => void library.playlists.loadDetail(id, true)}
-					>Try again</button
-				>
+				<button type="button" onclick={() => void library.playlists.loadDetail(id, true)}>
+					Try again
+				</button>
 			</p>
 		{/if}
 	{/if}
@@ -473,8 +483,10 @@
 				onclick={() => {
 					menu = null;
 					void copy();
-				}}>Copy to a playlist <span class="hint">MAKE IT YOURS</span></button
+				}}
 			>
+				Copy to a playlist <span class="hint">MAKE IT YOURS</span>
+			</button>
 			<button
 				type="button"
 				role="menuitem"
@@ -485,8 +497,10 @@
 					confirming = false;
 					missingOpen = false;
 					exporting = true;
-				}}>Export .m3u</button
+				}}
 			>
+				Export .m3u
+			</button>
 			{#if lost > 0}
 				<button
 					type="button"
@@ -496,8 +510,10 @@
 					onclick={() => {
 						menu = null;
 						missingOpen = true;
-					}}>Show what’s not found <span class="hint">{lost}</span></button
+					}}
 				>
+					Show what’s not found <span class="hint">{lost}</span>
+				</button>
 			{/if}
 			<p class="menu-note">{fileMenuNote}</p>
 		{:else}
@@ -512,8 +528,10 @@
 						nameField?.focus();
 						nameField?.select();
 					});
-				}}>Rename</button
+				}}
 			>
+				Rename
+			</button>
 			{#if smart}
 				<button
 					type="button"
@@ -523,8 +541,10 @@
 					onclick={() => {
 						menu = null;
 						editRules();
-					}}>Edit rules</button
+					}}
 				>
+					Edit rules
+				</button>
 				<button
 					type="button"
 					role="menuitem"
@@ -533,8 +553,10 @@
 					onclick={() => {
 						menu = null;
 						void copy();
-					}}>Copy to a playlist</button
+					}}
 				>
+					Copy to a playlist
+				</button>
 				{#if random}
 					<button
 						type="button"
@@ -544,8 +566,10 @@
 						onclick={() => {
 							menu = null;
 							void library.playlists.reseed(id).catch(() => undefined);
-						}}>Pick again</button
+						}}
 					>
+						Pick again
+					</button>
 				{/if}
 			{/if}
 			<button
@@ -557,8 +581,10 @@
 					menu = null;
 					confirming = false;
 					exporting = true;
-				}}>Export .m3u</button
+				}}
 			>
+				Export .m3u
+			</button>
 			<div class="rule"></div>
 			<button
 				type="button"
@@ -568,8 +594,10 @@
 				onclick={() => {
 					menu = null;
 					confirming = true;
-				}}><Icon name="trash" size={16} />Delete playlist</button
+				}}
 			>
+				<Icon name="trash" size={16} />Delete playlist
+			</button>
 		{/if}
 	</Floating>
 {/if}

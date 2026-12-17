@@ -20,12 +20,13 @@
 </script>
 
 <!-- Read-only: an album's stars are worked out from its songs, and can't be set. -->
-<span class="shown" role="img" aria-label={label}
-	>{'★'.repeat(full)}{#if half}<span class="half"
-			><span class:dim={empty === 'dim'}>{blank}</span><span class="over">★</span></span
-		>{/if}<span class:dim={empty === 'dim'}>{blank.repeat(maxStars - full - (half ? 1 : 0))}</span
-	></span
->
+<span class="shown" role="img" aria-label={label}>
+	{'★'.repeat(full)}{#if half}<span class="half">
+			<span class:dim={empty === 'dim'}>{blank}</span><span class="over">★</span>
+		</span>{/if}<span class:dim={empty === 'dim'}>
+		{blank.repeat(maxStars - full - (half ? 1 : 0))}
+	</span>
+</span>
 
 <style>
 	.shown {

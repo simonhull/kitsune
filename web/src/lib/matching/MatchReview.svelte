@@ -139,8 +139,9 @@
 </script>
 
 {#snippet value(values: string[] | null, empty: string)}
-	{#if values === null}<i>several</i>{:else if values.length === 0}<i>{empty}</i
-		>{:else}{values.join(', ')}{/if}
+	{#if values === null}<i>several</i>{:else if values.length === 0}<i>
+			{empty}
+		</i>{:else}{values.join(', ')}{/if}
 {/snippet}
 
 {#snippet diff(c: Change, s: SongRow)}
@@ -156,9 +157,9 @@
 			}
 		}}
 	>
-		<span class="now">{c.now || '—'}</span><span class="arrow">→</span><span class="next"
-			>{c.next}</span
-		>
+		<span class="now">{c.now || '—'}</span><span class="arrow">→</span><span class="next">
+			{c.next}
+		</span>
 	</button>
 {/snippet}
 
@@ -166,9 +167,9 @@
 	<header>
 		{#if !beside}
 			<button type="button" class="ghost back" onclick={() => matchSheet.back()}>
-				<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"
-					><path d="M15 5l-7 7 7 7" /></svg
-				>
+				<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M15 5l-7 7 7 7" />
+				</svg>
 				{releases}
 				{releases === 1 ? 'release' : 'releases'}
 			</button>
@@ -185,17 +186,17 @@
 			<p class="eyebrow">REVIEW · {reviewLine(held.candidate)}</p>
 			<div class="line">
 				<h2 id="review-heading">{release.title}</h2>
-				<span class="facts"
-					>{[release.artist, labelOf(release).label, factsLine(release)]
+				<span class="facts">
+					{[release.artist, labelOf(release).label, factsLine(release)]
 						.filter((s) => s !== '')
-						.join(' · ')}</span
-				>
+						.join(' · ')}
+				</span>
 			</div>
 		</div>
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- MusicBrainz's own page, not a route. -->
-		<a class="page" href={held.candidate.page} target="_blank" rel="noopener noreferrer"
-			>Open on MusicBrainz ↗</a
-		>
+		<a class="page" href={held.candidate.page} target="_blank" rel="noopener noreferrer">
+			Open on MusicBrainz ↗
+		</a>
 	</header>
 
 	{#if choices !== null && summary !== null}
@@ -213,9 +214,9 @@
 								}}
 							/>
 						{/if}
-						<span class="grow"
-							>ALBUM · {fieldsOn} OF {plural(fields.rows.length, 'CHANGE').toUpperCase()}</span
-						>
+						<span class="grow">
+							ALBUM · {fieldsOn} OF {plural(fields.rows.length, 'CHANGE').toUpperCase()}
+						</span>
 						<span>{narrow ? 'USE' : 'NOW → PROPOSED'}</span>
 					</div>
 					{#each fields.rows as row (row.key)}
@@ -303,11 +304,11 @@
 											update(setKind(held, choices, kind, on));
 										}}
 									/>
-									{name}<span class="count"
-										>{kinds[kind].state === 'some'
+									{name}<span class="count">
+										{kinds[kind].state === 'some'
 											? `${String(kinds[kind].on)} of ${String(kinds[kind].total)}`
-											: kinds[kind].total}</span
-									>
+											: kinds[kind].total}
+									</span>
 								</span>
 							{/if}
 						{/each}
@@ -316,9 +317,9 @@
 				</div>
 				{#if !narrow}
 					<div class="cols mono" aria-hidden="true">
-						<span></span><span>PAIR</span><span>TITLE</span><span>ARTIST</span><span class="right"
-							>LENGTHS</span
-						><span></span>
+						<span></span><span>PAIR</span><span>TITLE</span><span>ARTIST</span><span class="right">
+							LENGTHS
+						</span><span></span>
 					</div>
 				{/if}
 				{#each shown as s, index (s.id)}
@@ -349,22 +350,24 @@
 							<span class="mono pair">{s.position}</span>
 						{/if}
 						<span class="cell title">
-							{#if title !== undefined}{@render diff(title, s)}{:else}<span class="plain"
-									>{s.title}</span
-								>{/if}
-							{#if narrow && s.suspect}<span class="flag"
-									>PAIRED WITH {s.release?.title.toUpperCase()} · {gapOf(s)}</span
-								>{/if}
-							{#if narrow && s.release === null}<span class="flag">NO PAIR · STAYS AS IT IS</span
-								>{/if}
+							{#if title !== undefined}{@render diff(title, s)}{:else}<span class="plain">
+									{s.title}
+								</span>{/if}
+							{#if narrow && s.suspect}<span class="flag">
+									PAIRED WITH {s.release?.title.toUpperCase()} · {gapOf(s)}
+								</span>{/if}
+							{#if narrow && s.release === null}<span class="flag">
+									NO PAIR · STAYS AS IT IS
+								</span>{/if}
 						</span>
 						{#if !narrow}
 							<span class="cell artist">
-								{#if artists !== undefined}{@render diff(artists, s)}{:else}<span class="plain"
-										>{s.artists}</span
-									>{/if}
-								{#if numbers !== undefined}<span class="numbers">{@render diff(numbers, s)}</span
-									>{/if}
+								{#if artists !== undefined}{@render diff(artists, s)}{:else}<span class="plain">
+										{s.artists}
+									</span>{/if}
+								{#if numbers !== undefined}<span class="numbers">
+										{@render diff(numbers, s)}
+									</span>{/if}
 							</span>
 							<span class="mono right lengths" class:warn={s.suspect}>{lengths(s)}</span>
 						{/if}
@@ -375,8 +378,10 @@
 								<button
 									type="button"
 									class="ghost repair"
-									onclick={(event) => openPairs(event, s.id)}>Re-pair</button
+									onclick={(event) => openPairs(event, s.id)}
 								>
+									Re-pair
+								</button>
 							{:else if narrow}
 								<Tick
 									switch
@@ -393,14 +398,15 @@
 									class:open={pairing?.id === s.id}
 									aria-label={`Pair ${s.title} with another song`}
 									onclick={(event) => openPairs(event, s.id)}
-									><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"
-										><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle
+								>
+									<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+										<circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle
 											cx="19"
 											cy="12"
 											r="1.8"
-										/></svg
-									></button
-								>
+										/>
+									</svg>
+								</button>
 							{/if}
 						</span>
 					</div>
@@ -408,9 +414,9 @@
 				{#if narrow && shown.length < songs.length}
 					<p class="agree">
 						The other {songs.length - shown.length} songs agree; only their IDs and ISRCs are written.
-						<button type="button" class="link" onclick={() => (showAll = true)}
-							>Show all {songs.length}</button
-						>
+						<button type="button" class="link" onclick={() => (showAll = true)}>
+							Show all {songs.length}
+						</button>
 					</p>
 				{/if}
 			</section>
@@ -425,13 +431,13 @@
 						</p>{/if}
 				</div>
 			{:else}
-				<span class="summary" aria-live="polite"
-					><span class="what">{headline}</span><span class="foot">{footnote}</span></span
-				>
+				<span class="summary" aria-live="polite">
+					<span class="what">{headline}</span><span class="foot">{footnote}</span>
+				</span>
 			{/if}
-			{#if !beside && !narrow}<button type="button" class="ghost" onclick={() => matchSheet.back()}
-					>Back</button
-				>{/if}
+			{#if !beside && !narrow}<button type="button" class="ghost" onclick={() => matchSheet.back()}>
+					Back
+				</button>{/if}
 			<button
 				type="button"
 				class="apply"
@@ -496,8 +502,10 @@
 			onclick={() => {
 				update(repair(held, choices, pairingSong.id, null));
 				pairing = null;
-			}}>Leave this song as it is</button
+			}}
 		>
+			Leave this song as it is
+		</button>
 		<p class="menu-note">
 			Pairing it with a song another holds swaps the two, track numbers too, so the files follow the
 			release.

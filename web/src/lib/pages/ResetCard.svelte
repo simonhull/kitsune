@@ -281,9 +281,9 @@
 					</div>
 				</details>
 				<button type="button" class="solid" onclick={() => void haveCode()}>I have the code</button>
-				<button type="button" class="quiet" onclick={() => void differentName()}
-					>Use a different name</button
-				>
+				<button type="button" class="quiet" onclick={() => void differentName()}>
+					Use a different name
+				</button>
 			</div>
 		{:else if step === 'code'}
 			<form onsubmit={submitCode}>
@@ -356,8 +356,10 @@
 						type="button"
 						class="quiet"
 						disabled={busy || waiting > 0}
-						onclick={() => void askAgain()}>Ask for a new code</button
+						onclick={() => void askAgain()}
 					>
+						Ask for a new code
+					</button>
 				{/if}
 			</form>
 		{:else}

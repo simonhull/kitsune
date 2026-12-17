@@ -129,17 +129,19 @@
 			{#each parts as part (part.start)}
 				{@const at = fault !== null && holds(part, fault.at, length)}
 				{#if part.kind === 'token'}
-					<span class="chip" class:fault={at}
-						><span class="chip-name">{part.text}</span><button
+					<span class="chip" class:fault={at}>
+						<span class="chip-name">{part.text}</span><button
 							type="button"
 							class="drop"
 							aria-label={`Take out ${part.text}`}
 							onclick={() => {
 								put(without(value, part));
 								typing?.focus();
-							}}><Icon name="close" size={11} /></button
-						></span
-					>
+							}}
+						>
+							<Icon name="close" size={11} />
+						</button>
+					</span>
 				{:else if part.kind === 'slash'}
 					<span class="slash" class:fault={at} aria-label="a folder">/</span>
 				{:else if part.kind === 'literal'}
@@ -188,10 +190,11 @@
 						onclick={() => {
 							pick(field);
 						}}
-						><span class="option-name">{field}</span><span class="option-note"
-							>{fieldNotes[field]}</span
-						></button
 					>
+						<span class="option-name">{field}</span><span class="option-note">
+							{fieldNotes[field]}
+						</span>
+					</button>
 				{/each}
 			</div>
 		{/if}
@@ -202,8 +205,10 @@
 		aria-pressed={asText}
 		onclick={() => {
 			asText = !asText;
-		}}>{asText ? 'CHIPS' : 'TEXT'}</button
+		}}
 	>
+		{asText ? 'CHIPS' : 'TEXT'}
+	</button>
 </div>
 <p class="visually-hidden" id={`${id}-hint`}>
 	Type to add to the end; type &lt; for a field; Backspace takes the last piece off.

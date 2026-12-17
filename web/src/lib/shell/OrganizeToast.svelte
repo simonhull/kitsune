@@ -57,8 +57,10 @@
 					href={resolve('/server/organize')}
 					onclick={() => {
 						organizeEntry.dismiss();
-					}}>See the template ›</a
+					}}
 				>
+					See the template ›
+				</a>
 			{/if}
 			<button
 				type="button"
@@ -66,8 +68,10 @@
 				aria-label="Dismiss"
 				onclick={() => {
 					organizeEntry.dismiss();
-				}}><Icon name="close" size={14} /></button
+				}}
 			>
+				<Icon name="close" size={14} />
+			</button>
 			{#key face}<span class="drain" aria-hidden="true"></span>{/key}
 		</div>
 	{/key}

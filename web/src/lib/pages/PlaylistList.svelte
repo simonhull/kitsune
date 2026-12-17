@@ -145,8 +145,10 @@
 				class="leave"
 				onclick={() => {
 					naming = false;
-				}}>Leave it</button
+				}}
 			>
+				Leave it
+			</button>
 		</span>
 	</div>
 {:else}

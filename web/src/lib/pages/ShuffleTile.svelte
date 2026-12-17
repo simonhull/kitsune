@@ -66,9 +66,9 @@
 				size={26}
 			/>{/if}
 	</span>
-	<span class="title"
-		><span class="long">{title}</span><span class="short" aria-hidden="true">{short}</span></span
-	>
+	<span class="title">
+		<span class="long">{title}</span><span class="short" aria-hidden="true">{short}</span>
+	</span>
 	<span class="note">{note}</span>
 </button>
 

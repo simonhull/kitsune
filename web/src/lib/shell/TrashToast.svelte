@@ -50,17 +50,19 @@
 			style:--drain={`${String(toastMs)}ms`}
 		>
 			<span class="glyph"><Icon name="trash" size={16} /></span>
-			<span class="words"
-				>{#if toast.words.name !== null}<b>{toast.words.name}</b>{/if}{toast.words.rest}</span
-			>
+			<span class="words">
+				{#if toast.words.name !== null}<b>{toast.words.name}</b>{/if}{toast.words.rest}
+			</span>
 			{#if toast.state === 'moved'}
 				<button
 					type="button"
 					class="undo"
 					onclick={() => {
 						trashBin.undo();
-					}}>Undo</button
+					}}
 				>
+					Undo
+				</button>
 			{:else}
 				<button
 					type="button"
@@ -68,8 +70,10 @@
 					aria-label="Dismiss"
 					onclick={() => {
 						trashBin.dismiss();
-					}}><Icon name="close" size={14} /></button
+					}}
 				>
+					<Icon name="close" size={14} />
+				</button>
 			{/if}
 			{#key face}<span class="drain" aria-hidden="true"></span>{/key}
 		</div>

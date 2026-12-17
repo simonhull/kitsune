@@ -260,9 +260,9 @@
 			{#if library.admin}
 				<!-- The nav's Health hides below wide: here is a phone's way there. -->
 				<p class="mono compact">
-					<a href={resolve('/health')}
-						>{healthNote(facts.issues, facts.issueCounts).toUpperCase()}</a
-					>
+					<a href={resolve('/health')}>
+						{healthNote(facts.issues, facts.issueCounts).toUpperCase()}
+					</a>
 				</p>
 			{/if}
 			{#if trashBin.can}
@@ -383,8 +383,10 @@
 						disabled={saving === 'library'}
 						onclick={() => {
 							picking = true;
-						}}>Add a folder</button
+						}}
 					>
+						Add a folder
+					</button>
 					{#if base !== null && base.roots.some((root) => !draft?.roots.includes(root))}
 						<p class="hint">
 							A removed folder’s songs go only once a scan has read every folder left, so a disk
@@ -401,10 +403,10 @@
 					<span class="track" aria-hidden="true"><span class="knob"></span></span>
 					<span class="words">
 						<span class="name">Let Kitsune write tags to your files</span>
-						<span class="hint"
-							>Off: editing tags is turned off and nothing in your folders ever changes, so Trash is
-							off too. On: the tag editor saves into the files.</span
-						>
+						<span class="hint">
+							Off: editing tags is turned off and nothing in your folders ever changes, so Trash is
+							off too. On: the tag editor saves into the files.
+						</span>
 						{#if fromLine(s['library.tag_writes']) !== null}
 							<span class="from mono">{fromLine(s['library.tag_writes'])}</span>
 						{/if}
@@ -426,9 +428,13 @@
 			>
 				<p class="lede small">
 					With a key, everyone here can connect their own Last.fm account on their You page.
-					<a href="https://www.last.fm/api/account/create" target="_blank" rel="noopener noreferrer"
-						>Get a key from Last.fm</a
+					<a
+						href="https://www.last.fm/api/account/create"
+						target="_blank"
+						rel="noopener noreferrer"
 					>
+						Get a key from Last.fm
+					</a>
 				</p>
 				<label class="field">
 					<span class="label">API key</span>
@@ -472,19 +478,23 @@
 									class="pill"
 									onclick={() => {
 										if (draft !== null) draft.secret = { kind: 'keep' };
-									}}>Keep it</button
+									}}
 								>
+									Keep it
+								</button>
 							{:else}
-								<button type="button" class="pill" onclick={() => void replaceSecret()}
-									>Replace</button
-								>
+								<button type="button" class="pill" onclick={() => void replaceSecret()}>
+									Replace
+								</button>
 								<button
 									type="button"
 									class="pill quiet"
 									onclick={() => {
 										if (draft !== null) draft.secret = { kind: 'clear' };
-									}}>Clear</button
+									}}
 								>
+									Clear
+								</button>
 							{/if}
 						</div>
 					{/if}
@@ -563,9 +573,9 @@
 				<label class="field">
 					<span class="label row">
 						<span>Public address</span>
-						<span class="note-mono mono" class:pending={s['server.base_url'].pendingRestart}
-							>{restartNote(s['server.base_url'])}</span
-						>
+						<span class="note-mono mono" class:pending={s['server.base_url'].pendingRestart}>
+							{restartNote(s['server.base_url'])}
+						</span>
 					</span>
 					<input
 						class="input code"
@@ -581,9 +591,9 @@
 				<label class="field">
 					<span class="label row">
 						<span>Trusted proxies</span>
-						<span class="note-mono mono" class:pending={s['server.trusted_proxies'].pendingRestart}
-							>{restartNote(s['server.trusted_proxies'])}</span
-						>
+						<span class="note-mono mono" class:pending={s['server.trusted_proxies'].pendingRestart}>
+							{restartNote(s['server.trusted_proxies'])}
+						</span>
 					</span>
 					<input
 						class="input code"
@@ -606,8 +616,10 @@
 								class:on={draft.level === level.value}
 								onclick={() => {
 									if (draft !== null) draft.level = level.value;
-								}}>{level.label}</button
+								}}
 							>
+								{level.label}
+							</button>
 						{/each}
 					</div>
 					<select class="input level-select" aria-labelledby="level-label" bind:value={draft.level}>
@@ -640,10 +652,10 @@
 							<span class="track" aria-hidden="true"><span class="knob"></span></span>
 							<span class="words">
 								<span class="name">Look up art and bios</span>
-								<span class="hint"
-									>Sends MusicBrainz IDs to the sources below, and nothing else: no names, paths,
-									plays or people. Off on a new server.</span
-								>
+								<span class="hint">
+									Sends MusicBrainz IDs to the sources below, and nothing else: no names, paths,
+									plays or people. Off on a new server.
+								</span>
 								{#if fromLine(s['metadata.remote']) !== null}
 									<span class="from mono">{fromLine(s['metadata.remote'])}</span>
 								{/if}
@@ -663,11 +675,11 @@
 								<span class="track" aria-hidden="true"><span class="knob"></span></span>
 								<span class="words">
 									<span class="name">fanart.tv</span>
-									<span class="hint"
-										>{keyWillBeSet(s['fanarttv.api_key'].set, draft.fanartKey)
+									<span class="hint">
+										{keyWillBeSet(s['fanarttv.api_key'].set, draft.fanartKey)
 											? 'Thumbs, backdrops, logos, banners and disc art.'
-											: 'Needs a project key. Off until it has one.'}</span
-									>
+											: 'Needs a project key. Off until it has one.'}
+									</span>
 								</span>
 							</label>
 							<label class="switch">
@@ -675,11 +687,11 @@
 								<span class="track" aria-hidden="true"><span class="knob"></span></span>
 								<span class="words">
 									<span class="name">Last.fm</span>
-									<span class="hint"
-										>{draft.apiKey.trim() !== ''
+									<span class="hint">
+										{draft.apiKey.trim() !== ''
 											? 'Bios Wikipedia doesn’t have, with the Last.fm key above.'
-											: 'Needs the Last.fm API key above. Off until it has one.'}</span
-									>
+											: 'Needs the Last.fm API key above. Off until it has one.'}
+									</span>
 								</span>
 							</label>
 							<label class="switch">
@@ -687,9 +699,9 @@
 								<span class="track" aria-hidden="true"><span class="knob"></span></span>
 								<span class="words">
 									<span class="name">Cover Art Archive</span>
-									<span class="hint"
-										>Covers for albums with none in their files, and back covers. No key.</span
-									>
+									<span class="hint">
+										Covers for albums with none in their files, and back covers. No key.
+									</span>
 								</span>
 							</label>
 						</div>
@@ -772,8 +784,10 @@
 							class="pill"
 							onclick={() => {
 								if (draft !== null) draft[field] = { kind: 'keep' };
-							}}>Keep it</button
+							}}
 						>
+							Keep it
+						</button>
 					{:else}
 						<button type="button" class="pill" onclick={() => void typeKey(field)}>Replace</button>
 						<button
@@ -781,20 +795,26 @@
 							class="pill quiet"
 							onclick={() => {
 								if (draft !== null) draft[field] = { kind: 'clear' };
-							}}>Clear</button
+							}}
 						>
+							Clear
+						</button>
 					{/if}
 				</div>
 			{/if}
-			<span class="from mono"
-				>{#if link !== ''}<a
+			<span class="from mono">
+				{#if link !== ''}<a
 						href="https://fanart.tv/get-an-api-key/"
 						target="_blank"
-						rel="noopener noreferrer">FANART.TV › {link}</a
-					>{/if}<span class="wide-note">{link === '' ? note : ` · ${note}`}</span><span
-					class="phone-note">{phoneNote}</span
-				></span
-			>
+						rel="noopener noreferrer"
+					>
+						FANART.TV › {link}
+					</a>{/if}<span class="wide-note">{link === '' ? note : ` · ${note}`}</span><span
+					class="phone-note"
+				>
+					{phoneNote}
+				</span>
+			</span>
 			{#if fromLine(held) !== null}
 				<span class="from mono">{fromLine(held)}</span>
 			{/if}

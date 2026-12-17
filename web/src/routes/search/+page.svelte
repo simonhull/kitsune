@@ -142,8 +142,9 @@
 					class:empty={text === ''}
 					aria-hidden="true"
 					use:morph={{ id: 'words:search', slot: 'hero', kind: 'title' }}
-					>{text === '' ? 'Search' : text}</span
 				>
+					{text === '' ? 'Search' : text}
+				</span>
 				<textarea
 					bind:this={field}
 					bind:value={text}
@@ -168,8 +169,10 @@
 				type="button"
 				onclick={() => {
 					search.run(query);
-				}}>Try again</button
+				}}
 			>
+				Try again
+			</button>
 		{/if}
 	</p>
 
@@ -190,17 +193,17 @@
 					<ul class="artists">
 						{#each found.artists as artist (artist.id)}
 							<li>
-								<a class="artist" href={resolve('/artists/[id]', { id: artist.id })}
-									><ArtistThumb
+								<a class="artist" href={resolve('/artists/[id]', { id: artist.id })}>
+									<ArtistThumb
 										artistId={artist.id}
 										name={artist.name}
 										thumb={library.artistThumb(artist.id)}
 										size={32}
 										slot="row"
-									/><span use:morph={{ id: `name:${artist.id}`, slot: 'row', kind: 'title' }}
-										>{artist.name}</span
-									></a
-								>
+									/><span use:morph={{ id: `name:${artist.id}`, slot: 'row', kind: 'title' }}>
+										{artist.name}
+									</span>
+								</a>
 							</li>
 						{/each}
 					</ul>

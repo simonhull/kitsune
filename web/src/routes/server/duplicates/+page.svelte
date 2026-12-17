@@ -99,9 +99,10 @@
 						onclick={() => {
 							pick(chip.filter);
 						}}
-						>{chip.label}
-						<span class="count mono">{chip.count.toLocaleString('en-US')}</span></button
 					>
+						{chip.label}
+						<span class="count mono">{chip.count.toLocaleString('en-US')}</span>
+					</button>
 				{/each}
 			</div>
 		{/if}
@@ -119,9 +120,9 @@
 				<CoverStack albums={pair.albums} size={phone.current ? 44 : 60} />
 				<span class="pair-words">
 					<span class="pair-kicker mono">ALBUM PAIR · {pair.albums[0].artist.toUpperCase()}</span>
-					<span class="pair-title"
-						>{sentence.lead}<em>{sentence.a}</em>{sentence.mid}<em>{sentence.b}</em></span
-					>
+					<span class="pair-title">
+						{sentence.lead}<em>{sentence.a}</em>{sentence.mid}<em>{sentence.b}</em>
+					</span>
 					<span class="pair-line mono">{pairLine(pair)}</span>
 				</span>
 				{#if dismissedView}
@@ -129,16 +130,20 @@
 						type="button"
 						class="outline"
 						disabled={bringing === pair.key}
-						onclick={() => void bringBack(pair.key)}>Bring back</button
+						onclick={() => void bringBack(pair.key)}
 					>
+						Bring back
+					</button>
 				{:else}
 					<a
 						class="outline"
 						href={resolve('/server/duplicates/[group]', { group: pair.key })}
 						onpointerdown={() => {
 							d.prefetch(pair.key);
-						}}>Compare albums ›</a
+						}}
 					>
+						Compare albums ›
+					</a>
 				{/if}
 			</article>
 		{/each}
@@ -158,16 +163,16 @@
 				{#each groups as g (g.key)}
 					<li class="group">
 						<span class="song">
-							<span class="title"
-								><span class="said" use:morph={{ id: `title:${g.key}`, slot: 'row', kind: 'title' }}
-									>{g.title}</span
-								></span
-							>
+							<span class="title">
+								<span class="said" use:morph={{ id: `title:${g.key}`, slot: 'row', kind: 'title' }}>
+									{g.title}
+								</span>
+							</span>
 							<span class="artist mono">{g.artist.toUpperCase()}</span>
 						</span>
-						<span class="chip mono" class:sure={g.confidence !== 'probably'}
-							>{chipWords(g.confidence)}</span
-						>
+						<span class="chip mono" class:sure={g.confidence !== 'probably'}>
+							{chipWords(g.confidence)}
+						</span>
 						<span class="where">
 							<CoverStack albums={g.albums} size={phone.current ? 32 : 36} />
 							<span class="where-words">
@@ -181,8 +186,10 @@
 									type="button"
 									class="outline small"
 									disabled={bringing === g.key}
-									onclick={() => void bringBack(g.key)}>Bring back</button
+									onclick={() => void bringBack(g.key)}
 								>
+									Bring back
+								</button>
 							{/if}
 							<a
 								class="outline small"
@@ -190,8 +197,10 @@
 								aria-label={`Compare ${g.title}`}
 								onpointerdown={() => {
 									d.prefetch(g.key);
-								}}>Compare ›</a
+								}}
 							>
+								Compare ›
+							</a>
 						</span>
 					</li>
 				{/each}
@@ -199,9 +208,9 @@
 		{/if}
 
 		{#if list?.nextCursor !== undefined}
-			<button type="button" class="outline more" disabled={d.loading} onclick={() => void d.more()}
-				>Show more</button
-			>
+			<button type="button" class="outline more" disabled={d.loading} onclick={() => void d.more()}>
+				Show more
+			</button>
 		{/if}
 
 		<p class="foot mono">NOT DUPLICATES HIDES ONE FOR GOOD · A NEW COPY RAISES IT AGAIN</p>

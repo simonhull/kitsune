@@ -45,8 +45,10 @@
 					href={part.href}
 					target="_blank"
 					rel="noreferrer noopener"
-					class:read={index === credit.length - 1}>{part.text}</a
+					class:read={index === credit.length - 1}
 				>
+					{part.text}
+				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			{/if}
 		{/each}
@@ -59,8 +61,10 @@
 			aria-controls="bio-rest"
 			onclick={() => {
 				open = !open;
-			}}>{open ? 'Less' : 'More'}</button
+			}}
 		>
+			{open ? 'Less' : 'More'}
+		</button>
 	{/if}
 </section>
 

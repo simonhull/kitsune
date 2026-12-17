@@ -127,30 +127,42 @@
 				<p class="name">{open.entry.title}</p>
 				<p class="line">{line}</p>
 			</div>
-			<button type="button" role="menuitem" class="item" data-menu-item onclick={then(actions.play)}
-				>Play</button
-			>
 			<button
 				type="button"
 				role="menuitem"
 				class="item"
 				data-menu-item
-				onclick={then(actions.playNext)}>Play next</button
+				onclick={then(actions.play)}
 			>
+				Play
+			</button>
 			<button
 				type="button"
 				role="menuitem"
 				class="item"
 				data-menu-item
-				onclick={then(actions.addToQueue)}>Add to queue</button
+				onclick={then(actions.playNext)}
 			>
+				Play next
+			</button>
 			<button
 				type="button"
 				role="menuitem"
 				class="item"
 				data-menu-item
-				onclick={then(actions.shuffle)}>Shuffle</button
+				onclick={then(actions.addToQueue)}
 			>
+				Add to queue
+			</button>
+			<button
+				type="button"
+				role="menuitem"
+				class="item"
+				data-menu-item
+				onclick={then(actions.shuffle)}
+			>
+				Shuffle
+			</button>
 			<button
 				type="button"
 				role="menuitem"
@@ -168,8 +180,10 @@
 						event.preventDefault();
 						pick(event.currentTarget);
 					}
-				}}><span class="grow">Add to playlist</span><Icon name="chevron-right" size={14} /></button
+				}}
 			>
+				<span class="grow">Add to playlist</span><Icon name="chevron-right" size={14} />
+			</button>
 			{#if actions.editTags !== undefined}
 				<div class="rule"></div>
 				<button
@@ -177,16 +191,20 @@
 					role="menuitem"
 					class="item"
 					data-menu-item
-					onclick={then(actions.editTags)}>Edit tags…</button
+					onclick={then(actions.editTags)}
 				>
+					Edit tags…
+				</button>
 				{#if actions.findMatches !== undefined}
 					<button
 						type="button"
 						role="menuitem"
 						class="item"
 						data-menu-item
-						onclick={then(actions.findMatches)}>Find matches…</button
+						onclick={then(actions.findMatches)}
 					>
+						Find matches…
+					</button>
 				{/if}
 			{/if}
 			{#if actions.organize !== undefined}
@@ -197,10 +215,11 @@
 					class="item organize"
 					data-menu-item
 					onclick={then(actions.organize)}
-					><span class="organize-name">Organize files…</span><span class="organize-note"
-						>PREVIEWS THESE {String(album?.tracks.length ?? open.entry.trackCount)} · MOVES NOTHING YET</span
-					></button
 				>
+					<span class="organize-name">Organize files…</span><span class="organize-note">
+						PREVIEWS THESE {String(album?.tracks.length ?? open.entry.trackCount)} · MOVES NOTHING YET
+					</span>
+				</button>
 			{/if}
 			{#if actions.writeGain !== undefined}
 				{#if actions.editTags === undefined && actions.organize === undefined}<div
@@ -214,10 +233,11 @@
 					onclick={() => {
 						confirming = true;
 					}}
-					><span class="organize-name">Write ReplayGain…</span><span class="organize-note"
-						>{menuNote(measured.length)}</span
-					></button
 				>
+					<span class="organize-name">Write ReplayGain…</span><span class="organize-note">
+						{menuNote(measured.length)}
+					</span>
+				</button>
 			{/if}
 			{#if actions.goToArtist !== undefined}
 				<div class="rule"></div>
@@ -226,8 +246,10 @@
 					role="menuitem"
 					class="item quiet"
 					data-menu-item
-					onclick={then(actions.goToArtist)}>Go to artist</button
+					onclick={then(actions.goToArtist)}
 				>
+					Go to artist
+				</button>
 			{/if}
 			{#if actions.trash !== undefined}
 				<div class="rule"></div>
@@ -236,8 +258,10 @@
 					role="menuitem"
 					class="item danger"
 					data-menu-item
-					onclick={then(actions.trash)}><Icon name="trash" size={16} />Move album to Trash</button
+					onclick={then(actions.trash)}
 				>
+					<Icon name="trash" size={16} />Move album to Trash
+				</button>
 			{/if}
 		{/if}
 	</Floating>

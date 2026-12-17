@@ -431,8 +431,10 @@
 		<div class="header" data-song-header aria-hidden="true">
 			{#each { length: leadingCount(parts) }, i (i)}<span></span>{/each}
 			{#each heads as { id, head } (id)}<span
-					class={['head', id, rulesRead.includes(id as never) && 'rule']}>{head}</span
-				>{/each}
+					class={['head', id, rulesRead.includes(id as never) && 'rule']}
+				>
+					{head}
+				</span>{/each}
 			<span class="head end">TIME</span><span></span>
 		</div>
 	{/if}
