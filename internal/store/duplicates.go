@@ -116,7 +116,7 @@ func (s *Store) duplicateRows(ctx context.Context, tagKeys []string) (*duplicate
 	if rows.details, err = s.trackDetails(ctx, q, mark, rows.basis); err != nil {
 		return nil, err
 	}
-	rows.tags, err = read(l, &l.duplicateTags, mark, tagArgs(tagKeys), func() ([]sqlcdb.ListIndexTrackTagsRow, error) {
+	rows.tags, err = l.read(&l.duplicateTags, mark, tagArgs(tagKeys), func() ([]sqlcdb.ListIndexTrackTagsRow, error) {
 		return q.ListIndexTrackTags(ctx, tagKeys)
 	})
 	if err != nil {

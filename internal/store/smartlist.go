@@ -209,15 +209,15 @@ func (s *Store) smartBasis(ctx context.Context, q *sqlcdb.Queries, mark writesMa
 	if b := l.smart.Load(); settled && b != nil && b.gen == mark.gen {
 		return b, nil
 	}
-	albums, err := read(l, &l.albums, mark, "", func() ([]sqlcdb.ListIndexAlbumsRow, error) { return q.ListIndexAlbums(ctx) })
+	albums, err := l.read(&l.albums, mark, "", func() ([]sqlcdb.ListIndexAlbumsRow, error) { return q.ListIndexAlbums(ctx) })
 	if err != nil {
 		return nil, fmt.Errorf("albums: %w", err)
 	}
-	tracks, err := read(l, &l.tracks, mark, "", func() ([]sqlcdb.ListIndexTracksRow, error) { return q.ListIndexTracks(ctx) })
+	tracks, err := l.read(&l.tracks, mark, "", func() ([]sqlcdb.ListIndexTracksRow, error) { return q.ListIndexTracks(ctx) })
 	if err != nil {
 		return nil, fmt.Errorf("tracks: %w", err)
 	}
-	artists, err := read(l, &l.artists, mark, "", func() ([]sqlcdb.ListIndexTrackArtistsRow, error) {
+	artists, err := l.read(&l.artists, mark, "", func() ([]sqlcdb.ListIndexTrackArtistsRow, error) {
 		return q.ListIndexTrackArtists(ctx)
 	})
 	if err != nil {
@@ -297,7 +297,7 @@ func (s *Store) albumArtists(ctx context.Context, q *sqlcdb.Queries, mark writes
 	b.albumArtistsOnce.Do(func() {
 		l := &s.library
 		var rows []sqlcdb.ListIndexTrackAlbumArtistsRow
-		rows, err = read(l, &l.albumArtists, mark, "", func() ([]sqlcdb.ListIndexTrackAlbumArtistsRow, error) {
+		rows, err = l.read(&l.albumArtists, mark, "", func() ([]sqlcdb.ListIndexTrackAlbumArtistsRow, error) {
 			return q.ListIndexTrackAlbumArtists(ctx)
 		})
 		if err != nil {
@@ -321,7 +321,7 @@ func (s *Store) trackDetails(ctx context.Context, q *sqlcdb.Queries, mark writes
 	b.detailsOnce.Do(func() {
 		l := &s.library
 		var rows []sqlcdb.ListIndexTrackDetailsRow
-		rows, err = read(l, &l.details, mark, "", func() ([]sqlcdb.ListIndexTrackDetailsRow, error) {
+		rows, err = l.read(&l.details, mark, "", func() ([]sqlcdb.ListIndexTrackDetailsRow, error) {
 			return q.ListIndexTrackDetails(ctx)
 		})
 		if err != nil {
