@@ -574,7 +574,7 @@ func (a *app) startWork(fn func(context.Context)) error {
 // clean stop.
 func (a *app) shutdown(ctx context.Context, served <-chan error) error {
 	logCtx := context.WithoutCancel(ctx)
-	a.log.InfoContext(logCtx, "shutting down")
+	a.log.InfoContext(logCtx, "shutting down", "cause", context.Cause(ctx)) // Which signal, when one stopped it.
 	drain, cancel := context.WithTimeout(logCtx, a.drain)
 	defer cancel()
 	var result error
