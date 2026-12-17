@@ -194,18 +194,31 @@ func runBody(ctx context.Context, conn *sql.Conn, tx *sql.Tx, m *migration) erro
 	return checkForeignKeys(ctx, tx)
 }
 
-// inTransaction runs fn in a transaction and commits if it returns nil. The
-// writer's transactions are BEGIN IMMEDIATE. An SQLite error comes back with its
-// extended result code named.
+// inTransaction runs fn in a transaction and commits if it returns nil and ctx
+// is still live. The writer's transactions are BEGIN IMMEDIATE. An SQLite error
+// comes back with its extended result code named.
+//
+// The transaction itself never sees ctx canceled; fn's statements do, and stop
+// at once. Given a canceled context, database/sql rolls the transaction back on
+// a goroutine of its own, and a Rollback here meanwhile returns ErrTxDone, so
+// the pinned connection would come back with that rollback still to happen: the
+// driver refuses every statement until then, and the migration runner's next
+// one turns foreign keys back on. So the rollback is always this goroutine's.
 func inTransaction(ctx context.Context, conn *sql.Conn, fn func(*sql.Tx) error) (err error) {
 	defer func() { err = named(err) }() // Deferred first, so it runs after the rollback.
-	tx, err := conn.BeginTx(ctx, nil)
+	if err = ctx.Err(); err != nil {
+		return fmt.Errorf("begin: %w", err)
+	}
+	tx, err := conn.BeginTx(context.WithoutCancel(ctx), nil)
 	if err != nil {
 		return fmt.Errorf("begin: %w", err)
 	}
 	defer func() { err = errors.Join(err, rollback(conn, tx)) }()
 	if fnErr := fn(tx); fnErr != nil {
 		return fnErr
+	}
+	if err = ctx.Err(); err != nil {
+		return fmt.Errorf("commit: %w", err)
 	}
 	if err = tx.Commit(); err != nil {
 		return fmt.Errorf("commit: %w", err)

@@ -667,6 +667,38 @@ func TestForeignKeysRestoredAfterCancel(t *testing.T) {
 	}
 }
 
+// TestCanceledWriteNeverCommits holds a write canceled after its statements ran
+// to rolling back, and the connection to taking its next statement at once.
+func TestCanceledWriteNeverCommits(t *testing.T) {
+	t.Parallel()
+	d := newScratchDB(t)
+	conn, err := d.w.Conn(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close() }()
+	ctx, cancel := context.WithCancel(t.Context())
+
+	err = inTransaction(ctx, conn, func(tx *sql.Tx) error {
+		if _, execErr := tx.ExecContext(ctx, "CREATE TABLE late (x INTEGER) STRICT"); execErr != nil {
+			return fmt.Errorf("create: %w", execErr)
+		}
+		cancel()
+		return nil
+	})
+
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("err = %v, want context.Canceled", err)
+	}
+	var tables int64
+	if err = conn.QueryRowContext(t.Context(), "SELECT count(*) FROM sqlite_schema WHERE name = 'late'").Scan(&tables); err != nil {
+		t.Fatalf("next statement: %v", err)
+	}
+	if tables != 0 {
+		t.Errorf("late tables = %d, want 0", tables)
+	}
+}
+
 // TestForeignKeysAreOffInsideSteps proves the rebuild's safety comes from the
 // runner: a step that needs them off sees them off, and can't turn them on.
 func TestForeignKeysAreOffInsideSteps(t *testing.T) {
