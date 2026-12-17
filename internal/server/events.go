@@ -38,8 +38,7 @@ func (s *Server) getEvents(w http.ResponseWriter, r *http.Request) {
 	h.Set("X-Accel-Buffering", "no")
 	w.WriteHeader(http.StatusOK)
 	rc := http.NewResponseController(w)
-	heartbeat := time.NewTicker(heartbeatEvery)
-	defer heartbeat.Stop()
+	heartbeat := time.Tick(heartbeatEvery)
 	for {
 		var frame string
 		select {
@@ -51,7 +50,7 @@ func (s *Server) getEvents(w http.ResponseWriter, r *http.Request) {
 			return
 		case ev := <-sub.C():
 			frame = eventFrame(&ev)
-		case <-heartbeat.C:
+		case <-heartbeat:
 			frame = ": ping\n\n"
 		}
 		if !s.sendFrame(w, rc, frame) {

@@ -159,14 +159,13 @@ func (s *Scrobbler) NowPlaying(userID int64, trackID string) {
 // Run sends until ctx ends. While Last.fm is not set up it sends nothing, and
 // [Scrobbler.SetClient] wakes it.
 func (s *Scrobbler) Run(ctx context.Context) {
-	ticker := time.NewTicker(tick)
-	defer ticker.Stop()
+	ticks := time.Tick(tick)
 	s.flush(ctx)
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case <-ticker.C:
+		case <-ticks:
 			s.flush(ctx)
 		case <-s.poke:
 			s.flush(ctx)

@@ -596,13 +596,12 @@ func (a *app) shutdown(ctx context.Context, served <-chan error) error {
 // purgeInterval, until ctx ends.
 func (a *app) purgeSessions(ctx context.Context) {
 	a.purgeOnce(ctx)
-	ticker := time.NewTicker(purgeInterval)
-	defer ticker.Stop()
+	tick := time.Tick(purgeInterval)
 	for {
 		select {
 		case <-ctx.Done():
 			return
-		case <-ticker.C:
+		case <-tick:
 			a.purgeOnce(ctx)
 		}
 	}

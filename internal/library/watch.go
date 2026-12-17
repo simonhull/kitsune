@@ -252,9 +252,7 @@ func (w *Watcher) Run(ctx context.Context) {
 	l.timer.Stop()
 	defer l.scans.Wait()
 	l.reroot(ctx)
-	tick := time.NewTicker(w.opts.Poll)
-	defer tick.Stop()
-	l.loop(ctx, tick.C)
+	l.loop(ctx, time.Tick(w.opts.Poll))
 }
 
 // loop handles events, settles and scans until ctx ends. Only Close closes the
