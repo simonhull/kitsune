@@ -145,7 +145,7 @@ func TestScanDirsLeavesAnUnreadableFolderAlone(t *testing.T) {
 	if err := os.Chmod(locked, 0); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = os.Chmod(locked, dirMode) })
+	t.Cleanup(func() { _ = os.Chmod(locked, dirMode) }) //nolint:gosec // G302: a directory needs its execute bit; this gives the test back its own temp dir.
 	if stats := l.scanDirs(root, "a/locked"); stats.Missing != 0 {
 		t.Errorf("stats = %+v, want nothing missing", stats)
 	}

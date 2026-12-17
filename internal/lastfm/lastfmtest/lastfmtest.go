@@ -279,9 +279,13 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(a.status)
 		return
 	}
+	body, err := json.Marshal(a.body)
+	if err != nil {
+		panic(err) // A body the fake can't encode is a bug in the test that set it.
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(a.status)
-	_ = json.MarshalWrite(w, a.body)
+	_, _ = w.Write(body) // The client may have gone.
 }
 
 // answer is a response from the fake.

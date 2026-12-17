@@ -258,7 +258,7 @@ func TestPreflightRefusesAReadOnlyFolder(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		if err := os.Chmod(l.root, dirMode); err != nil {
+		if err := os.Chmod(l.root, dirMode); err != nil { //nolint:gosec // G302: a directory needs its execute bit; this gives the test back its own temp dir.
 			t.Error(err)
 		}
 	})
