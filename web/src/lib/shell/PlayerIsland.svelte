@@ -192,11 +192,10 @@
 					scramble = null;
 				}
 			}}
-			><Icon name="shuffle" size={glyph} />{#if player.shuffling}<span
-					class="lit"
-					aria-hidden="true"
-				></span>{/if}</button
 		>
+			<Icon name="shuffle" size={glyph} />{#if player.shuffling}<span class="lit" aria-hidden="true"
+				></span>{/if}
+		</button>
 		<button
 			type="button"
 			class="ctl repeat"
@@ -213,10 +212,11 @@
 					turn = null;
 				}
 			}}
-			><Icon name="repeat" size={glyph} />{#if repeat === 'one'}<span class="one" aria-hidden="true"
-					>1</span
-				>{/if}{#if repeat !== 'off'}<span class="lit" aria-hidden="true"></span>{/if}</button
 		>
+			<Icon name="repeat" size={glyph} />{#if repeat === 'one'}<span class="one" aria-hidden="true">
+					1
+				</span>{/if}{#if repeat !== 'off'}<span class="lit" aria-hidden="true"></span>{/if}
+		</button>
 	</span>
 {/snippet}
 
@@ -230,8 +230,9 @@
 			player.previous();
 		}}
 		use:morph={{ id: 'control:previous', slot: place, kind: 'control' }}
-		><Icon name="previous" size={skip} /></button
 	>
+		<Icon name="previous" size={skip} />
+	</button>
 	<button
 		type="button"
 		class="pause"
@@ -242,8 +243,9 @@
 			player.toggle();
 		}}
 		use:morph={{ id: 'control:pause', slot: place, kind: 'control' }}
-		><Icon name={player.sounding ? 'pause' : 'play'} size={pause} /></button
 	>
+		<Icon name={player.sounding ? 'pause' : 'play'} size={pause} />
+	</button>
 	<button
 		type="button"
 		class="ctl skip next"
@@ -253,8 +255,9 @@
 			player.next();
 		}}
 		use:morph={{ id: 'control:next', slot: place, kind: 'control' }}
-		><Icon name="next" size={skip} /></button
 	>
+		<Icon name="next" size={skip} />
+	</button>
 {/snippet}
 
 <aside
@@ -304,18 +307,21 @@
 						<span
 							class="thumb"
 							use:morph={{ id: `cover:${playing.album.id}`, slot: 'island', kind: 'cover' }}
-							><Cover albumId={playing.album.id} entry={playing.album} place="small" /><span
-								class="up"
-								aria-hidden="true"><Icon name="chevron-up" size={18} /></span
-							></span
 						>
+							<Cover albumId={playing.album.id} entry={playing.album} place="small" /><span
+								class="up"
+								aria-hidden="true"
+							>
+								<Icon name="chevron-up" size={18} />
+							</span>
+						</span>
 					</span>
 				{/key}
 				{#key playing.track.id}
 					<span class="names">
-						<span class="song" use:morph={{ id: 'song', slot: 'island', kind: 'title' }}
-							>{playing.track.title}</span
-						>
+						<span class="song" use:morph={{ id: 'song', slot: 'island', kind: 'title' }}>
+							{playing.track.title}
+						</span>
 						<span class="artist">{playing.album.artist}</span>
 					</span>
 				{/key}
@@ -343,8 +349,10 @@
 			class:drop={tag.phase === 'drop'}
 			class:fade={tag.phase === 'fade'}
 			aria-hidden="true"
-			onanimationend={tagGone}>{tag.words}</span
+			onanimationend={tagGone}
 		>
+			{tag.words}
+		</span>
 	{/if}
 </aside>
 

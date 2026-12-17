@@ -123,17 +123,18 @@
 	<div class={['cards', canSave && 'two']}>
 		<div class="card">
 			<span class="title">Download</span>
-			<span class="body"
-				>For another player or a backup. Paths start at the library folder, so it plays when you put
-				it at the top of a copy of your music.</span
-			>
+			<span class="body">
+				For another player or a backup. Paths start at the library folder, so it plays when you put
+				it at the top of a copy of your music.
+			</span>
 			<span class="mono">{downloadLine(playlist.name, playlist.songCount)}</span>
 			<!-- eslint-disable svelte/no-navigation-without-resolve -- The API's file, which the browser saves: not a route. -->
 			<a
 				class="download"
 				href={library.playlistFileUrl(playlist.id)}
 				download={exportFileName(playlist.name)}
-				><svg
+			>
+				<svg
 					width="15"
 					height="15"
 					viewBox="0 0 24 24"
@@ -142,9 +143,11 @@
 					stroke-width="2.2"
 					stroke-linecap="round"
 					stroke-linejoin="round"
-					aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg
-				>Download</a
-			>
+					aria-hidden="true"
+				>
+					<path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path>
+				</svg>Download
+			</a>
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		</div>
 		{#if canSave}
@@ -157,44 +160,51 @@
 						void save(name, false);
 					}}
 				>
-					<span class="title-row"
-						><span class="title">Save in the library</span><span class="mono small"
-							>ADMIN · TAG WRITES ON</span
-						></span
-					>
-					<span class="where"
-						><span class="mono small">IN</span><span class="folder"
-							>{root === '' ? 'Playlists' : folderLabel(root, folder)}</span
-						><button
+					<span class="title-row">
+						<span class="title">Save in the library</span><span class="mono small">
+							ADMIN · TAG WRITES ON
+						</span>
+					</span>
+					<span class="where">
+						<span class="mono small">IN</span><span class="folder">
+							{root === '' ? 'Playlists' : folderLabel(root, folder)}
+						</span><button
 							type="button"
 							class="change"
 							disabled={roots.length === 0}
 							onclick={() => {
 								picking = true;
-							}}>Change folder</button
-						></span
-					>
-					<label class="as"
-						><span class="mono small">AS</span><input
+							}}
+						>
+							Change folder
+						</button>
+					</span>
+					<label class="as">
+						<span class="mono small">AS</span><input
 							bind:value={name}
 							aria-label="File name"
 							autocomplete="off"
 							spellcheck="false"
-						/></label
-					>
+						/>
+					</label>
 					<span class="note">Everyone here will see it under From files once it’s read.</span>
 					{#if trouble !== ''}<span class="trouble" role="alert">{trouble}</span>{/if}
-					<button type="submit" class="outline" disabled={busy || root === '' || name.trim() === ''}
-						>Save here</button
+					<button
+						type="submit"
+						class="outline"
+						disabled={busy || root === '' || name.trim() === ''}
 					>
+						Save here
+					</button>
 				</form>
 			{:else if step === 'confirm' && exists !== null}
 				<div class="card confirm" role="alertdialog" aria-label="The file is there already">
 					<span class="title">{exists.name} is already there.</span>
-					<span class="body"
-						>{#each existsWords(exists, now) as part, i (i)}{#if part.bold}<b>{part.text}</b
-								>{:else}{part.text}{/if}{/each}</span
-					>
+					<span class="body">
+						{#each existsWords(exists, now) as part, i (i)}{#if part.bold}<b>
+									{part.text}
+								</b>{:else}{part.text}{/if}{/each}
+					</span>
 					<span class="choices">
 						<button
 							type="button"
@@ -202,30 +212,36 @@
 							disabled={busy}
 							onclick={() => {
 								if (exists !== null) void save(exists.name, true);
-							}}>Replace it</button
+							}}
 						>
+							Replace it
+						</button>
 						<button
 							type="button"
 							class="outline"
 							disabled={busy}
 							onclick={() => {
 								if (exists !== null) void save(exists.freeName, false);
-							}}>{saveAsWords(exists.freeName)}</button
+							}}
 						>
+							{saveAsWords(exists.freeName)}
+						</button>
 						<button
 							type="button"
 							class="quiet"
 							onclick={() => {
 								step = 'choose';
 								exists = null;
-							}}>Keep it</button
+							}}
 						>
+							Keep it
+						</button>
 					</span>
 				</div>
 			{:else if step === 'saved' && savedText !== null}
 				<div class="card saved" role="status">
-					<span class="title saved-title"
-						><svg
+					<span class="title saved-title">
+						<svg
 							width="18"
 							height="18"
 							viewBox="0 0 24 24"
@@ -234,13 +250,15 @@
 							stroke-width="2.6"
 							stroke-linecap="round"
 							stroke-linejoin="round"
-							aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg
-						>{savedText.head}</span
-					>
+							aria-hidden="true"
+						>
+							<path d="M5 12.5l4.5 4.5L19 7"></path>
+						</svg>{savedText.head}
+					</span>
 					<span class="body">{savedText.body}</span>
-					<button type="button" class="wash" onclick={() => void goto(resolve('/playlists'))}
-						>See it in Playlists</button
-					>
+					<button type="button" class="wash" onclick={() => void goto(resolve('/playlists'))}>
+						See it in Playlists
+					</button>
 				</div>
 			{/if}
 		{/if}

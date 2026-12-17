@@ -66,8 +66,9 @@
 		class="surface"
 		style:background={palette.stage}
 		use:morph={{ id: `surface:${album.id}`, slot: 'card', kind: 'surface' }}
-		><Wash {palette} variant="tile" /></span
 	>
+		<Wash {palette} variant="tile" />
+	</span>
 	<a
 		class="open"
 		href={resolve('/album/[id]', { id: album.id })}
@@ -75,9 +76,9 @@
 		onpointerenter={onwarm}
 		onfocus={onwarm}
 	>
-		<span class="art" use:morph={{ id: `cover:${album.id}`, slot: 'card', kind: 'cover' }}
-			><Cover albumId={album.id} entry={album} place="card" /></span
-		>
+		<span class="art" use:morph={{ id: `cover:${album.id}`, slot: 'card', kind: 'cover' }}>
+			<Cover albumId={album.id} entry={album} place="card" />
+		</span>
 		<span class="words">
 			<span class="label">{label}</span>
 			{#if albumWords}
@@ -85,11 +86,13 @@
 					class="title"
 					{title}
 					style:--width={emWidth(title, 800, -0.05)}
-					use:morph={{ id: `title:${album.id}`, slot: 'card', kind: 'title' }}>{title}</span
+					use:morph={{ id: `title:${album.id}`, slot: 'card', kind: 'title' }}
 				>
-				<span class="detail" use:morph={{ id: `artist:${album.id}`, slot: 'card', kind: 'title' }}
-					>{detail}</span
-				>
+					{title}
+				</span>
+				<span class="detail" use:morph={{ id: `artist:${album.id}`, slot: 'card', kind: 'title' }}>
+					{detail}
+				</span>
 			{:else}
 				<span class="title" {title} style:--width={emWidth(title, 800, -0.05)}>{title}</span>
 				<span class="detail">{detail}</span>
@@ -106,8 +109,9 @@
 		onfocus={onwarm}
 		onclick={onplay}
 		use:morph={{ id: `play:${album.id}`, slot: 'card', kind: 'control' }}
-		><Icon name={sounding ? 'pause' : 'play'} size={30} /></button
 	>
+		<Icon name={sounding ? 'pause' : 'play'} size={30} />
+	</button>
 </div>
 
 <style>

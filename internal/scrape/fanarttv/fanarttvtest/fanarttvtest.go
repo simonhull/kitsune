@@ -521,9 +521,13 @@ func failed(message string) map[string]string {
 func notFound() map[string]string { return failed("Not found") }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
+	body, err := json.Marshal(v)
+	if err != nil {
+		panic(err) // A value the stand-in can't encode is a bug in the test that sent it.
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	_ = json.MarshalWrite(w, v) // The client may have gone.
+	_, _ = w.Write(body) // The client may have gone.
 }
 
 // root is where the stand-in is reached.

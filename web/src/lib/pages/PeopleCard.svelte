@@ -125,9 +125,10 @@
 				<p class="said" role="status">{said.name} has a new password · signed out everywhere</p>
 			{/key}
 		{:else if accounts !== null}
-			<span class="mono count"
-				>{accounts.length} {accounts.length === 1 ? 'ACCOUNT' : 'ACCOUNTS'}</span
-			>
+			<span class="mono count">
+				{accounts.length}
+				{accounts.length === 1 ? 'ACCOUNT' : 'ACCOUNTS'}
+			</span>
 		{/if}
 	</div>
 
@@ -148,9 +149,9 @@
 				{@const yours = account.user.id === me}
 				<div class="row" role="row">
 					<span role="cell" class="who">
-						<span class="initial" aria-hidden="true"
-							>{account.user.name.slice(0, 1).toUpperCase()}</span
-						>
+						<span class="initial" aria-hidden="true">
+							{account.user.name.slice(0, 1).toUpperCase()}
+						</span>
 						<span class="name">{account.user.name}</span>
 						{#if yours}<span class="mono you">YOU</span>{/if}
 					</span>
@@ -158,9 +159,9 @@
 					<span role="cell" class="seen">{lastSeenLine(account, now)}</span>
 					<span role="cell" class="act">
 						{#if yours}
-							<a class="yours" href={resolve('/you')}
-								>Change yours on You <span aria-hidden="true">›</span></a
-							>
+							<a class="yours" href={resolve('/you')}>
+								Change yours on You <span aria-hidden="true">›</span>
+							</a>
 						{:else}
 							<button
 								type="button"
@@ -168,8 +169,10 @@
 								id={`set-${String(account.user.id)}`}
 								aria-expanded={open === account.user.id}
 								aria-controls={`pop-${String(account.user.id)}`}
-								onclick={() => void toggle(account.user.id)}>Set a new password…</button
+								onclick={() => void toggle(account.user.id)}
 							>
+								Set a new password…
+							</button>
 							{#if open === account.user.id}
 								<div
 									class="pop"

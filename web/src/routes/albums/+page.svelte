@@ -133,8 +133,10 @@
 							title={name}
 							onclick={() => {
 								chooseGenre(name);
-							}}>{name}</button
+							}}
 						>
+							{name}
+						</button>
 					{/each}
 				</div>
 				<button
@@ -144,8 +146,10 @@
 					aria-controls="every-genre"
 					onclick={() => {
 						everyGenre = !everyGenre;
-					}}>All genres</button
+					}}
 				>
+					All genres
+				</button>
 			{/if}
 		</div>
 
@@ -166,8 +170,10 @@
 						title={name}
 						onclick={() => {
 							chooseGenre(name);
-						}}>{name} <span class="count">{albums.toLocaleString('en-US')}</span></button
+						}}
 					>
+						{name} <span class="count">{albums.toLocaleString('en-US')}</span>
+					</button>
 				{/each}
 			</div>
 		{/if}
@@ -181,8 +187,10 @@
 					type="button"
 					onclick={() => {
 						ask({ genre: null });
-					}}>Show every album</button
+					}}
 				>
+					Show every album
+				</button>
 			</p>
 		{/if}
 	{/if}

@@ -30,14 +30,18 @@
 			class="tab"
 			class:on={current === 'organize'}
 			href={resolve('/server/organize')}
-			aria-current={current === 'organize' ? 'page' : undefined}>Organize</a
+			aria-current={current === 'organize' ? 'page' : undefined}
 		>
+			Organize
+		</a>
 		<a
 			class="tab"
 			class:on={current === 'duplicates'}
 			href={resolve('/server/duplicates')}
-			aria-current={current === 'duplicates' ? 'page' : undefined}>Duplicates</a
+			aria-current={current === 'duplicates' ? 'page' : undefined}
 		>
+			Duplicates
+		</a>
 	</nav>
 </div>
 

@@ -125,9 +125,9 @@
 		<h1 data-morph-part="intro" data-morph-key="headline" data-morph-headline>
 			Album pair<span class="dot">.</span>
 		</h1>
-		<span class="words mono"
-			>{pair.albums[0].artist.toUpperCase()} · {matched} SONGS IN BOTH · KEEP ONE ALBUM</span
-		>
+		<span class="words mono">
+			{pair.albums[0].artist.toUpperCase()} · {matched} SONGS IN BOTH · KEEP ONE ALBUM
+		</span>
 	</div>
 
 	<div class="albums">
@@ -139,9 +139,9 @@
 				<CoverStack albums={[album]} size={phone ? 44 : 56} />
 				<span class="album-words">
 					<span class="album-title">{album.title}</span>
-					<span class="album-line mono"
-						>{album.year === undefined ? '' : `${String(album.year)} · `}{counts[s]} SONGS</span
-					>
+					<span class="album-line mono">
+						{album.year === undefined ? '' : `${String(album.year)} · `}{counts[s]} SONGS
+					</span>
 				</span>
 				{#if album.id !== kept && writes && !confirming}
 					<button
@@ -149,8 +149,10 @@
 						class="outline small"
 						onclick={() => {
 							kept = album.id;
-						}}>Keep this one instead</button
+						}}
 					>
+						Keep this one instead
+					</button>
 				{/if}
 			</section>
 		{/each}
@@ -168,8 +170,10 @@
 								aria-label={`Play ${copy.title} from ${copy.album.title}`}
 								onclick={() => {
 									player.playSongs([queuedCopy(copy, pair.albums[s]?.artist ?? '')]);
-								}}>{copy.trackNo === undefined ? '' : String(copy.trackNo).padStart(2, '0')}</button
+								}}
 							>
+								{copy.trackNo === undefined ? '' : String(copy.trackNo).padStart(2, '0')}
+							</button>
 							<span class="cell-words">
 								<span class="song">{copy.title}</span>
 								<span class="facts mono">{line(copy)}</span>
@@ -213,16 +217,18 @@
 					disabled={busy}
 					onclick={() => {
 						confirming = true;
-					}}>Keep {keeper?.title}, trash the other’s {matched}</button
+					}}
 				>
+					Keep {keeper?.title}, trash the other’s {matched}
+				</button>
 			{/if}
-			<button type="button" class="outline" disabled={busy} onclick={() => void notDuplicates()}
-				>{pair.dismissed === true ? 'Bring back' : 'Not duplicates'}</button
-			>
+			<button type="button" class="outline" disabled={busy} onclick={() => void notDuplicates()}>
+				{pair.dismissed === true ? 'Bring back' : 'Not duplicates'}
+			</button>
 			{#if !writes}
-				<span class="note"
-					>Tag writes are off, so nothing on disk changes. Turn them on in Server › Library.</span
-				>
+				<span class="note">
+					Tag writes are off, so nothing on disk changes. Turn them on in Server › Library.
+				</span>
 			{/if}
 		</div>
 		{#if problem !== '' && !confirming}

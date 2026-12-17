@@ -180,16 +180,17 @@
 						aria-haspopup="menu"
 						aria-expanded={chooser.current?.artistId === id}
 						onclick={openMenu}
-						><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"
-							><path
+					>
+						<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+							<path
 								d="M5 12h.01M12 12h.01M19 12h.01"
 								fill="none"
 								stroke="currentColor"
 								stroke-width="3.4"
 								stroke-linecap="round"
-							></path></svg
-						></button
-					>
+							></path>
+						</svg>
+					</button>
 				{/if}
 			</div>
 		</div>

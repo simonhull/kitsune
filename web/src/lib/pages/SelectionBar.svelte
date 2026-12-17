@@ -99,8 +99,10 @@
 			class="clear-stars"
 			onclick={() => {
 				rate(null);
-			}}>Clear</button
+			}}
 		>
+			Clear
+		</button>
 	</div>
 {/snippet}
 
@@ -120,15 +122,18 @@
 		onclick={() => {
 			actions.play();
 		}}
-		>{#if edit === undefined}<Icon name="play" size={14} />{/if}Play</button
 	>
+		{#if edit === undefined}<Icon name="play" size={14} />{/if}Play
+	</button>
 	<button
 		type="button"
 		class="text"
 		onclick={() => {
 			actions.shuffle();
-		}}>Shuffle</button
+		}}
 	>
+		Shuffle
+	</button>
 	{#if !compact}
 		<button
 			type="button"
@@ -145,8 +150,10 @@
 				}
 				const box = event.currentTarget.getBoundingClientRect();
 				adding = { x: box.left, y: box.top - 10 };
-			}}>Add to…</button
+			}}
 		>
+			Add to…
+		</button>
 	{/if}
 	{#if !compact}
 		<button
@@ -154,8 +161,10 @@
 			class="text"
 			onclick={() => {
 				actions.playNext();
-			}}>Play next</button
+			}}
 		>
+			Play next
+		</button>
 	{/if}
 	{#if compact}
 		<button
@@ -165,16 +174,20 @@
 			onclick={() => {
 				more = !more;
 				listing = false;
-			}}>More</button
+			}}
 		>
+			More
+		</button>
 	{:else}
 		<button
 			type="button"
 			class="text"
 			onclick={() => {
 				actions.addToQueue();
-			}}>Add to queue</button
+			}}
 		>
+			Add to queue
+		</button>
 		{#if edit !== undefined}
 			<button type="button" class="primary" onclick={edit}>{editLabel}</button>
 		{/if}
@@ -185,8 +198,10 @@
 				class="text organize"
 				onclick={() => {
 					organize();
-				}}>Organize</button
+				}}
 			>
+				Organize
+			</button>
 		{/if}
 		{#if actions.trash !== undefined}
 			{@const trash = actions.trash}
@@ -197,8 +212,10 @@
 				aria-keyshortcuts="Delete"
 				onclick={() => {
 					trash();
-				}}><Icon name="trash" size={16} />Trash</button
+				}}
 			>
+				<Icon name="trash" size={16} />Trash
+			</button>
 		{/if}
 		<button
 			type="button"
@@ -206,12 +223,14 @@
 			aria-expanded={rating}
 			onclick={() => {
 				rating = !rating;
-			}}>Rate</button
+			}}
 		>
+			Rate
+		</button>
 	{/if}
-	<button type="button" class="clear" aria-label="Clear the selection" onclick={onclear}
-		><Icon name="close" size={16} /></button
-	>
+	<button type="button" class="clear" aria-label="Clear the selection" onclick={onclear}>
+		<Icon name="close" size={16} />
+	</button>
 	{#if rating && !compact}
 		<div class="pop" {@attach rateSurface.attach}>{@render stars()}</div>
 	{/if}
@@ -243,8 +262,10 @@
 					onclick={() => {
 						actions.playNext();
 						more = false;
-					}}>Play next</button
+					}}
 				>
+					Play next
+				</button>
 				<button
 					type="button"
 					role="menuitem"
@@ -252,11 +273,13 @@
 					onclick={() => {
 						actions.addToQueue();
 						more = false;
-					}}>Add to queue</button
+					}}
 				>
-				<button type="button" role="menuitem" class="sheet-item" onclick={() => void listInMore()}
-					>Add to playlist…</button
-				>
+					Add to queue
+				</button>
+				<button type="button" role="menuitem" class="sheet-item" onclick={() => void listInMore()}>
+					Add to playlist…
+				</button>
 				{#if edit !== undefined}
 					<button
 						type="button"
@@ -265,8 +288,10 @@
 						onclick={() => {
 							more = false;
 							edit();
-						}}>{editLabel}</button
+						}}
 					>
+						{editLabel}
+					</button>
 				{/if}
 				{#if actions.organize !== undefined}
 					{@const organize = actions.organize}
@@ -277,8 +302,10 @@
 						onclick={() => {
 							more = false;
 							organize();
-						}}>Organize files…</button
+						}}
 					>
+						Organize files…
+					</button>
 				{/if}
 				{#if actions.trash !== undefined}
 					{@const trash = actions.trash}
@@ -289,8 +316,10 @@
 						onclick={() => {
 							more = false;
 							trash();
-						}}><Icon name="trash" size={16} />{trashLabel}</button
+						}}
 					>
+						<Icon name="trash" size={16} />{trashLabel}
+					</button>
 				{/if}
 				{@render stars()}
 			{/if}

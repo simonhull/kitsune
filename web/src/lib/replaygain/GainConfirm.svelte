@@ -64,11 +64,13 @@
 			disabled={busy}
 			onclick={() => {
 				oncancel(true);
-			}}>Leave them</button
+			}}
 		>
-		<button type="button" class="fox" data-menu-item disabled={busy} onclick={onwrite}
-			>{words.button}</button
-		>
+			Leave them
+		</button>
+		<button type="button" class="fox" data-menu-item disabled={busy} onclick={onwrite}>
+			{words.button}
+		</button>
 	</div>
 	<span class="note">UNDO FROM THE TOAST, OR FROM HEALTH’S RUNS</span>
 </div>

@@ -106,8 +106,10 @@
 					class="close"
 					href={resolve('/album/[id]', { id: playing.album.id })}
 					aria-label="Close now playing"
-					onclick={close}><Icon name="chevron-down" size={20} /></a
+					onclick={close}
 				>
+					<Icon name="chevron-down" size={20} />
+				</a>
 				<span class="where">
 					{#if shuffle !== null}
 						NOW PLAYING · SHUFFLING {shuffle.source.label} ·
@@ -119,16 +121,18 @@
 						href={resolve('/album/[id]', { id: playing.album.id })}
 						aria-label={`Go to the album ${playing.album.title}`}
 						data-sveltekit-replacestate
-						onclick={goUp}>{playing.album.title.toUpperCase()}</a
+						onclick={goUp}
 					>
+						{playing.album.title.toUpperCase()}
+					</a>
 					{#if shuffle === null}· {playing.index + 1} / {playing.trackCount}{/if}
 				</span>
 				<span class="chips">
 					<span class="chip">{playing.format}</span>
 					{#if rg !== null}
-						<span class="chip"
-							>RG {gain(rg)} dB{gainMeasured(playing.track) ? ' · measured' : ''}</span
-						>
+						<span class="chip">
+							RG {gain(rg)} dB{gainMeasured(playing.track) ? ' · measured' : ''}
+						</span>
 					{/if}
 				</span>
 			</div>
@@ -148,8 +152,10 @@
 								aria-hidden="true"
 								onanimationend={() => {
 									sleeve = false;
-								}}><Picture image={disc.image} kind="disc" box={340} fit="contain" /></span
+								}}
 							>
+								<Picture image={disc.image} kind="disc" box={340} fit="contain" />
+							</span>
 						{/key}
 					{/if}
 					<a
@@ -171,32 +177,32 @@
 					<span class="artist" data-morph-part="details">
 						{#if artistId !== undefined}
 							<!-- The artist's name: it takes the stage on the way to the artist's page. -->
-							<a class="artist-link" href={resolve('/artists/[id]', { id: artistId })}
-								><ArtistThumb
+							<a class="artist-link" href={resolve('/artists/[id]', { id: artistId })}>
+								<ArtistThumb
 									{artistId}
 									name={playing.album.artist}
 									thumb={library.artistThumb(artistId)}
 									size={22}
 									slot="poster"
-								/><strong use:morph={{ id: `name:${artistId}`, slot: 'poster', kind: 'title' }}
-									>{playing.album.artist}</strong
-								></a
-							>
+								/><strong use:morph={{ id: `name:${artistId}`, slot: 'poster', kind: 'title' }}>
+									{playing.album.artist}
+								</strong>
+							</a>
 						{:else}
 							<strong>{playing.album.artist}</strong>
 						{/if}
 						{#if others !== undefined}{others}{/if}
 					</span>
-					<span class="rate" data-morph-part="details"
-						><StarsInput
+					<span class="rate" data-morph-part="details">
+						<StarsInput
 							size="stage"
 							value={library.marks.stars(playing.track.id)}
 							label={`Rating of ${playing.track.title}`}
 							onchange={(stars) => {
 								library.marks.rate(playing.track.id, stars);
 							}}
-						/></span
-					>
+						/>
+					</span>
 					{#if note !== null}<p class="note" role="status">{note}</p>{/if}
 				</div>
 				<div class="controls-slot" use:reserveIslandSlot></div>

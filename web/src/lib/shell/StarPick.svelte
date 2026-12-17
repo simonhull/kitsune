@@ -45,8 +45,10 @@
 			class={{ full: value >= place }}
 			onclick={() => {
 				onchange(place);
-			}}><span aria-hidden="true">★</span></button
+			}}
 		>
+			<span aria-hidden="true">★</span>
+		</button>
 	{/each}
 </span>
 

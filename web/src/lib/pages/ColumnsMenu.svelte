@@ -276,8 +276,10 @@
 			onclick={() => {
 				columnsView.set(toggled(pref, hiding));
 				onclose(true);
-			}}>Hide {specOf(hiding).label}</button
+			}}
 		>
+			Hide {specOf(hiding).label}
+		</button>
 		<div class="rule"></div>
 	{/if}
 	<p class="eyebrow">
@@ -339,23 +341,23 @@
 					onpointerup={drop}
 					onpointercancel={drop}
 				>
-					<svg width="16" height="16" viewBox="0 0 24 24"
-						><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle
+					<svg width="16" height="16" viewBox="0 0 24 24">
+						<circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle
 							cx="9"
 							cy="12"
 							r="1.6"
 						></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"
-						></circle><circle cx="15" cy="18" r="1.6"></circle></svg
-					>
+						></circle><circle cx="15" cy="18" r="1.6"></circle>
+					</svg>
 				</span>
 			</label>
 		{/each}
 	</div>
 	<div class="always">
-		<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"
-			><rect x="6" y="10" width="12" height="10" rx="2"></rect><path d="M9 10V7a3 3 0 0 1 6 0v3"
-			></path></svg
-		>
+		<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+			<rect x="6" y="10" width="12" height="10" rx="2"></rect><path d="M9 10V7a3 3 0 0 1 6 0v3"
+			></path>
+		</svg>
 		<span class="name">Time</span>
 		<span class="note">ALWAYS LAST</span>
 	</div>
@@ -383,10 +385,11 @@
 		class:undo={columnsView.undoable !== null}
 		data-menu-item
 		onclick={reset}
-		>{#if columnsView.undoable === null}Reset to defaults{:else}Undo reset <span class="left"
-				>{left} S</span
-			>{/if}</button
 	>
+		{#if columnsView.undoable === null}Reset to defaults{:else}Undo reset <span class="left">
+				{left} S
+			</span>{/if}
+	</button>
 	<p class="eyebrow shared">THE SAME IN THE LIBRARY AND ON EVERY ALBUM</p>
 </Floating>
 

@@ -43,9 +43,9 @@
 	{#if !phone}
 		<div class="head">
 			<div class="count-line">
-				<span class="count" data-testid="smart-count" data-count={answer?.songCount}
-					>{answer?.songCount.toLocaleString('en-US') ?? '…'}</span
-				>
+				<span class="count" data-testid="smart-count" data-count={answer?.songCount}>
+					{answer?.songCount.toLocaleString('en-US') ?? '…'}
+				</span>
 				<span class="word">{matchWord(answer?.songCount ?? 0)}</span>
 			</div>
 			<div class="line">{answer === null ? 'COUNTING' : liveLine(answer, saved)}</div>
@@ -56,14 +56,14 @@
 			{@const album = albumOf(song.albumId)}
 			{@const fresh = savedIds !== null && !savedIds.has(song.id)}
 			<div class="row" class:fresh>
-				<span class="cover"
-					><Cover albumId={song.albumId} entry={album} place="small" lazy box={30} /></span
-				>
+				<span class="cover">
+					<Cover albumId={song.albumId} entry={album} place="small" lazy box={30} />
+				</span>
 				<span class="words">
 					<span class="title">{song.title}</span>
-					<span class="sub"
-						>{liveRowLine(album?.title ?? '', song.lastPlayedAt, song.plays ?? 0, now)}</span
-					>
+					<span class="sub">
+						{liveRowLine(album?.title ?? '', song.lastPlayedAt, song.plays ?? 0, now)}
+					</span>
 				</span>
 				{#if fresh}<span class="new">NEW</span>{/if}
 				<span class="stars">{song.stars === undefined ? '' : starsText(song.stars * 2)}</span>

@@ -331,12 +331,12 @@
 >
 	<span class="ghost" aria-hidden="true" bind:this={ghost}></span>
 	<span class="drop" aria-hidden="true" bind:this={drop}></span>
-	<span class="pill" class:gone={lit === undefined} aria-hidden="true" bind:this={pill}
-		><i class="top" bind:this={capTop}></i><i class="body" bind:this={body}></i><i
+	<span class="pill" class:gone={lit === undefined} aria-hidden="true" bind:this={pill}>
+		<i class="top" bind:this={capTop}></i><i class="body" bind:this={body}></i><i
 			class="bottom"
 			bind:this={capBottom}
-		></i></span
-	>
+		></i>
+	</span>
 	{#each letters as letter, index (letter)}
 		<a
 			href={`#${letter === '#' ? 'other' : letter}`}
@@ -347,16 +347,18 @@
 			onclick={(event) => {
 				event.preventDefault();
 				onjump(letter);
-			}}>{letter}</a
+			}}
 		>
+			{letter}
+		</a>
 	{/each}
 	{#each folded.dots as dot (dot)}
 		<span class="dot" aria-hidden="true" style:top={`calc(var(--step) * ${String(dot)})`}></span>
 	{/each}
 	{#if held !== undefined}
-		<span class="bubble" aria-hidden="true" style:transform={`translateY(${String(held.y)}px)`}
-			><span class="glyph" bind:this={glyph}>{held.letter}</span></span
-		>
+		<span class="bubble" aria-hidden="true" style:transform={`translateY(${String(held.y)}px)`}>
+			<span class="glyph" bind:this={glyph}>{held.letter}</span>
+		</span>
 	{/if}
 </nav>
 

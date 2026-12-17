@@ -1,11 +1,11 @@
-FROM oven/bun:1.4.4 AS web
+FROM oven/bun:1.4.5 AS web
 WORKDIR /src
 COPY web/package.json web/bun.lock web/.npmrc ./
 RUN bun install --frozen-lockfile
 COPY web ./
 RUN bun run build
 
-FROM golang:1.27.4 AS server
+FROM golang:1.27.5 AS server
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

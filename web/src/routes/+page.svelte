@@ -60,8 +60,9 @@
 						class:arriving={library.deck}
 						data-morph-part="intro"
 						data-morph-key="summary"
-						>{`${albums} · ${songs}`}<span class="hours">{` · ${hours}`}</span></span
 					>
+						{`${albums} · ${songs}`}<span class="hours">{` · ${hours}`}</span>
+					</span>
 				{/if}
 			</div>
 
@@ -131,8 +132,8 @@
 					{#snippet end()}
 						<a class="all" href={resolve('/albums')}>
 							<span class="all-count">{count(facts.albums)} albums</span>
-							<span class="all-name"
-								>All albums<svg
+							<span class="all-name">
+								All albums<svg
 									width="20"
 									height="20"
 									viewBox="0 0 24 24"
@@ -140,9 +141,11 @@
 									stroke-width="2.2"
 									stroke-linecap="round"
 									stroke-linejoin="round"
-									aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg
-								></span
-							>
+									aria-hidden="true"
+								>
+									<path d="M5 12h14M13 6l6 6-6 6"></path>
+								</svg>
+							</span>
 						</a>
 					{/snippet}
 				</HomeRow>

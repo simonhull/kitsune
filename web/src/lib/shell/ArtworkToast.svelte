@@ -70,18 +70,21 @@
 			style:bottom={`calc((${String(lift)}px + env(safe-area-inset-bottom)) / var(--step))`}
 			style:--drain={`${String(artworkToastMs)}ms`}
 		>
-			<span class="words"
-				>{#each toast.words as part, i (i)}{#if part.bold === true}<b>{part.text}</b
-						>{:else}{part.text}{/if}{/each}</span
-			>
+			<span class="words">
+				{#each toast.words as part, i (i)}{#if part.bold === true}<b>
+							{part.text}
+						</b>{:else}{part.text}{/if}{/each}
+			</span>
 			<button
 				type="button"
 				class="close"
 				aria-label="Dismiss"
 				onclick={() => {
 					chooser.dismiss();
-				}}><Icon name="close" size={14} /></button
+				}}
 			>
+				<Icon name="close" size={14} />
+			</button>
 			<span class="drain" aria-hidden="true"></span>
 		</div>
 	{/key}

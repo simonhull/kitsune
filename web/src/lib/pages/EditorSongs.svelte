@@ -156,10 +156,11 @@
 								onclick={() => {
 									expand(track.id);
 								}}
-								><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"
-									><path d="M9 6l6 6-6 6"></path></svg
-								></button
 							>
+								<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+									<path d="M9 6l6 6-6 6"></path>
+								</svg>
+							</button>
 						{/if}
 						{#if problem !== undefined}
 							<p class="problem" id={`${title}-problem`}>{problem}</p>

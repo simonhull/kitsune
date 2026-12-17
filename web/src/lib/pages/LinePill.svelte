@@ -99,10 +99,11 @@
 		const { left, bottom } = event.currentTarget.getBoundingClientRect();
 		open = { x: left, y: bottom + 6 };
 	}}
-	><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"
-		><path d="M4 7h16M4 12h16M4 17h10"></path></svg
-	><span>LINE</span></button
 >
+	<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+		<path d="M4 7h16M4 12h16M4 17h10"></path>
+	</svg><span>LINE</span>
+</button>
 
 {#if open !== null}
 	<div use:onTop>

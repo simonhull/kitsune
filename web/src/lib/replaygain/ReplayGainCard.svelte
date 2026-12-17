@@ -142,9 +142,9 @@
 		data-testid="replaygain"
 	>
 		<div class="top">
-			<span class="eyebrow" id="replaygain-card"
-				>{view === 'run' ? 'REPLAYGAIN · WRITING TO THE FILES' : 'REPLAYGAIN · IN THE FILES'}</span
-			>
+			<span class="eyebrow" id="replaygain-card">
+				{view === 'run' ? 'REPLAYGAIN · WRITING TO THE FILES' : 'REPLAYGAIN · IN THE FILES'}
+			</span>
 			{#if !phone.current}
 				<span class="small">{can ? 'TAG WRITES ON' : 'TAG WRITES OFF'} · ONLY ADMINS</span>
 			{/if}
@@ -161,8 +161,10 @@
 						type="button"
 						class="outline stop"
 						disabled={run.stopping === true}
-						onclick={() => void g.stop()}>{run.stopping === true ? 'Stopping…' : 'Stop'}</button
+						onclick={() => void g.stop()}
 					>
+						{run.stopping === true ? 'Stopping…' : 'Stop'}
+					</button>
 				</div>
 				<div
 					class="bar"
@@ -180,16 +182,16 @@
 			<ul class="albums" aria-label="Albums">
 				{#each shownAlbums as { album, state } (album.id)}
 					<li class="album-row">
-						<span class="cover"
-							><Cover albumId={album.id} entry={coverOf(album)} place="small" box={36} /></span
-						>
+						<span class="cover">
+							<Cover albumId={album.id} entry={coverOf(album)} place="small" box={36} />
+						</span>
 						<span class="words">
 							<span class="album-title">{album.title}</span>
 							<span class="small">{albumLine(album)}</span>
 						</span>
-						<span class="chip" class:hot={state === 'writing'} class:landed={state === 'written'}
-							>{albumChip(state, run.kind === 'undo')}</span
-						>
+						<span class="chip" class:hot={state === 'writing'} class:landed={state === 'written'}>
+							{albumChip(state, run.kind === 'undo')}
+						</span>
 					</li>
 				{/each}
 			</ul>
@@ -212,8 +214,10 @@
 							class="outline keep"
 							onclick={() => {
 								asking = '';
-							}}>Keep it</button
+							}}
 						>
+							Keep it
+						</button>
 						<button
 							type="button"
 							class="fox"
@@ -221,8 +225,10 @@
 							onclick={() => {
 								asking = '';
 								void g.undo(run.id);
-							}}>Take it out</button
+							}}
 						>
+							Take it out
+						</button>
 					</div>
 				{:else if undoMine}
 					<div class="undo-row">
@@ -231,8 +237,10 @@
 							class="strong-outline"
 							onclick={() => {
 								asking = run.id;
-							}}>Undo this run</button
+							}}
 						>
+							Undo this run
+						</button>
 						<span class="small">TAKES OUT ONLY WHAT THIS RUN WROTE · KEPT 90 DAYS</span>
 					</div>
 				{/if}
@@ -250,20 +258,20 @@
 						</div>
 					{/each}
 					{#if leftCount > leftShown}
-						<span class="small more"
-							>{moreLeftLine(
+						<span class="small more">
+							{moreLeftLine(
 								g.left.slice(leftShown),
 								leftCount - Math.max(leftShown, g.left.length)
-							)}</span
-						>
+							)}
+						</span>
 					{/if}
 				</div>
 			{/if}
 			{#if status.songs > 0 && can && run.kind === 'run' && run.state === 'stopped'}
 				<div class="again">
-					<button type="button" class="outline" disabled={g.asking} onclick={() => void g.start()}
-						>{writeWords(status.songs)}</button
-					>
+					<button type="button" class="outline" disabled={g.asking} onclick={() => void g.start()}>
+						{writeWords(status.songs)}
+					</button>
 				</div>
 			{/if}
 			{@render runsList()}
@@ -275,10 +283,10 @@
 					{#if status.waiting > 0 || status.unmeasurable > 0}
 						<span class="small waiting">{waitingLine(status.waiting, status.unmeasurable)}</span>
 					{/if}
-					<span class="why"
-						>Kitsune measured them, so they play level here. Writing it into the files levels them
-						in every player. Nothing you hear in Kitsune changes.</span
-					>
+					<span class="why">
+						Kitsune measured them, so they play level here. Writing it into the files levels them in
+						every player. Nothing you hear in Kitsune changes.
+					</span>
 				</div>
 				<dl class="writes" aria-label="What it writes">
 					<div class="fact">
@@ -292,9 +300,9 @@
 					<div class="fact">
 						<dt>LEVEL</dt>
 						<dd>
-							−18 LUFS, ReplayGain 2.0<span class="fact-mono"
-								>AS KITSUNE PLAYS THEM NOW, TO 0.01 DB</span
-							>
+							−18 LUFS, ReplayGain 2.0<span class="fact-mono">
+								AS KITSUNE PLAYS THEM NOW, TO 0.01 DB
+							</span>
 						</dd>
 					</div>
 					<div class="fact">
@@ -306,17 +314,17 @@
 				</dl>
 			</div>
 			{#if phone.current}
-				<span class="small where"
-					>{whereLine(status.albums, status.formats)} · {biggestLine(biggest)}</span
-				>
+				<span class="small where">
+					{whereLine(status.albums, status.formats)} · {biggestLine(biggest)}
+				</span>
 			{:else}
 				<div class="where">
 					<span class="small">{whereLine(status.albums, status.formats)}</span>
 					{#each biggest as album (album.id)}
 						<span class="big" title={album.title}>
-							<span class="cover tiny"
-								><Cover albumId={album.id} entry={coverOf(album)} place="small" box={24} /></span
-							>
+							<span class="cover tiny">
+								<Cover albumId={album.id} entry={coverOf(album)} place="small" box={24} />
+							</span>
 							<span class="big-title">{album.title}</span>
 							<span class="small">{album.songs.toLocaleString('en-US')}</span>
 						</span>
@@ -327,29 +335,34 @@
 			{#if g.problem !== ''}<p class="problem" role="alert">{g.problem}</p>{/if}
 			<div class="act">
 				{#if can}
-					<button type="button" class="fox write" disabled={g.asking} onclick={() => void g.start()}
-						>{writeWords(status.songs)}</button
+					<button
+						type="button"
+						class="fox write"
+						disabled={g.asking}
+						onclick={() => void g.start()}
 					>
-					<span class="small note"
-						>ONE ALBUM AT A TIME · STOP ANY TIME{#if phone.current}&nbsp;· UNDO{:else}<br />EVERY
-							RUN CAN BE UNDONE{/if}</span
-					>
+						{writeWords(status.songs)}
+					</button>
+					<span class="small note">
+						ONE ALBUM AT A TIME · STOP ANY TIME{#if phone.current}&nbsp;· UNDO{:else}<br />EVERY RUN
+							CAN BE UNDONE{/if}
+					</span>
 				{:else}
-					<span class="off"
-						>Tag writes are off, so nothing on disk changes. Turn them on in <a
-							href={resolve('/server')}>Server › Library</a
-						>.</span
-					>
+					<span class="off">
+						Tag writes are off, so nothing on disk changes. Turn them on in <a
+							href={resolve('/server')}
+						>
+							Server › Library
+						</a>.
+					</span>
 				{/if}
 			</div>
 			{#if status.runs.length > 0}{@render runsList()}{/if}
 		{:else}
 			<span class="number quiet-number">0</span>
-			<span class="what"
-				>{status.waiting > 0
-					? 'Nothing to write yet'
-					: 'Every song carries its own ReplayGain'}</span
-			>
+			<span class="what">
+				{status.waiting > 0 ? 'Nothing to write yet' : 'Every song carries its own ReplayGain'}
+			</span>
 			{#if status.waiting > 0 || status.unmeasurable > 0}
 				<span class="small waiting">{waitingLine(status.waiting, status.unmeasurable)}</span>
 			{/if}
@@ -374,8 +387,10 @@
 							aria-label={`Undo: ${row.what}`}
 							onclick={() => {
 								undoFromList(each);
-							}}>{row.state}</button
+							}}
 						>
+							{row.state}
+						</button>
 					{:else}
 						<span class="run-state">{row.state}</span>
 					{/if}

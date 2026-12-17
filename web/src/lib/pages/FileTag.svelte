@@ -17,8 +17,8 @@
 </script>
 
 <span class={['ear', size]} aria-hidden="true"></span>
-<span class={['tag', size]}
-	>{#if size === 'card'}<svg
+<span class={['tag', size]}>
+	{#if size === 'card'}<svg
 			width="11"
 			height="13"
 			viewBox="0 0 11 13"
@@ -26,11 +26,13 @@
 			stroke="currentColor"
 			stroke-width="1.6"
 			stroke-linejoin="round"
-			aria-hidden="true"><path d="M1 1h6l3 3v8H1z"></path><path d="M7 1v3h3"></path></svg
-		>{/if}<span class="words">{tagWords(format)}</span><span class="visually-hidden">
-		file playlist</span
-	></span
->
+			aria-hidden="true"
+		>
+			<path d="M1 1h6l3 3v8H1z"></path><path d="M7 1v3h3"></path>
+		</svg>{/if}<span class="words">{tagWords(format)}</span><span class="visually-hidden">
+		file playlist
+	</span>
+</span>
 
 <style>
 	/* The fold: the page's ground over the corner, the paper's back under it. */

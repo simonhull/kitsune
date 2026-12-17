@@ -9,27 +9,27 @@
 		sound, for files whose tags are wrong or empty, comes later.
 	</p>
 	<div class="source">
-		<span class="words"
-			><span class="name">MusicBrainz</span><span class="note"
-				>No key needed · answers are kept for a day</span
-			></span
-		>
+		<span class="words">
+			<span class="name">MusicBrainz</span><span class="note">
+				No key needed · answers are kept for a day
+			</span>
+		</span>
 		<span class="mono">ALWAYS ON</span>
 	</div>
 	<div class="source later">
-		<span class="words"
-			><span class="name">AcoustID</span><span class="note"
-				>Matches songs by their sound, with a free key</span
-			></span
-		>
+		<span class="words">
+			<span class="name">AcoustID</span><span class="note">
+				Matches songs by their sound, with a free key
+			</span>
+		</span>
 		<span class="mono">LATER</span>
 	</div>
 	<div class="source later">
-		<span class="words"
-			><span class="name">Discogs</span><span class="note"
-				>For labels, catalog numbers and pressings MusicBrainz is thin on</span
-			></span
-		>
+		<span class="words">
+			<span class="name">Discogs</span><span class="note">
+				For labels, catalog numbers and pressings MusicBrainz is thin on
+			</span>
+		</span>
 		<span class="mono">LATER</span>
 	</div>
 </section>

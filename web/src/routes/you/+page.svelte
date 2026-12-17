@@ -229,21 +229,23 @@
 					{listening === null ? ' ' : countsLine(listening)}
 				</p>
 				<div class="who-actions">
-					<a class="ghost phone-only" href={resolve('/playlists')}
-						>Your playlists <span class="chevron" aria-hidden="true">›</span></a
-					>
+					<a class="ghost phone-only" href={resolve('/playlists')}>
+						Your playlists <span class="chevron" aria-hidden="true">›</span>
+					</a>
 					{#if library.admin}
-						<a class="ghost" href={resolve('/server')}
-							>Server settings <span class="chevron" aria-hidden="true">›</span></a
-						>
+						<a class="ghost" href={resolve('/server')}>
+							Server settings <span class="chevron" aria-hidden="true">›</span>
+						</a>
 					{/if}
 					<button
 						type="button"
 						class="ghost"
 						bind:this={signOutButton}
 						aria-busy={signingOut}
-						onclick={() => void signOut()}>{signingOut ? 'Signing out…' : 'Sign out'}</button
+						onclick={() => void signOut()}
 					>
+						{signingOut ? 'Signing out…' : 'Sign out'}
+					</button>
 				</div>
 			</div>
 			<PasswordCard />
@@ -356,8 +358,10 @@
 									class="quiet"
 									href="https://www.last.fm/api/account/create"
 									target="_blank"
-									rel="noopener noreferrer">Get one from Last.fm ↗</a
+									rel="noopener noreferrer"
 								>
+									Get one from Last.fm ↗
+								</a>
 							</div>
 						{:else}
 							<p class="body lead">Not on this server yet.</p>
@@ -371,9 +375,9 @@
 							come straight back.
 						</p>
 						<div class="actions">
-							<button type="button" class="solid" disabled={busy} onclick={() => void connect()}
-								>Connect Last.fm</button
-							>
+							<button type="button" class="solid" disabled={busy} onclick={() => void connect()}>
+								Connect Last.fm
+							</button>
 						</div>
 					{:else if card === 'reconnect'}
 						<p class="body">
@@ -385,12 +389,12 @@
 							{/if}
 						</p>
 						<div class="actions">
-							<button type="button" class="solid" disabled={busy} onclick={() => void connect()}
-								>Reconnect</button
-							>
-							<button type="button" class="ghost" disabled={busy} onclick={() => void disconnect()}
-								>Disconnect</button
-							>
+							<button type="button" class="solid" disabled={busy} onclick={() => void connect()}>
+								Reconnect
+							</button>
+							<button type="button" class="ghost" disabled={busy} onclick={() => void disconnect()}>
+								Disconnect
+							</button>
 						</div>
 					{:else}
 						{#if card === 'waiting'}
@@ -445,9 +449,9 @@
 							</div>
 						</div>
 						<div class="actions">
-							<button type="button" class="ghost" disabled={busy} onclick={() => void disconnect()}
-								>Disconnect</button
-							>
+							<button type="button" class="ghost" disabled={busy} onclick={() => void disconnect()}>
+								Disconnect
+							</button>
 						</div>
 					{/if}
 				</div>

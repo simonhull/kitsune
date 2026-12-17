@@ -115,12 +115,13 @@
 						onkeydown={(event) => {
 							key(event, index);
 						}}
-						><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+					>
+						<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
 							{#each [6, 12, 18] as y (y)}
 								<circle cx="9" cy={y} r="1.6"></circle><circle cx="15" cy={y} r="1.6"></circle>
 							{/each}
-						</svg></button
-					>
+						</svg>
+					</button>
 				</li>
 			{/each}
 		</ol>

@@ -130,9 +130,9 @@
 <div class="door">
 	<div class="column" class:wide={resetting}>
 		<h1>Sign in to Kitsune</h1>
-		<span class="fox" use:morph={{ id: 'fox', slot: 'door', kind: 'control' }}
-			><Icon name="fox" size={44} /></span
-		>
+		<span class="fox" use:morph={{ id: 'fox', slot: 'door', kind: 'control' }}>
+			<Icon name="fox" size={44} />
+		</span>
 		{#if resetting}
 			<div class="reset" data-morph-part="words">
 				<ResetCard {name} onback={(carried) => void signInAgain(carried)} ondone={enter} />
@@ -167,9 +167,9 @@
 					{busy ? 'Signing in…' : 'Sign in'}
 				</button>
 				<p class="error" role="alert">{message}</p>
-				<button type="button" class="forgot" onclick={() => (resetting = true)}
-					>Forgot password?</button
-				>
+				<button type="button" class="forgot" onclick={() => (resetting = true)}>
+					Forgot password?
+				</button>
 			</form>
 		{/if}
 	</div>

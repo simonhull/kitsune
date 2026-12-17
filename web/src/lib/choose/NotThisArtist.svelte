@@ -44,15 +44,19 @@
 			disabled={busy}
 			onclick={() => {
 				chooser.keep();
-			}}>Keep it</button
+			}}
 		>
+			Keep it
+		</button>
 		<button
 			type="button"
 			class="go"
 			data-menu-item
 			disabled={busy}
-			onclick={() => void chooser.reject()}>{busy ? 'Holding it back…' : 'Not this artist'}</button
+			onclick={() => void chooser.reject()}
 		>
+			{busy ? 'Holding it back…' : 'Not this artist'}
+		</button>
 	</div>
 </div>
 

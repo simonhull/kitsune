@@ -198,9 +198,9 @@
 				</div>
 			</dl>
 			<div class="go">
-				<button type="button" class="fox" disabled={turning} onclick={() => void turnOn()}
-					>{turning ? 'Turning on…' : 'Turn on lookups'}</button
-				>
+				<button type="button" class="fox" disabled={turning} onclick={() => void turnOn()}>
+					{turning ? 'Turning on…' : 'Turn on lookups'}
+				</button>
 				<span class="small">OFF ON A NEW SERVER · TURN OFF ANY TIME IN SETTINGS</span>
 			</div>
 			{#if problem !== ''}<p class="problem" role="alert">{problem}</p>{/if}
@@ -222,14 +222,15 @@
 			>
 				<span style:width={`${String(running ? passShare(status.pass) * 100 : 100)}%`}></span>
 			</div>
-			<span class="small line" role="status"
-				>{running
+			<span class="small line" role="status">
+				{running
 					? nowWords(status.pass, phone.current)
-					: restWords(status.artists, status.nextRefresh, phone.current)}</span
-			>
+					: restWords(status.artists, status.nextRefresh, phone.current)}
+			</span>
 
-			{#if albumsLine !== null}<span class="small line" data-testid="albums-line">{albumsLine}</span
-				>{/if}
+			{#if albumsLine !== null}<span class="small line" data-testid="albums-line">
+					{albumsLine}
+				</span>{/if}
 
 			<span class="label">SOURCES</span>
 			<ul class="sources">
@@ -246,55 +247,65 @@
 								class="chip"
 								class:key={source.state === 'needsKey'}
 								class:trouble={source.state === 'refused'}
-								href={resolve(keyPlace(source))}>{chipWords(source)} ›</a
+								href={resolve(keyPlace(source))}
 							>
+								{chipWords(source)} ›
+							</a>
 						{:else}
 							<span
 								class="chip"
 								class:trouble={source.state === 'resting'}
-								class:off={source.state === 'off'}>{chipWords(source)}</span
+								class:off={source.state === 'off'}
 							>
+								{chipWords(source)}
+							</span>
 						{/if}
 					</li>
 				{/each}
 			</ul>
 
 			{#if status.artists.withoutMbid > 0}
-				<a class="mbid" href={resolve('/health/matching')}
-					>{noMbidWords(status.artists.withoutMbid, phone.current)} ›</a
-				>
+				<a class="mbid" href={resolve('/health/matching')}>
+					{noMbidWords(status.artists.withoutMbid, phone.current)} ›
+				</a>
 			{/if}
-			<span class="small sends"
-				>{phone.current ? `SENDS ${sends}` : `SENDS ${sends} · NO ${never}`}</span
-			>
+			<span class="small sends">
+				{phone.current ? `SENDS ${sends}` : `SENDS ${sends} · NO ${never}`}
+			</span>
 
 			<div class="credits">
 				<span class="label">CREDITS</span>
 				<p>
-					Artist art from <a href="https://fanart.tv" target="_blank" rel="noopener noreferrer"
-						>fanart.tv</a
-					>. Bios from
-					<a href="https://www.wikipedia.org" target="_blank" rel="noopener noreferrer">Wikipedia</a
-					>
+					Artist art from <a href="https://fanart.tv" target="_blank" rel="noopener noreferrer">
+						fanart.tv
+					</a>. Bios from
+					<a href="https://www.wikipedia.org" target="_blank" rel="noopener noreferrer">
+						Wikipedia
+					</a>
 					(<a
 						href="https://creativecommons.org/licenses/by-sa/4.0/"
 						target="_blank"
-						rel="noopener noreferrer">CC BY-SA 4.0</a
-					>). Portraits from
-					<a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer"
-						>Wikimedia Commons</a
-					>, each under its own license. Bios Wikipedia lacks from
+						rel="noopener noreferrer"
+					>
+						CC BY-SA 4.0
+					</a>). Portraits from
+					<a href="https://commons.wikimedia.org" target="_blank" rel="noopener noreferrer">
+						Wikimedia Commons
+					</a>, each under its own license. Bios Wikipedia lacks from
 					<a href="https://www.last.fm" target="_blank" rel="noopener noreferrer">Last.fm</a>
 					(<a
 						href="https://creativecommons.org/licenses/by-sa/3.0/"
 						target="_blank"
-						rel="noopener noreferrer">CC BY-SA</a
-					>). Album covers from the
-					<a href="https://coverartarchive.org" target="_blank" rel="noopener noreferrer"
-						>Cover Art Archive</a
-					>. Who is who from
-					<a href="https://musicbrainz.org" target="_blank" rel="noopener noreferrer">MusicBrainz</a
-					>.
+						rel="noopener noreferrer"
+					>
+						CC BY-SA
+					</a>). Album covers from the
+					<a href="https://coverartarchive.org" target="_blank" rel="noopener noreferrer">
+						Cover Art Archive
+					</a>. Who is who from
+					<a href="https://musicbrainz.org" target="_blank" rel="noopener noreferrer">
+						MusicBrainz
+					</a>.
 				</p>
 			</div>
 		{/if}

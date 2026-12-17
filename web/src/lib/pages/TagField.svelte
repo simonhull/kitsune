@@ -48,8 +48,8 @@
 		{:else}
 			<label class="label" for={id}>
 				{spec.label}{#if spec.name !== undefined}<span class="visually-hidden">
-						({spec.name})</span
-					>{/if}
+						({spec.name})
+					</span>{/if}
 			</label>
 		{/if}
 		{#if changed && was.length > 0}

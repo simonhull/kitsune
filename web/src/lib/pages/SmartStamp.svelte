@@ -14,9 +14,9 @@
 	let { size = 'card' }: Props = $props();
 </script>
 
-<span class={['stamp', size]}
-	>{#if size === 'card'}<Icon name="rules" size={12} />{/if}SMART</span
->
+<span class={['stamp', size]}>
+	{#if size === 'card'}<Icon name="rules" size={12} />{/if}SMART
+</span>
 
 <style>
 	.stamp {

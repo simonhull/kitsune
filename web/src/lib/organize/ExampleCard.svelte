@@ -43,32 +43,34 @@
 
 <section class="example" aria-label="Example">
 	<div class="top">
-		<span class="kicker mono"
-			>{one ? 'ONE OF YOUR SONGS' : 'THREE OF YOUR SONGS'}, AS IT WOULD FILE {one
-				? 'IT'
-				: 'THEM'}</span
-		>
+		<span class="kicker mono">
+			{one ? 'ONE OF YOUR SONGS' : 'THREE OF YOUR SONGS'}, AS IT WOULD FILE {one ? 'IT' : 'THEM'}
+		</span>
 		<button type="button" class="another" onclick={onanother}>Try another song</button>
 	</div>
 	{#each rows as row (row.example.track)}
 		<div class="song" data-testid="example">
 			<div class="who">
 				<span class="title">{row.title}</span>
-				<span class="by mono"
-					>{row.example.artist.toUpperCase()} · {row.example.album.toUpperCase().slice(0, 34)}</span
-				>
+				<span class="by mono">
+					{row.example.artist.toUpperCase()} · {row.example.album.toUpperCase().slice(0, 34)}
+				</span>
 				<span class="chip mono" class:quiet={row.same}>{row.chip}</span>
 			</div>
 			<div class="path old mono">
 				{#if row.diff === null}{row.example.from}{:else}{#each row.diff.old as part, i (i)}<span
-							class:struck={!row.same && part.changed}>{part.text}</span
-						>{/each}{/if}
+							class:struck={!row.same && part.changed}
+						>
+							{part.text}
+						</span>{/each}{/if}
 			</div>
 			{#if row.diff !== null && !row.same}
 				<div class="path new mono" data-testid="example-new">
 					<span class="arrow">→ </span>{#each row.diff.new as part, i (i)}<span
-							class:changed={part.changed}>{part.text}</span
-						>{/each}
+							class:changed={part.changed}
+						>
+							{part.text}
+						</span>{/each}
 				</div>
 			{/if}
 		</div>

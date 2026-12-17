@@ -84,8 +84,10 @@
 			aria-hidden="true"
 			onanimationend={() => {
 				sleeve = false;
-			}}><Picture image={disc.image} kind="disc" box={330} fit="contain" /></span
+			}}
 		>
+			<Picture image={disc.image} kind="disc" box={330} fit="contain" />
+		</span>
 	{/if}
 	<div
 		class="art"
@@ -102,8 +104,10 @@
 			target="_blank"
 			rel="noreferrer noopener"
 			data-morph-part="art"
-			data-morph-key="cover-credit">COVER FROM THE COVER ART ARCHIVE ›</a
+			data-morph-key="cover-credit"
 		>
+			COVER FROM THE COVER ART ARCHIVE ›
+		</a>
 	{/if}
 	<div class="words" data-morph-part="words">
 		<span class="meta" class:ready={album !== undefined}>{meta}&nbsp;</span>
@@ -151,9 +155,9 @@
 						<a href={resolve('/artists/[id]', { id: owners[0].id })}>{entry?.artist}</a>
 					{:else if owners.length > 1}
 						{#each owners as owner, index (owner.id)}
-							{index === 0 ? '' : ', '}<a href={resolve('/artists/[id]', { id: owner.id })}
-								>{owner.name}</a
-							>
+							{index === 0 ? '' : ', '}<a href={resolve('/artists/[id]', { id: owner.id })}>
+								{owner.name}
+							</a>
 						{/each}
 					{:else}
 						{entry?.artist ?? ''}
@@ -175,20 +179,24 @@
 						const { left, bottom } = event.currentTarget.getBoundingClientRect();
 						albumMenu.open(held, left, bottom + 6);
 					}}
-					><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"
-						><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"
-						></circle><circle cx="19" cy="12" r="1.8"></circle></svg
-					></button
 				>
+					<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle
+							cx="19"
+							cy="12"
+							r="1.8"
+						></circle>
+					</svg>
+				</button>
 			{/if}
 			{#if stars !== null}
 				<!-- Worked out from the songs, never set: so it reads, and doesn't press. -->
 				<span class="rating">
 					<span class="glyphs"><StarsShown {stars} empty="dim" /></span>
-					<span class="from" aria-hidden="true"
-						>{stars.mean} · FROM {stars.rated} OF {stars.of}
-						{stars.of === 1 ? 'SONG' : 'SONGS'}</span
-					>
+					<span class="from" aria-hidden="true">
+						{stars.mean} · FROM {stars.rated} OF {stars.of}
+						{stars.of === 1 ? 'SONG' : 'SONGS'}
+					</span>
 				</span>
 			{/if}
 		</div>

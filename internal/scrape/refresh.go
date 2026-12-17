@@ -25,15 +25,15 @@ const (
 // How long a failure waits, by failures in a row: an hour, six, a day, then a
 // week.
 const (
-	backoffFirst  = time.Hour
-	backoffSecond = 6 * time.Hour
-	backoffThird  = 24 * time.Hour
+	backoffOnce   = time.Hour
+	backoffTwice  = 6 * time.Hour
+	backoffThrice = 24 * time.Hour
 	backoffLast   = 7 * 24 * time.Hour
 )
 
 // failureBackoff is how long the failures-th failure in a row waits.
 func failureBackoff(failures int) time.Duration {
-	steps := []time.Duration{backoffFirst, backoffSecond, backoffThird, backoffLast}
+	steps := []time.Duration{backoffOnce, backoffTwice, backoffThrice, backoffLast}
 	return steps[min(max(failures, 1), len(steps))-1]
 }
 

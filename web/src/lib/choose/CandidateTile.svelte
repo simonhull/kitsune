@@ -71,9 +71,9 @@
 					<span>{part.text}</span>
 				{:else}
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- The licence's own page, not a route. -->
-					<a href={part.href} target="_blank" rel="noreferrer noopener" data-menu-item
-						>{part.text}</a
-					>
+					<a href={part.href} target="_blank" rel="noreferrer noopener" data-menu-item>
+						{part.text}
+					</a>
 				{/if}
 			{/each}
 		{/if}

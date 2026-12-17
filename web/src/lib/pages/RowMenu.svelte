@@ -108,23 +108,29 @@
 					role="menuitem"
 					class="item"
 					data-menu-item
-					onclick={then(actions.play)}>Play</button
+					onclick={then(actions.play)}
 				>
+					Play
+				</button>
 			{/if}
 			<button
 				type="button"
 				role="menuitem"
 				class="item"
 				data-menu-item
-				onclick={then(actions.playNext)}>Play next</button
+				onclick={then(actions.playNext)}
 			>
+				Play next
+			</button>
 			<button
 				type="button"
 				role="menuitem"
 				class="item"
 				data-menu-item
-				onclick={then(actions.addToQueue)}>Add to queue</button
+				onclick={then(actions.addToQueue)}
 			>
+				Add to queue
+			</button>
 			{#if items.has('addToPlaylist')}
 				<button
 					type="button"
@@ -144,8 +150,9 @@
 							pick(event.currentTarget);
 						}
 					}}
-					><span class="grow">Add to playlist</span><Icon name="chevron-right" size={14} /></button
 				>
+					<span class="grow">Add to playlist</span><Icon name="chevron-right" size={14} />
+				</button>
 			{/if}
 			<div class="rule"></div>
 			<div class="rating">
@@ -168,13 +175,15 @@
 					role="menuitem"
 					class="item"
 					data-menu-item
-					onclick={then(actions.editTags)}>Edit tags…</button
+					onclick={then(actions.editTags)}
 				>
+					Edit tags…
+				</button>
 			{/if}
 			{#if items.has('remove') && remove !== undefined}
-				<button type="button" role="menuitem" class="item" data-menu-item onclick={then(remove)}
-					>Remove from queue</button
-				>
+				<button type="button" role="menuitem" class="item" data-menu-item onclick={then(remove)}>
+					Remove from queue
+				</button>
 			{/if}
 			{#if target.kind === 'song'}
 				{@const { albumId, artistId } = target}
@@ -186,8 +195,9 @@
 						class="item quiet"
 						data-menu-item
 						onclick={then(() => void goto(resolve('/album/[id]', { id: albumId })))}
-						>Go to album</button
 					>
+						Go to album
+					</button>
 				{/if}
 				{#if items.has('goToArtist') && artistId !== undefined}
 					<button
@@ -196,8 +206,9 @@
 						class="item quiet"
 						data-menu-item
 						onclick={then(() => void goto(resolve('/artists/[id]', { id: artistId })))}
-						>Go to artist</button
 					>
+						Go to artist
+					</button>
 				{/if}
 				<button
 					type="button"
@@ -206,8 +217,10 @@
 					data-menu-item
 					onclick={() => {
 						info = true;
-					}}>File info</button
+					}}
 				>
+					File info
+				</button>
 			{/if}
 			{#if items.has('takeOut') || items.has('trash')}
 				<div class="rule"></div>
@@ -220,10 +233,11 @@
 					data-menu-item
 					aria-keyshortcuts="Delete"
 					onclick={then(takeOut)}
-					><span class="grow">Take out of playlist</span><span class="key" aria-hidden="true"
-						>DEL</span
-					></button
 				>
+					<span class="grow">Take out of playlist</span><span class="key" aria-hidden="true">
+						DEL
+					</span>
+				</button>
 			{/if}
 			{#if items.has('trash') && actions.trash !== undefined}
 				<button
@@ -233,9 +247,11 @@
 					data-menu-item
 					aria-keyshortcuts={takeOut === undefined ? 'Delete' : undefined}
 					onclick={then(actions.trash)}
-					><Icon name="trash" size={16} /><span class="grow">Move to Trash</span
-					>{#if takeOut === undefined}<span class="key" aria-hidden="true">DEL</span>{/if}</button
 				>
+					<Icon name="trash" size={16} /><span class="grow">
+						Move to Trash
+					</span>{#if takeOut === undefined}<span class="key" aria-hidden="true">DEL</span>{/if}
+				</button>
 			{/if}
 		{/if}
 	{/if}

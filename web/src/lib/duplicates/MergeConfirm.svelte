@@ -69,17 +69,17 @@
 		<div class="column">
 			<span class="label fox mono">{phone ? 'WHAT MOVES' : 'WHAT MOVES TO THE KEEPER'}</span>
 			{#each moves as line (line)}
-				<span class="line"
-					><span class="mark fox" aria-hidden="true">→</span><span>{line}</span></span
-				>
+				<span class="line">
+					<span class="mark fox" aria-hidden="true">→</span><span>{line}</span>
+				</span>
 			{/each}
 		</div>
 		<div class="column">
 			<span class="label mono">WHAT DOESN’T</span>
 			{#each stays as line (line)}
-				<span class="line quiet"
-					><span class="mark" aria-hidden="true">·</span><span>{line}</span></span
-				>
+				<span class="line quiet">
+					<span class="mark" aria-hidden="true">·</span><span>{line}</span>
+				</span>
 			{/each}
 		</div>
 	</div>
@@ -87,9 +87,9 @@
 		<p class="problem" role="alert">{problem}</p>
 	{/if}
 	<div class="buttons">
-		<button type="button" class="fox-button" disabled={busy} onclick={onmerge}
-			>Merge and trash</button
-		>
+		<button type="button" class="fox-button" disabled={busy} onclick={onmerge}>
+			Merge and trash
+		</button>
 		<button type="button" class="outline" disabled={busy} onclick={oncancel}>Keep both</button>
 		{#if !phone}
 			<span class="note mono">NO UNDO: A MERGE IS UNDONE BY HAND, SO THIS IS THE WARNING</span>

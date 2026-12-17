@@ -996,15 +996,19 @@
 						aria-pressed={!grouped}
 						onclick={() => {
 							regroup('flat');
-						}}>FLAT</button
+						}}
 					>
+						FLAT
+					</button>
 					<button
 						type="button"
 						aria-pressed={grouped}
 						onclick={() => {
 							regroup('album');
-						}}>BY ALBUM</button
+						}}
 					>
+						BY ALBUM
+					</button>
 				</span>
 				<SortControl
 					groups={sortGroups}
@@ -1029,13 +1033,15 @@
 						onclick={(event) => {
 							const box = event.currentTarget.getBoundingClientRect();
 							openColumns(Math.min(box.left, innerWidth - 340), box.bottom + 8);
-						}}><Icon name="columns" size={14} />COLUMNS</button
+						}}
 					>
+						<Icon name="columns" size={14} />COLUMNS
+					</button>
 				{/if}
 				{#if !small}
-					<button type="button" class="pill" onclick={fold}
-						><Icon name="chevron-up" size={14} />TOP {top}</button
-					>
+					<button type="button" class="pill" onclick={fold}>
+						<Icon name="chevron-up" size={14} />TOP {top}
+					</button>
 				{/if}
 			</div>
 		{/if}
@@ -1047,8 +1053,9 @@
 				onclick={shuffle}
 				disabled={index === undefined}
 				aria-label={selection.any ? 'Shuffle the songs picked' : `Shuffle every song ${name} is on`}
-				><Icon name="shuffle" size={14} />SHUFFLE</button
 			>
+				<Icon name="shuffle" size={14} />SHUFFLE
+			</button>
 			<button
 				type="button"
 				class="play-all"
@@ -1059,8 +1066,10 @@
 					if (first !== undefined) {
 						playFrom(first.track.id);
 					}
-				}}><Icon name="play" size={18} /></button
+				}}
 			>
+				<Icon name="play" size={18} />
+			</button>
 		</div>
 	</div>
 
@@ -1090,9 +1099,9 @@
 	{#if load.kind === 'unavailable'}
 		<p class="note" role="status">
 			These songs couldn't be loaded.
-			<button type="button" onclick={() => void library.loadArtistSongs(id, fields)}
-				>Try again</button
-			>
+			<button type="button" onclick={() => void library.loadArtistSongs(id, fields)}>
+				Try again
+			</button>
 		</p>
 	{/if}
 
@@ -1162,9 +1171,9 @@
 	</div>
 
 	{#if !expanded && !small && count > 0}
-		<button type="button" class="more-all" onclick={expand}
-			>All songs <span class="n">{count.toLocaleString('en-US')}</span></button
-		>
+		<button type="button" class="more-all" onclick={expand}>
+			All songs <span class="n">{count.toLocaleString('en-US')}</span>
+		</button>
 	{/if}
 </section>
 

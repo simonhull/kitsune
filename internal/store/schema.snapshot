@@ -1221,7 +1221,7 @@ CREATE VIRTUAL TABLE tracks_fts USING fts5 (
 --   column cid=1 name=artists type= notnull=0 dflt_value=<nil> pk=0 hidden=0
 --   column cid=2 name=album type= notnull=0 dflt_value=<nil> pk=0 hidden=0
 --   column cid=3 name=album_artist type= notnull=0 dflt_value=<nil> pk=0 hidden=0
---   column cid=4 name=tracks_fts type= notnull=0 dflt_value=<nil> pk=0 hidden=1
+--   column cid=4 name=tracks_fts type=BLOB notnull=0 dflt_value=<nil> pk=0 hidden=1
 --   column cid=5 name=rank type= notnull=0 dflt_value=<nil> pk=0 hidden=1
 
 -- table tracks_fts_config

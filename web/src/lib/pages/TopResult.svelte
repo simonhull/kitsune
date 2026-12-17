@@ -63,18 +63,18 @@
 	<span class="disc" aria-hidden="true"></span>
 	{#if top.kind === 'artist'}
 		<!-- An artist's face where an album's cover would stand: round, a person. -->
-		<span class="face"
-			><ArtistThumb
+		<span class="face">
+			<ArtistThumb
 				artistId={top.artist.id}
 				name={top.artist.name}
 				thumb={library.artistThumb(top.artist.id)}
 				size={176}
-			/></span
-		>
+			/>
+		</span>
 	{:else if shown.cover !== null}
-		<span class="art"
-			><Cover albumId={shown.cover.albumId} entry={shown.cover.entry} place="card" /></span
-		>
+		<span class="art">
+			<Cover albumId={shown.cover.albumId} entry={shown.cover.entry} place="card" />
+		</span>
 	{/if}
 	<span class="label">Top result · {top.kind}</span>
 	<span class="words">

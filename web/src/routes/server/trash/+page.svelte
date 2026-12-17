@@ -107,14 +107,14 @@
 				{#each trash.albums as album (album.id)}
 					<section class="group" aria-label={album.title}>
 						<div class="group-head">
-							<span class="cover"
-								><Cover
+							<span class="cover">
+								<Cover
 									albumId={album.id}
 									entry={album}
 									place="small"
 									box={phone.current ? 44 : 56}
-								/></span
-							>
+								/>
+							</span>
 							<span class="group-words">
 								<span class="album">{album.title}</span>
 								<span class="group-line mono">{groupLine(album.artist, album.tracks.length)}</span>
@@ -127,8 +127,9 @@
 										? `Restore the one song of ${album.title}`
 										: `Restore ${String(album.tracks.length)} songs of ${album.title}`}
 									onclick={() => void restore(songIds(album))}
-									>{restoreLabel(album.tracks.length)}</button
 								>
+									{restoreLabel(album.tracks.length)}
+								</button>
 							{/if}
 						</div>
 						{#each album.tracks as track (track.id)}
@@ -145,8 +146,9 @@
 										class="restore"
 										aria-label={`Restore ${track.title}`}
 										onclick={() => void restore([track.id])}
-										>{#if phone.current}<Icon name="restore" size={18} />{:else}Restore{/if}</button
 									>
+										{#if phone.current}<Icon name="restore" size={18} />{:else}Restore{/if}
+									</button>
 								{/if}
 							</div>
 						{/each}
@@ -166,18 +168,20 @@
 {#snippet emptyControl()}
 	{#if confirming}
 		<span class="confirm" role="group" aria-label="Empty Trash">
-			<span class="confirm-words"
-				>Delete {emptying.toLocaleString('en-US')}
-				{emptying === 1 ? 'song' : 'songs'} for good? This can’t be undone.</span
-			>
+			<span class="confirm-words">
+				Delete {emptying.toLocaleString('en-US')}
+				{emptying === 1 ? 'song' : 'songs'} for good? This can’t be undone.
+			</span>
 			<span class="confirm-buttons">
 				<button
 					type="button"
 					class="keep"
 					onclick={() => {
 						confirming = false;
-					}}>Keep them</button
+					}}
 				>
+					Keep them
+				</button>
 				<button type="button" class="delete" onclick={() => void empty()}>Delete for good</button>
 			</span>
 		</span>

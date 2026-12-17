@@ -103,16 +103,20 @@
 				data-menu-item
 				onclick={() => {
 					chooser.choose();
-				}}>Choose artwork…</button
+				}}
 			>
+				Choose artwork…
+			</button>
 			{#if open.mbid !== undefined}
 				<button
 					type="button"
 					role="menuitem"
 					class="item"
 					data-menu-item
-					onclick={() => void chooser.lookAgain()}>Look again now</button
+					onclick={() => void chooser.lookAgain()}
 				>
+					Look again now
+				</button>
 				<button
 					type="button"
 					role="menuitem"
@@ -121,8 +125,10 @@
 					onclick={() => {
 						pickerBottom = null;
 						chooser.confirm();
-					}}>Not this artist…</button
+					}}
 				>
+					Not this artist…
+				</button>
 			{/if}
 		{/if}
 	</Floating>

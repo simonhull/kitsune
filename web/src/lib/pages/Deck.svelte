@@ -294,8 +294,10 @@
 							id: `${card.id === top.id ? 'cover' : 'pile'}:${card.id}`,
 							slot: 'deck',
 							kind: 'cover'
-						}}><Cover albumId={card.id} entry={card} place="card" /></span
+						}}
 					>
+						<Cover albumId={card.id} entry={card} place="card" />
+					</span>
 				</span>
 			{/each}
 		</a>

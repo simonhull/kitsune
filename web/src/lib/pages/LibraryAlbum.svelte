@@ -144,8 +144,10 @@
 						class="title"
 						href={resolve('/album/[id]', { id: album.id })}
 						title={album.title}
-						use:morph={{ id: `title:${album.id}`, slot: 'card', kind: 'title' }}>{album.title}</a
+						use:morph={{ id: `title:${album.id}`, slot: 'card', kind: 'title' }}
 					>
+						{album.title}
+					</a>
 				</div>
 				{#if trouble}
 					<p class="facts trouble" role="status">Couldn't load this album</p>
@@ -187,8 +189,8 @@
 					style:top={at}
 					style:height={`${String(row.height)}px`}
 				>
-					<span class="disc-box pick-gutter"
-						><PickBox
+					<span class="disc-box pick-gutter">
+						<PickBox
 							state={selection.boxFor(ids)}
 							label={none
 								? `Select every song with no disc number on ${album.title}`
@@ -196,17 +198,17 @@
 							ontoggle={() => {
 								selection.toggleAll(ids);
 							}}
-						/></span
-					>
+						/>
+					</span>
 					<span class="disc-line">
 						<h3 class="disc-no">{label.toUpperCase()}</h3>
 						{#if disc?.name !== undefined}
 							<span class="disc-name" title={disc.name}>{disc.name}</span>
 						{/if}
 						{#if facts !== undefined}
-							<span class="disc-facts"
-								>{#if !phone}{`${facts.songs} · `}{/if}{facts.length}</span
-							>
+							<span class="disc-facts">
+								{#if !phone}{`${facts.songs} · `}{/if}{facts.length}
+							</span>
 						{/if}
 					</span>
 					<button

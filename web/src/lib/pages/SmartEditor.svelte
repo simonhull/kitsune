@@ -181,8 +181,10 @@
 							class="quiet"
 							onclick={() => {
 								draft.remove(place(at));
-							}}>Take the group out</button
+							}}
 						>
+							Take the group out
+						</button>
 					</div>
 					{#each item.rules as { key, rule }, i (key)}
 						<RuleRow
@@ -212,9 +214,10 @@
 						onclick={() => {
 							draft.addToGroup(at);
 						}}
-						><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg
-						>Rule in this group</button
 					>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Rule
+						in this group
+					</button>
 				</div>
 			</div>
 		{:else}
@@ -247,9 +250,9 @@
 			onclick={() => {
 				draft.addRule(picks);
 			}}
-			><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg
-			>Rule</button
 		>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Rule
+		</button>
 		{#if draft.canGroup}
 			<button
 				type="button"
@@ -257,9 +260,9 @@
 				onclick={() => {
 					draft.addGroup();
 				}}
-				><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg
-				>Group</button
 			>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Group
+			</button>
 		{/if}
 		{#if phone}
 			<button
@@ -268,8 +271,10 @@
 				aria-expanded={limitOpen}
 				onclick={() => {
 					limitOpen = !limitOpen;
-				}}>{limitPill(draft.limit)} ›</button
+				}}
 			>
+				{limitPill(draft.limit)} ›
+			</button>
 		{/if}
 	</div>
 
@@ -284,8 +289,10 @@
 					aria-label="Limit"
 					onclick={() => {
 						draft.toggleLimit();
-					}}><span class="knob"></span></button
+					}}
 				>
+					<span class="knob"></span>
+				</button>
 				<span class="words">Keep at most</span>
 				<input
 					class="count"
@@ -356,9 +363,9 @@
 			<span class="kicker">EDITING THE RULES · SMART PLAYLIST</span>
 			<input class="name" bind:value={draft.name} aria-label="Playlist name" maxlength="200" />
 			<div class="phone-count" aria-live="polite">
-				<span class="count" data-testid="smart-count" data-count={answer?.songCount}
-					>{answer?.songCount.toLocaleString('en-US') ?? '…'}</span
-				>
+				<span class="count" data-testid="smart-count" data-count={answer?.songCount}>
+					{answer?.songCount.toLocaleString('en-US') ?? '…'}
+				</span>
 				<span class="word">{matchWord(answer?.songCount ?? 0)}</span>
 				<span class="grow"></span>
 				<a
@@ -367,8 +374,10 @@
 					onclick={(event) => {
 						event.preventDefault();
 						document.getElementById('songs')?.scrollIntoView({ behavior: 'smooth' });
-					}}>See them ›</a
+					}}
 				>
+					See them ›
+				</a>
 			</div>
 		</div>
 		<section class="phone-rules" aria-label="Rules">
@@ -388,8 +397,9 @@
 		</div>
 	{:else}
 		<div class="head">
-			<span class="mosaic"><Mosaic albums={shownMosaic} size={72} radius="var(--radius-16)" /></span
-			>
+			<span class="mosaic">
+				<Mosaic albums={shownMosaic} size={72} radius="var(--radius-16)" />
+			</span>
 			<div class="titles">
 				<span class="kicker">EDITING THE RULES · SMART PLAYLIST</span>
 				<input class="name" bind:value={draft.name} aria-label="Playlist name" maxlength="200" />

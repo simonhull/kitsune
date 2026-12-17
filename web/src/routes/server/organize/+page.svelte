@@ -246,15 +246,19 @@
 							type="button"
 							class="text-button"
 							disabled={!parsed || o.loading}
-							onclick={() => void preview()}>Preview again</button
+							onclick={() => void preview()}
 						>
+							Preview again
+						</button>
 						<button
 							type="button"
 							class="text-button quiet"
 							onclick={() => {
 								o.leave();
-							}}>All the settings</button
+							}}
 						>
+							All the settings
+						</button>
 					</div>
 				{:else}
 					<div class="label-row">
@@ -266,8 +270,10 @@
 							aria-haspopup="menu"
 							onclick={() => {
 								presetsOpen = !presetsOpen;
-							}}>Presets <Icon name="chevron-down" size={12} /></button
+							}}
 						>
+							Presets <Icon name="chevron-down" size={12} />
+						</button>
 						{#if presetsOpen}
 							<div class="preset-menu" role="menu" aria-label="Presets">
 								{#each presets as preset (preset.name)}
@@ -280,10 +286,11 @@
 											o.template = preset.template;
 											presetsOpen = false;
 										}}
-										><span class="preset-name">{preset.name}</span><span class="preset-line mono"
-											>{preset.template}</span
-										></button
 									>
+										<span class="preset-name">{preset.name}</span><span class="preset-line mono">
+											{preset.template}
+										</span>
+									</button>
 								{/each}
 							</div>
 						{/if}
@@ -322,9 +329,9 @@
 						</p>
 					{/if}
 					{#if o.roots.length > 0}
-						<button type="button" class="fold" aria-expanded={folderOpen} onclick={openFolder}
-							>Use another template for one folder ›</button
-						>
+						<button type="button" class="fold" aria-expanded={folderOpen} onclick={openFolder}>
+							Use another template for one folder ›
+						</button>
 					{/if}
 					{#if folderOpen}
 						<div class="folder-card">
@@ -375,15 +382,18 @@
 										void o.setRootTemplates(folderRoot, {
 											template: folderTemplate,
 											compilations: folderCompilations
-										})}>Use these for {folderRoot}</button
+										})}
 								>
+									Use these for {folderRoot}
+								</button>
 								{#if o.rootTemplates[folderRoot] !== undefined}
 									<button
 										type="button"
 										class="text-button"
 										onclick={() => void o.setRootTemplates(folderRoot, null)}
-										>Use the main ones</button
 									>
+										Use the main ones
+									</button>
 								{/if}
 							</div>
 						</div>
@@ -416,11 +426,13 @@
 							type="button"
 							class="fox"
 							disabled={!parsed || o.loading}
-							onclick={() => void preview()}>Preview</button
+							onclick={() => void preview()}
 						>
-						<button type="button" class="outline" disabled={!parsed} onclick={() => void save()}
-							>{saved ? 'Saved' : 'Save template'}</button
-						>
+							Preview
+						</button>
+						<button type="button" class="outline" disabled={!parsed} onclick={() => void save()}>
+							{saved ? 'Saved' : 'Save template'}
+						</button>
 					</div>
 				{/if}
 				{#if o.problem !== ''}
@@ -451,9 +463,9 @@
 					{#if o.preview?.scope !== undefined && !running}
 						<div class="scope">
 							<span>{scopeWords(o.preview.scope)}</span>
-							<button type="button" class="text-button" onclick={wholeLibrary}
-								>Show the whole library</button
-							>
+							<button type="button" class="text-button" onclick={wholeLibrary}>
+								Show the whole library
+							</button>
 						</div>
 					{/if}
 					{#if !running}
@@ -466,9 +478,10 @@
 										class:hot={f.id === 'conflict'}
 										aria-pressed={o.filter === f.id}
 										onclick={() => void o.refilter(f.id)}
-										>{f.label}
-										<span class="count mono">{f.count.toLocaleString('en-US')}</span></button
 									>
+										{f.label}
+										<span class="count mono">{f.count.toLocaleString('en-US')}</span>
+									</button>
 								{/each}
 							</div>
 							<label class="search">
@@ -517,8 +530,9 @@
 										class="fox wide"
 										disabled={o.moving === 0}
 										onclick={() => void o.runIt()}
-										>Run it · {dock.title.charAt(0).toLowerCase()}{dock.title.slice(1)}</button
 									>
+										Run it · {dock.title.charAt(0).toLowerCase()}{dock.title.slice(1)}
+									</button>
 									<p class="dock-line mono">
 										{counts?.conflicts ?? 0} IN CONFLICT STAY PUT · EVERY RUN CAN BE UNDONE
 									</p>
@@ -532,15 +546,17 @@
 										type="button"
 										class="fox"
 										disabled={o.moving === 0}
-										onclick={() => void o.runIt()}>Run it</button
+										onclick={() => void o.runIt()}
 									>
+										Run it
+									</button>
 								{/if}
 							{:else}
 								<span class="dock-words">
 									<span class="dock-title">Tag writes are off, so nothing on disk changes.</span>
-									<span class="dock-line mono"
-										>TURN THEM ON IN <a href={resolve('/server')}>SERVER › LIBRARY</a></span
-									>
+									<span class="dock-line mono">
+										TURN THEM ON IN <a href={resolve('/server')}>SERVER › LIBRARY</a>
+									</span>
 								</span>
 								<button type="button" class="outline" onclick={() => o.leave()}>Leave it</button>
 							{/if}
@@ -564,8 +580,10 @@
 					type="button"
 					class="outline stop"
 					disabled={run.stopping === true}
-					onclick={() => void o.stop()}>{run.stopping === true ? 'Stopping…' : 'Stop'}</button
+					onclick={() => void o.stop()}
 				>
+					{run.stopping === true ? 'Stopping…' : 'Stop'}
+				</button>
 			</div>
 			<div
 				class="bar"
@@ -615,16 +633,20 @@
 						class="outline"
 						onclick={() => {
 							undoing = '';
-						}}>Keep them</button
+						}}
 					>
+						Keep them
+					</button>
 					<button
 						type="button"
 						class="fox"
 						onclick={() => {
 							undoing = '';
 							void o.undo(run.id);
-						}}>Put them back</button
+						}}
 					>
+						Put them back
+					</button>
 				</div>
 			{:else if run.undoable && can}
 				<div class="undo-row">
@@ -633,8 +655,10 @@
 						class="strong-outline"
 						onclick={() => {
 							undoing = run.id;
-						}}>Undo this run</button
+						}}
 					>
+						Undo this run
+					</button>
 					<span class="mono note">UNTIL A SONG IT MOVED MOVES AGAIN · KEPT 90 DAYS</span>
 				</div>
 			{/if}
@@ -646,10 +670,10 @@
 	{#if o.runs.length === 0}
 		<div class="runs empty">
 			<span class="label mono">RUNS</span>
-			<span class="runs-none"
-				>No runs yet. Preview shows every move first; nothing moves until you press Run it, and each
-				run can be undone until its songs move again.</span
-			>
+			<span class="runs-none">
+				No runs yet. Preview shows every move first; nothing moves until you press Run it, and each
+				run can be undone until its songs move again.
+			</span>
 		</div>
 	{:else}
 		<div class="runs">
@@ -667,16 +691,20 @@
 								o.run = each;
 								o.view = 'done';
 								undoing = each.id;
-							}}>{row.state}</button
+							}}
 						>
+							{row.state}
+						</button>
 					{:else if each.undoable && can}
 						<button
 							type="button"
 							class="run-state mono hot"
 							onclick={() => {
 								undoing = each.id;
-							}}>{row.state}</button
+							}}
 						>
+							{row.state}
+						</button>
 					{:else}
 						<span class="run-state mono">{row.state}</span>
 					{/if}

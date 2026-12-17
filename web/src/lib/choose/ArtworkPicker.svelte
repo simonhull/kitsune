@@ -68,8 +68,10 @@
 			data-menu-item
 			onclick={() => {
 				chooser.close(true);
-			}}><Icon name="close" size={18} /></button
+			}}
 		>
+			<Icon name="close" size={18} />
+		</button>
 	</div>
 
 	<div class="kinds" role="tablist" aria-label="Kind of picture">
@@ -87,8 +89,10 @@
 				}}
 				onkeydown={(event) => {
 					stripKey(event, at);
-				}}>{kindLabels[each]}</button
+				}}
 			>
+				{kindLabels[each]}
+			</button>
 		{/each}
 	</div>
 
@@ -169,8 +173,9 @@
 			aria-pressed={!pinned}
 			disabled={busy !== null || !pinned}
 			onclick={() => void chooser.automatic()}
-			>{busy?.what === 'automatic' ? 'Unpinning…' : pinned ? 'Automatic' : 'Automatic ✓'}</button
 		>
+			{busy?.what === 'automatic' ? 'Unpinning…' : pinned ? 'Automatic' : 'Automatic ✓'}
+		</button>
 		{#if !phone}<span class="auto-note">{autoNote(pinned)}</span>{/if}
 		{#if open.mbid !== undefined && set?.held !== true}
 			<button
@@ -180,8 +185,10 @@
 				disabled={busy !== null}
 				onclick={() => {
 					onconfirm(root?.getBoundingClientRect().bottom ?? innerHeight);
-				}}>Not this artist…</button
+				}}
 			>
+				Not this artist…
+			</button>
 		{/if}
 	</div>
 </div>
