@@ -41,13 +41,11 @@ func wantPolledIn(t *testing.T, l *testLib) {
 	t.Helper()
 	root := l.roots[0]
 	l.copyTo(root, "Artist/Album/one.flac", sampleFLAC)
-	time.Sleep(defaultPoll - time.Second)
-	synctest.Wait()
+	synctest.Sleep(defaultPoll - time.Second)
 	if got := l.live(root); len(got) != 0 {
 		t.Fatalf("live before the poll = %v, want none", got)
 	}
-	time.Sleep(time.Second + defaultSettle)
-	synctest.Wait()
+	synctest.Sleep(time.Second + defaultSettle)
 	if got := l.live(root); !slices.Equal(got, []string{"Artist/Album/one.flac"}) {
 		t.Errorf("live after the poll = %v, want the new file", got)
 	}
@@ -119,8 +117,7 @@ func TestPollTurnsAVanishedRootOff(t *testing.T) {
 		if err := os.RemoveAll(root); err != nil {
 			t.Fatal(err)
 		}
-		time.Sleep(defaultPoll + defaultSettle)
-		synctest.Wait()
+		synctest.Sleep(defaultPoll + defaultSettle)
 		want := []RootWatch{{Root: root, Mode: WatchOff, Reason: ReasonMissing}}
 		if got := w.Modes(); !slices.Equal(got, want) {
 			t.Errorf("modes = %+v, want %+v", got, want)

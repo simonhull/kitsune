@@ -70,13 +70,11 @@ func TestRunDailyMoves(t *testing.T) {
 		at.Store(&Daily{Hour: 1, Minute: 0})
 		moved <- struct{}{}
 		synctest.Wait()
-		time.Sleep(time.Hour + time.Second)
-		synctest.Wait()
+		synctest.Sleep(time.Hour + time.Second)
 		if got := scans.Load(); got != 2 {
 			t.Errorf("scans by 01:00 = %d, want the moved scan to have run", got)
 		}
-		time.Sleep(3 * time.Hour)
-		synctest.Wait()
+		synctest.Sleep(3 * time.Hour)
 		if got := scans.Load(); got != 2 {
 			t.Errorf("scans by 04:00 = %d, want no scan at the old 03:30", got)
 		}
