@@ -554,7 +554,8 @@ func TestSmartPlaylistRulesRefuseACycle(t *testing.T) {
 		t.Errorf("a cycle = %v", err)
 	}
 	self := parseRules(t, inPlaylist(smartID(1)))
-	if err = l.s.SetPlaylistRules(t.Context(), l.user, smartID(1), &self); !errors.As(err, &cycle) {
+	err = l.s.SetPlaylistRules(t.Context(), l.user, smartID(1), &self)
+	if _, ok = errors.AsType[*store.CycleError](err); !ok {
 		t.Errorf("naming itself = %v, want a cycle", err)
 	}
 }

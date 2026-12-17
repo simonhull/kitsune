@@ -50,8 +50,8 @@ func (l *editLib) editAlbum() error {
 // wantRefused checks err is an [*EditError] from before the first write.
 func wantRefused(t *testing.T, err, want error) {
 	t.Helper()
-	var stopped *EditError
-	if !errors.As(err, &stopped) || !errors.Is(err, want) {
+	stopped, ok := errors.AsType[*EditError](err)
+	if !ok || !errors.Is(err, want) {
 		t.Fatalf("err = %v, want an EditError wrapping %v", err, want)
 	}
 	if len(stopped.Changed) != 0 || len(stopped.Remaining) != 2 {
