@@ -197,13 +197,11 @@ func TestWatcherWaitsForChangesToSettle(t *testing.T) {
 		send("a/one.flac")
 		time.Sleep(5 * time.Second)
 		send("a/two.flac")
-		time.Sleep(defaultSettle - time.Millisecond)
-		synctest.Wait()
+		synctest.Sleep(defaultSettle - time.Millisecond)
 		if got := l.live(root); len(got) != 0 {
 			t.Fatalf("live before the settle = %v, want none", got)
 		}
-		time.Sleep(time.Millisecond)
-		synctest.Wait()
+		synctest.Sleep(time.Millisecond)
 		if got := l.live(root); len(got) != 2 {
 			t.Errorf("live after the settle = %v, want both", got)
 		}
@@ -240,8 +238,7 @@ func TestWatcherIgnoresWhatAScanSkips(t *testing.T) {
 			n.events <- fsnotify.Event{Name: filepath.Join(root, rel), Op: fsnotify.Create}
 		}
 		n.events <- fsnotify.Event{Name: filepath.Join(root, TrashDir), Op: fsnotify.Create} // The Trash itself, made.
-		time.Sleep(2 * defaultSettle)
-		synctest.Wait()
+		synctest.Sleep(2 * defaultSettle)
 		if got := l.live(root); len(got) != 0 {
 			t.Errorf("live = %v, want none", got)
 		}
@@ -259,8 +256,7 @@ func TestWatcherLeavesChangesARunningScanSaw(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		time.Sleep(defaultSettle)
-		synctest.Wait()
+		synctest.Sleep(defaultSettle)
 		stats, err := run(t.Context())
 		if err != nil || stats.Added != 1 {
 			t.Fatalf("scan = %+v, %v; want the file added", stats, err)

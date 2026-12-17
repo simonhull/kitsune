@@ -33,7 +33,7 @@ type Problem struct {
 // track is atomic and an album is not: the tracks in Changed hold the edit and
 // the ones in Remaining don't. The first of Remaining is the one that failed.
 type EditProblem struct {
-	Problem `json:",inline"`
+	Problem `json:",embed"`
 
 	Changed   []string `json:"changed"`
 	Remaining []string `json:"remaining"`
@@ -392,7 +392,7 @@ type PlaylistSaved struct {
 
 // PlaylistExists is the [Problem] of a save whose file is there already.
 type PlaylistExists struct {
-	Problem `json:",inline"`
+	Problem `json:",embed"`
 
 	Exists ExistingFile `json:"exists"`
 }
@@ -426,7 +426,7 @@ type Playlists struct {
 // PlaylistDetail is the response to GET /me/playlists/{id}: the [Playlist],
 // repeated, with its entries in order and their albums.
 type PlaylistDetail struct {
-	Playlist `json:",inline"`
+	Playlist `json:",embed"`
 
 	Entries []PlaylistEntry `json:"entries"`
 	// Albums are every album of the entries, in the order they first appear.
@@ -494,7 +494,7 @@ type SmartSong struct {
 // SmartProblem is the [Problem] of rules a smart playlist can't have. Cycle
 // lists the playlists that name each other, when that is the trouble.
 type SmartProblem struct {
-	Problem `json:",inline"`
+	Problem `json:",embed"`
 
 	Cycle []string `json:"cycle,omitzero"`
 }
@@ -541,7 +541,7 @@ type PlaylistMove struct {
 // PlaylistProblem is the [Problem] of an add that names songs or albums not in
 // the library, which it names, or that would take a playlist past 10,000.
 type PlaylistProblem struct {
-	Problem `json:",inline"`
+	Problem `json:",embed"`
 
 	Tracks []string `json:"tracks"`
 	Albums []string `json:"albums"`
@@ -549,7 +549,7 @@ type PlaylistProblem struct {
 
 // Me is the response to GET /me: the [User], and what the user may do.
 type Me struct {
-	User `json:",inline"`
+	User `json:",embed"`
 
 	// CanEditTags is true for an administrator on a server with tag writes on.
 	CanEditTags bool `json:"canEditTags"`
@@ -650,7 +650,7 @@ type Track struct {
 // TrackDetail is the response to GET /tracks/{id}: a [Track], and its
 // album with the album's new If-Match value.
 type TrackDetail struct {
-	Track `json:",inline"`
+	Track `json:",embed"`
 
 	AlbumID   string `json:"albumId"`
 	AlbumEtag string `json:"albumEtag"`
@@ -673,7 +673,7 @@ type RawTagEdit struct {
 
 // TrackTagEdit is a [TagEdit] of one track.
 type TrackTagEdit struct {
-	TagEdit `json:",inline"`
+	TagEdit `json:",embed"`
 
 	ID string `json:"id"`
 }
@@ -957,7 +957,7 @@ type LibraryTrack struct {
 
 	// What `fields` asks for, nil when it asks for nothing: a pointer, so an index
 	// without it costs what it did.
-	*TrackFields `json:",inline"` //nolint:embeddedstructfieldcheck // Last, so its members follow the track's own on the wire.
+	*TrackFields `json:",embed"` //nolint:embeddedstructfieldcheck // Last, so its members follow the track's own on the wire.
 }
 
 // TrackFields is what GET /library/index?fields= adds to a track. Each is

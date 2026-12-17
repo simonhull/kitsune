@@ -126,7 +126,7 @@ func (s *Store) FolderLayout(ctx context.Context) (*Layout, error) {
 // readTracks reads the live tracks and the albums' owners, from the rows kept
 // where it can.
 func (l *Layout) readTracks(ctx context.Context, kept *libraryRows, mark writesMark, q *sqlcdb.Queries) error {
-	tracks, err := read(kept, &kept.layoutTracks, mark, "", func() ([]sqlcdb.LayoutTracksRow, error) { return q.LayoutTracks(ctx) })
+	tracks, err := kept.read(&kept.layoutTracks, mark, "", func() ([]sqlcdb.LayoutTracksRow, error) { return q.LayoutTracks(ctx) })
 	if err != nil {
 		return fmt.Errorf("tracks: %w", err)
 	}
@@ -135,7 +135,7 @@ func (l *Layout) readTracks(ctx context.Context, kept *libraryRows, mark writesM
 		t := &tracks[i]
 		l.Tracks[i] = LayoutTrack{AlbumID: t.AlbumID, AlbumULID: t.AlbumUlid, Root: t.Root, RelPath: t.RelPath}
 	}
-	owners, err := read(kept, &kept.layoutOwners, mark, "", func() ([]sqlcdb.LayoutOwnersRow, error) { return q.LayoutOwners(ctx) })
+	owners, err := kept.read(&kept.layoutOwners, mark, "", func() ([]sqlcdb.LayoutOwnersRow, error) { return q.LayoutOwners(ctx) })
 	if err != nil {
 		return fmt.Errorf("owners: %w", err)
 	}

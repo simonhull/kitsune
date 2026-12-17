@@ -12,6 +12,7 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
+	"iter"
 	"slices"
 	"strconv"
 	"unicode/utf8"
@@ -265,16 +266,22 @@ func (r Rules) Limit() (Limit, bool) {
 // Order returns the order the songs are listed in.
 func (r Rules) Order() Order { return r.order }
 
-// Each calls fn with every rule, those in groups included, in order.
-func (r Rules) Each(fn func(*Rule)) {
-	for i := range r.conditions {
-		c := &r.conditions[i]
-		if c.Group == nil {
-			fn(&c.Rule)
-			continue
-		}
-		for j := range c.Group.Rules {
-			fn(&c.Group.Rules[j])
+// Each yields every rule, those in groups included, in order.
+func (r Rules) Each() iter.Seq[*Rule] {
+	return func(yield func(*Rule) bool) {
+		for i := range r.conditions {
+			c := &r.conditions[i]
+			if c.Group == nil {
+				if !yield(&c.Rule) {
+					return
+				}
+				continue
+			}
+			for j := range c.Group.Rules {
+				if !yield(&c.Group.Rules[j]) {
+					return
+				}
+			}
 		}
 	}
 }
@@ -283,19 +290,22 @@ func (r Rules) Each(fn func(*Rule)) {
 // order they are first named.
 func (r Rules) Playlists() []string {
 	var out []string
-	r.Each(func(rule *Rule) {
+	for rule := range r.Each() {
 		if rule.Field == Playlist && !slices.Contains(out, rule.Text) {
 			out = append(out, rule.Text)
 		}
-	})
+	}
 	return out
 }
 
 // Reads reports whether a rule that counts reads the field f.
 func (r Rules) Reads(f Field) bool {
-	found := false
-	r.Each(func(rule *Rule) { found = found || (rule.Field == f && rule.Counts()) })
-	return found
+	for rule := range r.Each() {
+		if rule.Field == f && rule.Counts() {
+			return true
+		}
+	}
+	return false
 }
 
 // Random reports whether the rules draw on a seed: a limit chosen at random, or

@@ -79,7 +79,7 @@ func (s *Store) OrganizeLibrary(ctx context.Context) (*OrganizeLibrary, error) {
 		return nil, fmt.Errorf("organize library: %w", err)
 	}
 	l := &s.library
-	files, err := read(l, &l.files, mark, "", func() ([]sqlcdb.ListOrganizeTrackFilesRow, error) { return q.ListOrganizeTrackFiles(ctx) })
+	files, err := l.read(&l.files, mark, "", func() ([]sqlcdb.ListOrganizeTrackFilesRow, error) { return q.ListOrganizeTrackFiles(ctx) })
 	if err != nil {
 		return nil, fmt.Errorf("organize library: files: %w", err)
 	}

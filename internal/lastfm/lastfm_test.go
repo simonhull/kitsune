@@ -229,8 +229,7 @@ func TestRevokedSession(t *testing.T) {
 	fake, c := connected(t)
 	fake.Revoke(sessionKey)
 	err := c.NowPlaying(t.Context(), sessionKey, &lastfm.Track{Artist: "A", Title: "T"})
-	var apiErr *lastfm.Error
-	if !errors.Is(err, lastfm.ErrSession) || !errors.As(err, &apiErr) || apiErr.Code != 9 {
+	if apiErr, ok := errors.AsType[*lastfm.Error](err); !errors.Is(err, lastfm.ErrSession) || !ok || apiErr.Code != 9 {
 		t.Errorf("err = %v, want code 9 and ErrSession", err)
 	}
 	if fake.HasSecret(err.Error()) {

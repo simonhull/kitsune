@@ -170,7 +170,7 @@ func (s *Store) indexRows(ctx context.Context, userID int64, opts *IndexOptions)
 		return indexRows{}, err
 	}
 	l := &s.library
-	if rows.albums, err = read(l, &l.albums, mark, "", func() ([]sqlcdb.ListIndexAlbumsRow, error) {
+	if rows.albums, err = l.read(&l.albums, mark, "", func() ([]sqlcdb.ListIndexAlbumsRow, error) {
 		return q.ListIndexAlbums(ctx)
 	}); err != nil {
 		return indexRows{}, fmt.Errorf("albums: %w", err)
@@ -181,12 +181,12 @@ func (s *Store) indexRows(ctx context.Context, userID int64, opts *IndexOptions)
 		}
 		return rows, nil
 	}
-	if rows.tracks, err = read(l, &l.tracks, mark, "", func() ([]sqlcdb.ListIndexTracksRow, error) {
+	if rows.tracks, err = l.read(&l.tracks, mark, "", func() ([]sqlcdb.ListIndexTracksRow, error) {
 		return q.ListIndexTracks(ctx)
 	}); err != nil {
 		return indexRows{}, fmt.Errorf("tracks: %w", err)
 	}
-	if rows.artists, err = read(l, &l.artists, mark, "", func() ([]sqlcdb.ListIndexTrackArtistsRow, error) {
+	if rows.artists, err = l.read(&l.artists, mark, "", func() ([]sqlcdb.ListIndexTrackArtistsRow, error) {
 		return q.ListIndexTrackArtists(ctx)
 	}); err != nil {
 		return indexRows{}, fmt.Errorf("track artists: %w", err)
@@ -205,21 +205,21 @@ func (s *Store) readIndexOptions(
 	l := &s.library
 	rows.extra = opts.any()
 	if opts.Details {
-		if rows.details, err = read(l, &l.details, mark, "", func() ([]sqlcdb.ListIndexTrackDetailsRow, error) {
+		if rows.details, err = l.read(&l.details, mark, "", func() ([]sqlcdb.ListIndexTrackDetailsRow, error) {
 			return q.ListIndexTrackDetails(ctx)
 		}); err != nil {
 			return fmt.Errorf("track details: %w", err)
 		}
 	}
 	if opts.AlbumArtists {
-		if rows.albumArtists, err = read(l, &l.albumArtists, mark, "", func() ([]sqlcdb.ListIndexTrackAlbumArtistsRow, error) {
+		if rows.albumArtists, err = l.read(&l.albumArtists, mark, "", func() ([]sqlcdb.ListIndexTrackAlbumArtistsRow, error) {
 			return q.ListIndexTrackAlbumArtists(ctx)
 		}); err != nil {
 			return fmt.Errorf("track album artists: %w", err)
 		}
 	}
 	if len(opts.TagKeys) > 0 {
-		if rows.tags, err = read(l, &l.tags, mark, tagArgs(opts.TagKeys), func() ([]sqlcdb.ListIndexTrackTagsRow, error) {
+		if rows.tags, err = l.read(&l.tags, mark, tagArgs(opts.TagKeys), func() ([]sqlcdb.ListIndexTrackTagsRow, error) {
 			return q.ListIndexTrackTags(ctx, opts.TagKeys)
 		}); err != nil {
 			return fmt.Errorf("track tags: %w", err)

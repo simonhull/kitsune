@@ -208,11 +208,9 @@ func TestOutageBacksOffThenDeliversInOrder(t *testing.T) {
 		f.play(t, 2, begin.Add(-2*time.Minute)) // Waits behind the first, without a call of its own.
 		synctest.Wait()
 		f.wantHeld(t, 1, begin.Add(time.Minute))
-		time.Sleep(time.Minute) // The retry at 1 minute fails too; the next waits 2.
-		synctest.Wait()
+		synctest.Sleep(time.Minute) // The retry at 1 minute fails too; the next waits 2.
 		f.wantHeld(t, 2, begin.Add(3*time.Minute))
-		time.Sleep(2 * time.Minute)
-		synctest.Wait()
+		synctest.Sleep(2 * time.Minute)
 		f.wantHeld(t, 3, begin.Add(7*time.Minute))
 		f.fake.SetDown(false)
 		f.play(t, 3, begin.Add(4*time.Minute)) // A poke while held changes nothing.
@@ -220,8 +218,7 @@ func TestOutageBacksOffThenDeliversInOrder(t *testing.T) {
 		if n := len(f.fake.CallsTo(scrobbleM)); n != 0 {
 			t.Errorf("sent %d batches while held, want none", n)
 		}
-		time.Sleep(4 * time.Minute)
-		synctest.Wait()
+		synctest.Sleep(4 * time.Minute)
 		want := []string{
 			fmt.Sprintf("%s - Song 1 @ %d", annName, begin.Add(-3*time.Minute).Unix()),
 			fmt.Sprintf("%s - Song 2 @ %d", annName, begin.Add(-2*time.Minute).Unix()),
@@ -245,8 +242,7 @@ func TestBackoffStopsAtHalfAnHour(t *testing.T) {
 		f.play(t, 1, time.Now())
 		synctest.Wait()
 		for range 8 {
-			time.Sleep(time.Until(f.account(t).NextAt))
-			synctest.Wait()
+			synctest.Sleep(time.Until(f.account(t).NextAt))
 		}
 		a := f.account(t)
 		if got := time.Until(a.NextAt); got != 30*time.Minute {
@@ -266,8 +262,7 @@ func TestRateLimitIsTemporary(t *testing.T) {
 		if n := len(f.fake.Scrobbles()); n != 0 {
 			t.Fatalf("scrobbles = %d, want none yet", n)
 		}
-		time.Sleep(time.Minute)
-		synctest.Wait()
+		synctest.Sleep(time.Minute)
 		if n := len(f.fake.Scrobbles()); n != 1 {
 			t.Errorf("scrobbles = %d after the wait, want 1", n)
 		}
@@ -287,8 +282,7 @@ func TestInvalidSessionNeedsReconnecting(t *testing.T) {
 			t.Errorf("account = %+v, want reconnect with the play kept", a)
 		}
 		f.play(t, 2, time.Now())
-		time.Sleep(10 * time.Minute)
-		synctest.Wait()
+		synctest.Sleep(10 * time.Minute)
 		if n := len(f.fake.CallsTo(scrobbleM)) + len(f.fake.Calls()); n != 1 {
 			t.Errorf("calls = %d, want only the one that failed", n)
 		}
@@ -450,8 +444,7 @@ func TestNoSecretsInTheLog(t *testing.T) {
 		f.fake.Fail(11, 9)
 		f.play(t, 1, time.Now())
 		synctest.Wait()
-		time.Sleep(time.Minute)
-		synctest.Wait()
+		synctest.Sleep(time.Minute)
 		f.s.NowPlaying(f.userID, trackULID(1))
 		synctest.Wait()
 		log := f.logs.String()

@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"iter"
 	"slices"
 	"strings"
 	"time"
@@ -80,7 +81,7 @@ func (a *GainAlbum) Formats() []string {
 
 // formatsOf returns the formats seq yields, each once, the most frequent
 // first, then by name.
-func formatsOf(seq func(func(string) bool)) []string {
+func formatsOf(seq iter.Seq[string]) []string {
 	count := map[string]int{}
 	for f := range seq {
 		count[f]++

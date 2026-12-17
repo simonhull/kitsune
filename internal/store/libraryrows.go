@@ -106,7 +106,7 @@ func (l *libraryRows) before() writesMark {
 // Otherwise it runs query in the transaction, and keeps the rows when that proof
 // holds for the read. args tells apart the questions of a query that takes
 // arguments.
-func read[T any](l *libraryRows, k *kept[T], mark writesMark, args string, query func() ([]T, error)) ([]T, error) {
+func (l *libraryRows) read[T any](k *kept[T], mark writesMark, args string, query func() ([]T, error)) ([]T, error) {
 	settled := mark.settled && l.writing.Load() == 0 && l.gen.Load() == mark.gen
 	if c := k.rows.Load(); settled && c != nil && c.gen == mark.gen && c.args == args {
 		return c.rows, nil

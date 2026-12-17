@@ -78,8 +78,7 @@ func TestRunDaily(t *testing.T) {
 		if got := counts(); got != [3]int32{1, 1, 1} {
 			t.Fatalf("after start: scans, readies, purges = %v, want 1 each", got)
 		}
-		time.Sleep(24 * time.Hour)
-		synctest.Wait()
+		synctest.Sleep(24 * time.Hour)
 		if got := counts(); got != [3]int32{2, 1, 2} {
 			t.Errorf("after a day: scans, readies, purges = %v, want 2, 1 and 2", got)
 		}

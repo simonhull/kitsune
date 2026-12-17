@@ -440,8 +440,8 @@ func dropRemaster(t string) string {
 			return strings.TrimSpace(t[:open])
 		}
 	}
-	if dash := strings.LastIndex(t, " - "); dash > 0 && hasRemaster(t[dash+3:]) {
-		return strings.TrimSpace(t[:dash])
+	if title, note, ok := strings.CutLast(t, " - "); ok && title != "" && hasRemaster(note) {
+		return strings.TrimSpace(title)
 	}
 	return t
 }

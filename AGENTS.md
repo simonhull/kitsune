@@ -21,10 +21,13 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
 
 ## Go style
 - References: Effective Go, Go Code Review Comments, the Google Go Style Guide.
-- Modern standard library first: `errors.AsType`, `iter.Seq2` for walks and queries,
-  `os.Root` for file access under a library root, `sync.WaitGroup.Go`,
-  `encoding/json/v2`, `log/slog`, `net/http.ServeMux` patterns, `t.Context()`,
-  `testing/synctest` for anything timed.
+- Modern standard library first: `errors.AsType`, `iter.Seq`/`iter.Seq2` for walks and
+  queries, never a callback, `os.Root` for file access under a library root,
+  `sync.WaitGroup.Go`, `encoding/json/v2` (an embedded struct's tag is `embed`; `inline` is
+  silently ignored), `log/slog`, `net/http.ServeMux` patterns, `t.Context()`,
+  `testing/synctest` for anything timed (`synctest.Sleep`, and `httptest.NewTestServer` for a
+  server inside a bubble). Go 1.27's language too: a generic method where a function's first
+  parameter is its receiver in all but name, and `new(expr)` for a pointer to a value.
 - Errors: wrap with `fmt.Errorf("...: %w", err)`; sentinels and typed errors for
   conditions callers branch on. `err113` forbids dynamic errors (`errors.New`, or
   `fmt.Errorf` without `%w`) outside package-level sentinels; wrap a sentinel instead.

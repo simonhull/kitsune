@@ -324,6 +324,9 @@ func TestServeRunsAndStops(t *testing.T) { //nolint:paralleltest // overrides au
 			t.Errorf("no %q log line in %s", msg, ra.logs)
 		}
 	}
+	if got := seen["shutting down"]["cause"]; got != context.Canceled.Error() {
+		t.Errorf("shutting down cause = %v, want what stopped it", got)
+	}
 	if got := seen["listening"]["addr"]; got != ra.ln.Addr().String() {
 		t.Errorf("listening addr = %v, want %s", got, ra.ln.Addr())
 	}

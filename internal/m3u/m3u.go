@@ -8,6 +8,7 @@ package m3u
 
 import (
 	"bytes"
+	"iter"
 	"math"
 	"strconv"
 	"strings"
@@ -122,7 +123,7 @@ func decode(data []byte, utf8Only bool) string {
 }
 
 // splitLines yields the lines of text, which end in \r\n, \n or \r.
-func splitLines(text string) func(func(string) bool) {
+func splitLines(text string) iter.Seq[string] {
 	return func(yield func(string) bool) {
 		for text != "" {
 			end := strings.IndexAny(text, "\r\n")

@@ -188,7 +188,7 @@ type OrganizeRunDetail struct {
 // OrganizeTemplateProblem is the [Problem] of a template that doesn't parse:
 // Field says which, At where, in characters.
 type OrganizeTemplateProblem struct {
-	Problem `json:",inline"`
+	Problem `json:",embed"`
 
 	Field string `json:"field"`
 	At    int    `json:"at"`
