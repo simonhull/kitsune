@@ -1,7 +1,7 @@
 [tools]
-go = "1.27.4"
-bun = "1.4.4"
-golangci-lint = "2.15.0"
+go = "1.27.5"
+bun = "1.4.5"
+golangci-lint = "2.16.0"
 
 [tasks.build]
 description = "Build everything without cgo, plus a race build (mirrors CI)"
@@ -43,7 +43,7 @@ run = "golangci-lint fmt ./..."
 
 [tasks.vuln]
 description = "Known-vulnerability scan (CI runs this too)"
-run = "go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./..."
+run = "go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./..."
 
 [tasks.perf]
 description = "Measure how fast Kitsune responds against perf/budgets.json: server speed tests, then the browser suite"
