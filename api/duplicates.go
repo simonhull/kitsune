@@ -203,7 +203,7 @@ type Merged struct {
 // PlanChangedProblem is a merge refused because the library changed since its
 // confirm: Plan is what it would move now.
 type PlanChangedProblem struct {
-	Problem `json:",inline"`
+	Problem `json:",embed"`
 
 	Plan MergePlan `json:"plan"`
 }
