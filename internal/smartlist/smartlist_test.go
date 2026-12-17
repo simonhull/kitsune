@@ -258,7 +258,9 @@ func TestRulesSay(t *testing.T) {
 		t.Errorf("Playlists = %v", got)
 	}
 	n := 0
-	rules.Each(func(*smartlist.Rule) { n++ })
+	for range rules.Each() {
+		n++
+	}
 	if n != 5 {
 		t.Errorf("Each saw %d rules, want 5", n)
 	}
