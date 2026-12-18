@@ -47,9 +47,9 @@ func newSaveServer(t *testing.T) *saveServer {
 }
 
 // savedSubject writes the i-th saved artist's album at root, with art at
-// fanart.tv and the Cover Art Archive, runs the pass, and returns the
-// artist's and the album's public IDs.
-func (ss *saveServer) savedSubject(t *testing.T, i int) (string, string) { //nolint:gocritic // unnamedResult: the artist's and the album's IDs, as the comment says; nonamedreturns forbids naming them.
+// fanart.tv (a background and a logo, unless art says what) and the Cover Art
+// Archive, runs the pass, and returns the artist's and the album's public IDs.
+func (ss *saveServer) savedSubject(t *testing.T, i int, art ...fanarttvtest.Artist) (string, string) { //nolint:gocritic // unnamedResult: the artist's and the album's IDs, as the comment says; nonamedreturns forbids naming them.
 	t.Helper()
 	name, mbid := fmt.Sprintf("%s %d", savedArtist, i), musicbrainztest.ID(fmt.Sprintf("saved %d", i))
 	rel := filepath.Join(name, savedAlbum, "01.flac")
@@ -69,7 +69,12 @@ func (ss *saveServer) savedSubject(t *testing.T, i int) (string, string) { //nol
 	if err := ss.Store.WriteBatch(t.Context(), &store.Batch{Tracks: []store.TrackWrite{w}}); err != nil {
 		t.Fatal(err)
 	}
-	ss.ft.Add(fanarttvtest.Artist{MBID: mbid, Backgrounds: []fanarttvtest.Image{{ID: "7"}}, HDLogos: []fanarttvtest.Image{{ID: "8"}}})
+	fa := fanarttvtest.Artist{Backgrounds: []fanarttvtest.Image{{ID: "7"}}, HDLogos: []fanarttvtest.Image{{ID: "8"}}}
+	if len(art) > 0 {
+		fa = art[0]
+	}
+	fa.MBID = mbid
+	ss.ft.Add(fa)
 	ss.mb.AddArtist(musicbrainztest.Artist{ID: mbid, Name: name})
 	ss.mb.Add(matching.Release{ID: releaseOf(100 + i), Cover: true})
 	ss.mb.AddBack(releaseOf(100 + i))
