@@ -21,9 +21,19 @@ import (
 )
 
 const (
-	bandMBID  = "0383dadf-2a4e-4d10-a46a-e9e041da8eb3"
-	oneMBID   = "a1e5c7a6-3a55-4f8c-9a36-5d2f0c3b1e01"
-	oneGroup  = "b2f6d8b7-4b66-4a9d-8b47-6e3a1d4c2f02"
+	bandMBID = "0383dadf-2a4e-4d10-a46a-e9e041da8eb3"
+	oneMBID  = "a1e5c7a6-3a55-4f8c-9a36-5d2f0c3b1e01"
+	oneGroup = "b2f6d8b7-4b66-4a9d-8b47-6e3a1d4c2f02"
+	noSave   = "01JZZZZZZZZZZZZZZZZZZZZZZZ"
+
+	// The names a save writes, as Kodi names them.
+	thumbName  = "folder.jpg"
+	fanartName = "fanart.jpg"
+	logoName   = "clearlogo.png"
+	bannerName = "banner.jpg"
+	backName   = "back.jpg"
+	discName   = "discart.png"
+	artistName = "artist.jpg"
 )
 
 // photo returns a w x h JPEG of one color.
@@ -61,7 +71,7 @@ func newArtSaveLib(t *testing.T) *artSaveLib {
 	l.scanner = NewScanner(l.st, l.opts)
 	l.songs(
 		tagged{bandAlbum + "/01.flac", bandName, bandTitle, "First", 2001, 1},
-		tagged{bandAlbum + "/02.flac", bandName, bandTitle, "Second", 2001, 2},
+		tagged{bandAlbum + "/02.flac", bandName, bandTitle, "2nd", 2001, 2},
 	)
 	for _, rel := range []string{bandAlbum + "/01.flac", bandAlbum + "/02.flac"} {
 		err := audiometa.Write(filepath.Join(l.roots[0], rel), func(f *audiometa.File) error {
@@ -73,14 +83,14 @@ func newArtSaveLib(t *testing.T) *artSaveLib {
 		}
 	}
 	l.scan(Quick)
-	u, err := l.st.CreateUser(t.Context(), store.NewUser{Name: "admin", PasswordHash: "x", Role: store.RoleAdmin})
+	u, err := l.st.CreateUser(t.Context(), store.NewUser{Name: "root", PasswordHash: "x", Role: store.RoleAdmin})
 	if err != nil {
 		t.Fatal(err)
 	}
 	l.admin = u.ID
 	l.exec("UPDATE artists SET mbid = ? WHERE name = ?", bandMBID, bandName)
 	l.exec("UPDATE albums SET mbid = ?, release_group_mbid = ? WHERE name = ?", oneMBID, oneGroup, bandTitle)
-	a, _, err := l.st.SaveArtistByID(t.Context(), l.band().ID) //nolint:govet // Shadows nothing kept.
+	a, _, err := l.st.SaveArtistByID(t.Context(), l.band().ID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,10 +143,10 @@ func (l *artSaveLib) fromSources() {
 		name  string
 		bytes []byte
 	}{
-		{store.ArtistThumb, artwork.Thumb, "folder.jpg", photo(l.t, 600, 600, shade(1))},
-		{store.ArtistBackground, artwork.Background, "fanart.jpg", photo(l.t, 1280, 720, shade(2))},
-		{store.ArtistLogo, artwork.Logo, "clearlogo.png", picture(l.t, 800, 310, shade(3), true)},
-		{store.ArtistBanner, artwork.Banner, "banner.jpg", photo(l.t, 1000, 185, shade(4))},
+		{store.ArtistThumb, artwork.Thumb, thumbName, photo(l.t, 600, 600, shade(1))},
+		{store.ArtistBackground, artwork.Background, fanartName, photo(l.t, 1280, 720, shade(2))},
+		{store.ArtistLogo, artwork.Logo, logoName, picture(l.t, 800, 310, shade(3), true)},
+		{store.ArtistBanner, artwork.Banner, bannerName, photo(l.t, 1000, 185, shade(4))},
 	}
 	w := &store.RemoteWrite{ArtistID: l.artist, MBID: bandMBID}
 	for _, a := range artist {
@@ -156,9 +166,9 @@ func (l *artSaveLib) fromSources() {
 		name   string
 		bytes  []byte
 	}{
-		{store.AlbumCover, artwork.Cover, store.ImageFromArchive, "cover.jpg", photo(l.t, 1200, 1200, shade(5))},
-		{store.AlbumBack, artwork.Back, store.ImageFromArchive, "back.jpg", photo(l.t, 1200, 1200, shade(6))},
-		{store.AlbumDisc, artwork.Disc, store.ImageFromFanart, "discart.png", picture(l.t, 1000, 1000, shade(7), true)},
+		{store.AlbumCover, artwork.Cover, store.ImageFromArchive, coverJPG, photo(l.t, 1200, 1200, shade(5))},
+		{store.AlbumBack, artwork.Back, store.ImageFromArchive, backName, photo(l.t, 1200, 1200, shade(6))},
+		{store.AlbumDisc, artwork.Disc, store.ImageFromFanart, discName, picture(l.t, 1000, 1000, shade(7), true)},
 	}
 	aw := &store.AlbumRemoteWrite{AlbumID: l.albumRow}
 	for _, a := range album {
@@ -172,7 +182,8 @@ func (l *artSaveLib) fromSources() {
 	}
 }
 
-var anySource Fetchable = func(string) bool { return true }
+// anySource says every source can give an original.
+func anySource(string) bool { return true }
 
 // plan plans a save of subject, with every source fetchable.
 func (l *artSaveLib) plan(subject ArtSubject) *ArtSavePlan {
@@ -234,6 +245,77 @@ func (l *artSaveLib) left(dir string) []string {
 	return out
 }
 
+// mustSave is save, failing the test on an error.
+func (l *artSaveLib) mustSave(p *ArtSavePlan, files, replace []string, originals map[string][]byte) *ArtSaved {
+	l.t.Helper()
+	saved, err := l.save(p, files, replace, originals)
+	if err != nil {
+		l.t.Fatal(err)
+	}
+	return saved
+}
+
+// undo undoes the save id, failing the test on an error.
+func (l *artSaveLib) undo(id string) *ArtUndone {
+	l.t.Helper()
+	done, err := l.scanner.UndoArtSave(l.t.Context(), id)
+	if err != nil {
+		l.t.Fatal(err)
+	}
+	return done
+}
+
+// wantWritten holds every file of saved to written as bytes, with reason, and
+// when they are originals, to the source's own file in dir.
+func (l *artSaveLib) wantWritten(saved *ArtSaved, dir string, bytesOf ArtBytes, reason string) {
+	l.t.Helper()
+	for _, f := range saved.Files {
+		if !f.Written || f.Bytes != bytesOf || f.Reason != reason {
+			l.t.Errorf("%s: %+v, want written from the %s (%q)", f.Name, f, bytesOf, reason)
+		}
+		if bytesOf == ArtOriginal && !bytes.Equal(l.read(filepath.Join(dir, f.Name)), l.originals[f.Name]) {
+			l.t.Errorf("%s isn't the source's file", f.Name)
+		}
+	}
+}
+
+// wantAllUndone holds every file of done to undone.
+func (l *artSaveLib) wantAllUndone(done *ArtUndone) {
+	l.t.Helper()
+	for _, f := range done.Files {
+		if !f.Undone {
+			l.t.Errorf("%s left: %s", f.Name, f.Reason)
+		}
+	}
+}
+
+// wantPlan holds p to offering want, in dir, every one a new original by mbid.
+func wantPlan(t *testing.T, p *ArtSavePlan, dir, mbid string, want ...string) {
+	t.Helper()
+	if got := slices.Sorted(slices.Values(names(p))); !slices.Equal(got, slices.Sorted(slices.Values(want))) || p.Why != "" || p.Dir != dir {
+		t.Fatalf("plan = %v in %q, why %q; want %v in %s", got, p.Dir, p.Why, want, dir)
+	}
+	for i := range p.Files {
+		if f := &p.Files[i]; !newOriginal(f, mbid) {
+			t.Errorf("%s: %s %s fetch %+v; want a new original", f.Name, f.Bytes, f.State, f.Fetch)
+		}
+	}
+}
+
+// newOriginal reports whether f is a new file from its source's original,
+// fetched by mbid ("" for any).
+func newOriginal(f *ArtSaveFile, mbid string) bool {
+	return f.Bytes == ArtOriginal && f.State == ArtNew && f.Fetch != nil && f.Fetch.MBID != "" && (mbid == "" || f.Fetch.MBID == mbid)
+}
+
+// wantNothingToSave holds subject to a plan with nothing left to write.
+func (l *artSaveLib) wantNothingToSave(subject ArtSubject, inFolder int) {
+	l.t.Helper()
+	if again := l.plan(subject); again.Why != ArtSaveNothing || len(again.InFolder) != inFolder {
+		l.t.Errorf("plan after = why %q, in folder %+v; want nothing to save", again.Why, again.InFolder)
+	}
+}
+
 // An artist's save writes each image the sources gave as the source's own
 // file under Kodi's name; the folder then gives them, so nothing changes on
 // the page, and Undo takes them away and puts back the sources' rows.
@@ -242,66 +324,50 @@ func TestSaveArtWritesTheArtistsOriginals(t *testing.T) {
 	l := newArtSaveLib(t)
 	before := l.band()
 	p := l.plan(l.bandSubject())
-	want := []string{"banner.jpg", "clearlogo.png", "fanart.jpg", "folder.jpg"}
-	if got := names(p); !slices.Equal(slices.Sorted(slices.Values(got)), want) || p.Why != "" || p.Dir != bandFolder {
-		t.Fatalf("plan = %v in %q, why %q; want %v in %s", got, p.Dir, p.Why, want, bandFolder)
-	}
-	for i := range p.Files {
-		if f := &p.Files[i]; f.Bytes != ArtOriginal || f.State != ArtNew || f.Fetch == nil || f.Fetch.MBID != bandMBID {
-			t.Errorf("%s: %s %s fetch %+v; want a new original by Band's MBID", f.Name, f.Bytes, f.State, f.Fetch)
-		}
-	}
-	saved, err := l.save(p, names(p), nil, l.originals)
-	if err != nil {
-		t.Fatal(err)
-	}
+	wantPlan(t, p, bandFolder, bandMBID, bannerName, logoName, fanartName, thumbName)
+	saved := l.mustSave(p, names(p), nil, l.originals)
 	if saved.ID == "" || len(saved.Files) != 4 {
 		t.Fatalf("saved = %+v", saved)
 	}
-	for _, f := range saved.Files {
-		if !f.Written || f.Bytes != ArtOriginal || f.Reason != "" {
-			t.Errorf("%s: %+v, want written from the original", f.Name, f)
-		}
-		if !bytes.Equal(l.read(filepath.Join(bandFolder, f.Name)), l.originals[f.Name]) {
-			t.Errorf("%s isn't the source's file", f.Name)
-		}
+	l.wantWritten(saved, bandFolder, ArtOriginal, "")
+	l.wantBandFromFolder(&before)
+	l.wantNothingToSave(l.bandSubject(), 4)
+	l.wantAllUndone(l.undo(saved.ID))
+	l.wantBandFromSources(&before)
+	if _, err := l.scanner.UndoArtSave(t.Context(), saved.ID); !errors.Is(err, ErrNotUndoable) {
+		t.Errorf("undo again = %v, want ErrNotUndoable", err)
 	}
+}
+
+// wantBandFromFolder holds Band to showing what it showed before, now from
+// its folder, and to an artists event told.
+func (l *artSaveLib) wantBandFromFolder(before *store.ArtistDetail) {
+	l.t.Helper()
 	after := l.band()
-	if summary(&after) != summary(&before) || after.Images.Thumb.Hash != before.Images.Thumb.Hash {
-		t.Errorf("Band = %s, want it as before: %s", summary(&after), summary(&before))
+	if summary(&after) != summary(before) || after.Images.Thumb.Hash != before.Images.Thumb.Hash {
+		l.t.Errorf("Band = %s, want it as before: %s", summary(&after), summary(before))
 	}
-	if after.Images.Logo.Source != folderIs || after.Images.Logo.Credit != nil {
-		t.Errorf("logo from %q, want the folder", after.Images.Logo.Source)
+	if logo := after.Images.Logo; logo.Source != folderIs || logo.Credit != nil {
+		l.t.Errorf("logo from %q, want the folder", logo.Source)
 	}
 	if notes := l.heard.take(); len(notes.artists) == 0 {
-		t.Error("no artists event")
+		l.t.Error("no artists event")
 	}
-	again := l.plan(l.bandSubject())
-	if again.Why != ArtSaveNothing || len(again.InFolder) != 4 {
-		t.Errorf("plan after = why %q, in folder %+v; want nothing to save", again.Why, again.InFolder)
-	}
+}
 
-	done, err := l.scanner.UndoArtSave(t.Context(), saved.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, f := range done.Files {
-		if !f.Undone {
-			t.Errorf("%s left: %s", f.Name, f.Reason)
-		}
-	}
+// wantBandFromSources holds Band's folder empty and Band to showing what it
+// showed before, from the sources again.
+func (l *artSaveLib) wantBandFromSources(before *store.ArtistDetail) {
+	l.t.Helper()
 	if got := l.left(bandFolder); len(got) != 0 {
-		t.Errorf("left in the folder: %v", got)
+		l.t.Errorf("left in the folder: %v", got)
 	}
 	back := l.band()
-	if back.Images.Thumb == nil || back.Images.Thumb.Source != store.ImageFromFanart || back.Images.Thumb.Credit == nil {
-		t.Errorf("thumb after undo = %+v, want fanart.tv's again, with its credit", back.Images.Thumb)
+	if th := back.Images.Thumb; th == nil || th.Source != store.ImageFromFanart || th.Credit == nil {
+		l.t.Errorf("thumb after undo = %+v, want fanart.tv's again, with its credit", th)
 	}
-	if summary(&back) != summary(&before) {
-		t.Errorf("Band after undo = %s, want %s", summary(&back), summary(&before))
-	}
-	if _, err = l.scanner.UndoArtSave(t.Context(), saved.ID); !errors.Is(err, ErrNotUndoable) {
-		t.Errorf("undo again = %v, want ErrNotUndoable", err)
+	if summary(&back) != summary(before) {
+		l.t.Errorf("Band after undo = %s, want %s", summary(&back), summary(before))
 	}
 }
 
@@ -311,33 +377,57 @@ func TestSaveArtFallsBackToTheRendition(t *testing.T) {
 	t.Parallel()
 	l := newArtSaveLib(t)
 	p := l.plan(l.bandSubject())
-	wrong := map[string][]byte{"folder.jpg": photo(t, 10, 10, shade(9))} // Not the image shown.
-	saved, err := l.save(p, names(p), nil, wrong)
-	if err != nil {
-		t.Fatal(err)
+	wrong := map[string][]byte{thumbName: photo(t, 10, 10, shade(9))} // Not the image shown.
+	l.wantWritten(l.mustSave(p, names(p), nil, wrong), bandFolder, ArtRendition, ArtSkipSourceFell)
+	if !bytes.HasPrefix(l.read(filepath.Join(bandFolder, logoName)), []byte(pngMagic)) || !l.band().Images.Logo.Alpha {
+		t.Error("the logo's rendition isn't a transparent PNG")
 	}
-	for _, f := range saved.Files {
-		if !f.Written || f.Bytes != ArtRendition || f.Reason != ArtSkipSourceFell {
-			t.Errorf("%s: %+v, want the rendition, said so", f.Name, f)
-		}
-	}
-	logo := l.read(filepath.Join(bandFolder, "clearlogo.png"))
-	if !bytes.HasPrefix(logo, []byte(pngMagic)) {
-		t.Error("the logo's rendition isn't a PNG")
-	}
-	if l.band().Images.Logo.Alpha != true {
-		t.Error("the logo read back lost its transparency")
-	}
-	// A plan whose sources are all off writes renditions and says so.
+}
+
+// With every source off, a plan writes renditions, and says so.
+func TestSaveArtPlansRenditionsWithSourcesOff(t *testing.T) {
+	t.Parallel()
+	l := newArtSaveLib(t)
 	off, err := l.scanner.PlanArtSave(t.Context(), l.oneSubject(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for i := range off.Files {
-		if f := &off.Files[i]; f.Bytes != ArtRendition || f.Fetch != nil || f.Width > 1024 {
+		if f := &off.Files[i]; f.Bytes != ArtRendition || f.Fetch != nil || f.Width > artwork.Size1024 {
 			t.Errorf("%s: %s %dx%d; want the 1024 rendition", f.Name, f.Bytes, f.Width, f.Height)
 		}
 	}
+}
+
+// pinOverFolder writes mine as Band's artist.jpg, scans it, then pins
+// fanart.tv's thumb over it, as Choose artwork does, and returns the thumb's
+// file in the plan.
+func (l *artSaveLib) pinOverFolder(mine []byte) (*ArtSavePlan, ArtSaveFile) {
+	l.t.Helper()
+	l.write(l.t, l.roots[0], bandFolder+"/"+artistName, mine)
+	l.scan(Quick)
+	if th := l.band().Images.Thumb; th == nil || th.Source != folderIs {
+		l.t.Fatalf("thumb = %+v, want the folder's", th)
+	}
+	img := l.put(artwork.Thumb, l.originals[thumbName])
+	err := l.st.PinArtistImage(l.t.Context(), &store.PinWrite{
+		ArtistID: l.artist, Kind: store.ArtistThumb, Source: store.PinFromFanart, RemoteID: "fa-" + thumbName, Image: *img, By: l.admin,
+	}, l.clock.Now())
+	if err != nil {
+		l.t.Fatal(err)
+	}
+	return l.thumbPlan()
+}
+
+// thumbPlan plans Band's save and returns its thumb's file.
+func (l *artSaveLib) thumbPlan() (*ArtSavePlan, ArtSaveFile) {
+	l.t.Helper()
+	p := l.plan(l.bandSubject())
+	i := slices.IndexFunc(p.Files, func(f ArtSaveFile) bool { return f.Kind == store.SaveThumb })
+	if i < 0 {
+		l.t.Fatalf("no thumb offered: %+v", p.Files)
+	}
+	return p, p.Files[i]
 }
 
 // A file in the way is written over only when replaced: it is kept as its
@@ -346,62 +436,51 @@ func TestSaveArtReplaceKeepsABackup(t *testing.T) {
 	t.Parallel()
 	l := newArtSaveLib(t)
 	mine := photo(t, 300, 300, shade(10))
-	l.write(t, l.roots[0], bandFolder+"/artist.jpg", mine)
-	l.scan(Quick)
-	if th := l.band().Images.Thumb; th == nil || th.Source != folderIs {
-		t.Fatalf("thumb = %+v, want the folder's", th)
-	}
-	// Pin fanart.tv's back over it, as Choose artwork does.
-	img := l.put(artwork.Thumb, l.originals["folder.jpg"])
-	img.Source = store.ArtworkRemote
-	if err := l.st.PinArtistImage(t.Context(), &store.PinWrite{
-		ArtistID: l.artist, Kind: store.ArtistThumb, Source: store.PinFromFanart, RemoteID: "fa-folder.jpg", Image: *img, By: l.admin,
-	}, l.clock.Now()); err != nil {
-		t.Fatal(err)
-	}
-	p := l.plan(l.bandSubject())
-	i := slices.IndexFunc(p.Files, func(f ArtSaveFile) bool { return f.Kind == store.SaveThumb })
-	if i < 0 {
-		t.Fatalf("no thumb offered: %+v", p.Files)
-	}
-	f := p.Files[i]
-	if f.State != ArtExists || !slices.Equal(f.InTheWay, []string{"artist.jpg"}) || f.Source != store.SavedFromPin || f.PinnedFrom != store.PinFromFanart {
+	p, f := l.pinOverFolder(mine)
+	if f.State != ArtExists || !slices.Equal(f.InTheWay, []string{artistName}) || f.Source != store.SavedFromPin || f.PinnedFrom != store.PinFromFanart {
 		t.Fatalf("thumb = %s in the way of %v from %s/%s; want exists, artist.jpg, a pin of fanart.tv's", f.State, f.InTheWay, f.Source, f.PinnedFrom)
 	}
 	var nameErr *ArtNameError
 	if _, err := l.save(p, []string{f.Name}, nil, l.originals); !errors.As(err, &nameErr) {
 		t.Errorf("save without replace = %v, want an ArtNameError", err)
 	}
-	saved, err := l.save(p, []string{f.Name}, []string{f.Name}, l.originals)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := saved.Files[0]; !got.Written || !slices.Equal(got.KeptAs, []string{"artist.jpg.kitsune-bak"}) {
-		t.Errorf("saved = %+v, want written with artist.jpg kept", got)
-	}
-	if !bytes.Equal(l.read(bandFolder+"/artist.jpg.kitsune-bak"), mine) || l.read(bandFolder+"/artist.jpg") != nil {
-		t.Error("artist.jpg wasn't kept aside")
-	}
-	if _, err = l.scanner.UndoArtSave(t.Context(), saved.ID); err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(l.read(bandFolder+"/artist.jpg"), mine) || !slices.Equal(l.left(bandFolder), []string{"artist.jpg"}) {
+	saved := l.mustSave(p, []string{f.Name}, []string{f.Name}, l.originals)
+	l.wantKeptAside(saved, mine)
+	l.undo(saved.ID)
+	if !bytes.Equal(l.read(bandFolder+"/"+artistName), mine) || !slices.Equal(l.left(bandFolder), []string{artistName}) {
 		t.Errorf("after undo the folder holds %v, want artist.jpg as it was", l.left(bandFolder))
 	}
-	// A .kitsune-bak there already blocks a replace that would lose it.
-	l.write(t, l.roots[0], bandFolder+"/artist.jpg.kitsune-bak", []byte("older"))
-	p = l.plan(l.bandSubject())
-	i = slices.IndexFunc(p.Files, func(f ArtSaveFile) bool { return f.Kind == store.SaveThumb })
-	if p.Files[i].State != ArtBlocked {
-		t.Errorf("thumb = %s, want blocked", p.Files[i].State)
+}
+
+// wantKeptAside holds saved to having kept mine, Band's artist.jpg, aside.
+func (l *artSaveLib) wantKeptAside(saved *ArtSaved, mine []byte) {
+	l.t.Helper()
+	if got := saved.Files[0]; !got.Written || !slices.Equal(got.KeptAs, []string{artistName + backupSuffix}) {
+		l.t.Errorf("saved = %+v, want written with artist.jpg kept", got)
 	}
-	if _, err = l.save(p, []string{p.Files[i].Name}, []string{p.Files[i].Name}, l.originals); !errors.As(err, &nameErr) {
+	if !bytes.Equal(l.read(bandFolder+"/"+artistName+backupSuffix), mine) || l.read(bandFolder+"/"+artistName) != nil {
+		l.t.Error("artist.jpg wasn't kept aside")
+	}
+}
+
+// A .kitsune-bak there already blocks a replace that would lose it.
+func TestSaveArtNeverLosesABackup(t *testing.T) {
+	t.Parallel()
+	l := newArtSaveLib(t)
+	l.pinOverFolder(photo(t, 300, 300, shade(10)))
+	l.write(t, l.roots[0], bandFolder+"/"+artistName+backupSuffix, []byte("older"))
+	p, f := l.thumbPlan()
+	if f.State != ArtBlocked {
+		t.Errorf("thumb = %s, want blocked", f.State)
+	}
+	var nameErr *ArtNameError
+	if _, err := l.save(p, []string{f.Name}, []string{f.Name}, l.originals); !errors.As(err, &nameErr) {
 		t.Errorf("save over a backup = %v, want an ArtNameError", err)
 	}
 }
 
 // A save refuses what its confirm didn't show, and writes nothing.
-func TestSaveArtRefuses(t *testing.T) {
+func TestSaveArtRefusesNamesNotOffered(t *testing.T) {
 	t.Parallel()
 	l := newArtSaveLib(t)
 	p := l.plan(l.bandSubject())
@@ -410,38 +489,54 @@ func TestSaveArtRefuses(t *testing.T) {
 		name           string
 		files, replace []string
 	}{
-		{"not offered", []string{"cover.jpg"}, nil},
-		{"replace not saved", []string{"fanart.jpg"}, []string{"banner.jpg"}},
-		{"replace of nothing", []string{"fanart.jpg"}, []string{"fanart.jpg"}},
+		{"not offered", []string{coverJPG}, nil},
+		{"replace not saved", []string{fanartName}, []string{bannerName}},
+		{"replace of nothing", []string{fanartName}, []string{fanartName}},
 	} {
 		if _, err := l.save(p, tt.files, tt.replace, l.originals); !errors.As(err, &nameErr) {
 			t.Errorf("%s: %v, want an ArtNameError", tt.name, err)
 		}
 	}
+	if got := l.left(bandFolder); len(got) != 0 {
+		t.Errorf("a refused save wrote %v", got)
+	}
+}
+
+// A save whose confirm is out of date is refused with the plan now.
+func TestSaveArtRefusesAStalePlan(t *testing.T) {
+	t.Parallel()
+	l := newArtSaveLib(t)
+	p := l.plan(l.bandSubject())
 	stale := *p
 	stale.Tag = "stale"
 	var changed *ArtPlanChangedError
 	if _, err := l.save(&stale, names(p), nil, l.originals); !errors.As(err, &changed) || changed.Plan.Tag != p.Tag {
 		t.Errorf("stale tag = %v, want ArtPlanChangedError with the plan now", err)
 	}
-	l.write(t, l.roots[0], bandFolder+"/fanart.jpg", photo(t, 100, 100, shade(11)))
+	l.write(t, l.roots[0], bandFolder+"/"+fanartName, photo(t, 100, 100, shade(11)))
 	if _, err := l.save(p, names(p), nil, l.originals); !errors.As(err, &changed) {
 		t.Errorf("after the folder changed = %v, want ArtPlanChangedError", err)
 	}
-	remove(t, l.roots[0], bandFolder+"/fanart.jpg")
-	if _, err := l.scanner.SaveArt(t.Context(), &ArtSaveRequest{Subject: ArtSubject{ID: "01JZZZZZZZZZZZZZZZZZZZZZZZ"}, Tag: "x", Names: []string{"a"}}); !errors.Is(err, store.ErrNotFound) {
+	if _, err := l.scanner.SaveArt(t.Context(), &ArtSaveRequest{Subject: ArtSubject{ID: noSave}, Tag: "x", Names: []string{"a"}}); !errors.Is(err, store.ErrNotFound) {
 		t.Errorf("no such artist = %v, want ErrNotFound", err)
 	}
+}
+
+// With tag writes off nothing is written, and the plan says why.
+func TestSaveArtWithTagWritesOff(t *testing.T) {
+	t.Parallel()
+	l := newArtSaveLib(t)
 	l.opts.TagWrites = false
 	l.scanner = NewScanner(l.st, l.opts)
-	if p = l.plan(l.bandSubject()); p.Why != ArtSaveTagWritesOff {
+	p := l.plan(l.bandSubject())
+	if p.Why != ArtSaveTagWritesOff {
 		t.Errorf("why = %q with tag writes off", p.Why)
 	}
 	if _, err := l.save(p, names(p), nil, l.originals); !errors.Is(err, ErrTagWritesOff) {
 		t.Errorf("save = %v, want ErrTagWritesOff", err)
 	}
-	if got := l.left(bandFolder); len(got) != 0 {
-		t.Errorf("a refused save wrote %v", got)
+	if _, err := l.scanner.UndoArtSave(t.Context(), noSave); !errors.Is(err, ErrTagWritesOff) {
+		t.Errorf("undo = %v, want ErrTagWritesOff", err)
 	}
 }
 
@@ -450,26 +545,31 @@ func TestUndoLeavesAChangedFile(t *testing.T) {
 	t.Parallel()
 	l := newArtSaveLib(t)
 	p := l.plan(l.bandSubject())
-	saved, err := l.save(p, names(p), nil, l.originals)
-	if err != nil {
-		t.Fatal(err)
-	}
+	saved := l.mustSave(p, names(p), nil, l.originals)
 	edited := photo(t, 640, 360, shade(12))
-	l.write(t, l.roots[0], bandFolder+"/fanart.jpg", edited)
-	done, err := l.scanner.UndoArtSave(t.Context(), saved.ID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, f := range done.Files {
-		if want := f.Name != "fanart.jpg"; f.Undone != want || (!want && f.Reason != ArtUndoChanged) {
+	l.write(t, l.roots[0], bandFolder+"/"+fanartName, edited)
+	for _, f := range l.undo(saved.ID).Files {
+		if want := f.Name != fanartName; f.Undone != want || (!want && f.Reason != ArtUndoChanged) {
 			t.Errorf("%s: undone %v (%s)", f.Name, f.Undone, f.Reason)
 		}
 	}
-	if !bytes.Equal(l.read(bandFolder+"/fanart.jpg"), edited) || !slices.Equal(l.left(bandFolder), []string{"fanart.jpg"}) {
+	if !bytes.Equal(l.read(bandFolder+"/"+fanartName), edited) || !slices.Equal(l.left(bandFolder), []string{fanartName}) {
 		t.Errorf("folder = %v, want the edited fanart.jpg alone", l.left(bandFolder))
 	}
-	if _, err = l.scanner.UndoArtSave(t.Context(), "01JZZZZZZZZZZZZZZZZZZZZZZZ"); !errors.Is(err, store.ErrNotFound) {
+	if _, err := l.scanner.UndoArtSave(t.Context(), noSave); !errors.Is(err, store.ErrNotFound) {
 		t.Errorf("undo of no save = %v, want ErrNotFound", err)
+	}
+}
+
+// wantArchiveExtras holds One to the sources' cover, back and disc art.
+func (l *artSaveLib) wantArchiveExtras() {
+	l.t.Helper()
+	ex := l.album().Extras
+	if ex.Cover == nil || ex.Cover.Source != store.ImageFromArchive || ex.Back == nil || ex.Back.Source != store.ImageFromArchive {
+		l.t.Errorf("extras = %+v, want the archive's", ex)
+	}
+	if len(ex.Discs) != 1 || ex.Discs[0].Source != store.ImageFromFanart {
+		l.t.Errorf("discs = %+v, want fanart.tv's", ex.Discs)
 	}
 }
 
@@ -479,46 +579,24 @@ func TestUndoLeavesAChangedFile(t *testing.T) {
 func TestSaveArtWritesAnAlbumsArt(t *testing.T) {
 	t.Parallel()
 	l := newArtSaveLib(t)
-	if c := l.album().Extras.Cover; c == nil || c.Source != store.ImageFromArchive {
-		t.Fatalf("cover = %+v, want the archive's", c)
-	}
+	l.wantArchiveExtras()
 	cover := l.album().Cover.Hash
 	p := l.plan(l.oneSubject())
-	if got, want := slices.Sorted(slices.Values(names(p))), []string{"back.jpg", "cover.jpg", "discart.png"}; !slices.Equal(got, want) || p.Dir != bandAlbum {
-		t.Fatalf("plan = %v in %s, want %v in %s", got, p.Dir, want, bandAlbum)
-	}
-	saved, err := l.save(p, names(p), nil, l.originals)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, f := range saved.Files {
-		if !f.Written || f.Bytes != ArtOriginal {
-			t.Errorf("%s: %+v", f.Name, f)
-		}
-	}
+	wantPlan(t, p, bandAlbum, "", backName, coverJPG, discName)
+	l.wantWritten(l.mustSave(p, names(p), nil, l.originals), bandAlbum, ArtOriginal, "")
 	a := l.album()
 	if a.Extras.Cover != nil || a.Cover.Hash != cover {
 		t.Errorf("cover = %+v (%x), want the files' own, the same image", a.Extras.Cover, a.Cover.Hash)
 	}
-	if a.Extras.Back == nil || a.Extras.Back.Source != folderIs || len(a.Extras.Discs) != 1 || a.Extras.Discs[0].Source != folderIs {
-		t.Errorf("extras = %+v, want the folder's", a.Extras)
+	if ex := a.Extras; ex.Back == nil || ex.Back.Source != folderIs || len(ex.Discs) != 1 || ex.Discs[0].Source != folderIs {
+		t.Errorf("extras = %+v, want the folder's", ex)
 	}
 	if notes := l.heard.take(); !slices.Contains(notes.changedAlbums(), a.ID) {
 		t.Errorf("albums heard = %v, want One", notes.changedAlbums())
 	}
-	if again := l.plan(l.oneSubject()); again.Why != ArtSaveNothing {
-		t.Errorf("plan after = %q, %+v", again.Why, again.Files)
-	}
-	if _, err = l.scanner.UndoArtSave(t.Context(), saved.ID); err != nil {
-		t.Fatal(err)
-	}
-	a = l.album()
-	if a.Extras.Cover == nil || a.Extras.Cover.Source != store.ImageFromArchive || a.Extras.Back == nil || a.Extras.Back.Source != store.ImageFromArchive {
-		t.Errorf("extras after undo = %+v, want the archive's again", a.Extras)
-	}
-	if len(a.Extras.Discs) != 1 || a.Extras.Discs[0].Source != store.ImageFromFanart {
-		t.Errorf("discs after undo = %+v, want fanart.tv's", a.Extras.Discs)
-	}
+	l.wantNothingToSave(l.oneSubject(), 2) // The cover is the files' own now, not an extra.
+	l.undo(l.lastSave())
+	l.wantArchiveExtras()
 }
 
 // A copy of the archive's cover (its rendition) becomes the album's cover from
@@ -528,27 +606,22 @@ func TestSaveArtCoverFromARendition(t *testing.T) {
 	l := newArtSaveLib(t)
 	cover := l.album().Cover.Hash
 	p := l.plan(l.oneSubject())
-	if _, err := l.save(p, []string{"cover.jpg"}, nil, nil); err != nil {
-		t.Fatal(err)
-	}
+	l.mustSave(p, []string{coverJPG}, nil, nil)
 	a := l.album()
-	if a.Cover.Hash == cover || a.Extras.Cover != nil {
-		t.Fatalf("cover = %x, archive's %+v; want the file's own", a.Cover.Hash, a.Extras.Cover)
+	if sum := sha256.Sum256(l.read(bandAlbum + "/" + coverJPG)); a.Cover.Hash != sum || a.Extras.Cover != nil {
+		t.Fatalf("cover = %x, archive's %+v; want the file's own, %x", a.Cover.Hash, a.Extras.Cover, sum)
 	}
-	saves, err := l.st.UnfinishedArtSaves(t.Context())
-	if err != nil || len(saves) != 0 {
-		t.Fatalf("unfinished = %v, %v", saves, err)
-	}
-	sum := sha256.Sum256(l.read(bandAlbum + "/cover.jpg"))
-	if a.Cover.Hash != sum {
-		t.Errorf("cover = %x, want the file's %x", a.Cover.Hash, sum)
+	l.undo(l.lastSave())
+	if a = l.album(); a.Cover.Hash != cover || a.Extras.Cover == nil {
+		t.Errorf("cover after undo = %x, archive's %+v; want the archive's back", a.Cover.Hash, a.Extras.Cover)
 	}
 }
 
 // artCrash stops a save where a server killed there would.
 type artCrash struct{}
 
-// crashAt runs fn, crashing at step's first call.
+// crashAt runs fn, crashing at step's first call, then starts again and
+// recovers.
 func (l *artSaveLib) crashAt(step string, fn func()) {
 	l.t.Helper()
 	l.scanner.artSaveFault = func(at, _ string) {
@@ -575,61 +648,71 @@ func (l *artSaveLib) crashAt(step string, fn func()) {
 	}
 }
 
-// A save or an undo killed at each step is settled at the next start: what it
-// moved aside is back, what it wrote is journaled as written, and an undo goes
-// to its end. Nothing is lost, and the next scan sweeps a temp file.
+// backInTheWay writes mine as One's back.jpg, scanned, and shows the
+// archive's back over it again, so a save replaces it.
+func (l *artSaveLib) backInTheWay(mine []byte) *ArtSavePlan {
+	l.t.Helper()
+	l.write(l.t, l.roots[0], bandAlbum+"/"+backName, mine)
+	l.scan(Quick)
+	l.exec("DELETE FROM album_images WHERE source = 'folder'")
+	l.fromSources()
+	return l.plan(l.oneSubject())
+}
+
+// wantBack holds One's folder to back.jpg holding back, its backup bak (nil
+// for none), and no temp file.
+func (l *artSaveLib) wantBack(back, bak []byte) {
+	l.t.Helper()
+	if !bytes.Equal(l.read(bandAlbum+"/"+backName), back) || !bytes.Equal(l.read(bandAlbum+"/"+backName+backupSuffix), bak) {
+		l.t.Errorf("folder = %v", l.left(bandAlbum))
+	}
+	if slices.ContainsFunc(l.left(bandAlbum), func(n string) bool { return strings.HasSuffix(n, ".tmp") }) {
+		l.t.Errorf("a temp file is left: %v", l.left(bandAlbum))
+	}
+}
+
+// A save killed at each step is settled at the next start: what it moved
+// aside is back, what it wrote is journaled as written and can be undone, and
+// the next scan sweeps a temp file.
 func TestArtSaveRecoversFromACrashAtEachStep(t *testing.T) {
 	t.Parallel()
 	mine := photo(t, 300, 300, shade(10))
-	for _, step := range []string{artStepJournaled, artStepAside, artStepTemp, artStepWritten} {
+	for _, step := range []string{artStepJournaled, artStepAside, artStepTemp} {
 		t.Run(step, func(t *testing.T) {
 			t.Parallel()
 			l := newArtSaveLib(t)
-			l.write(t, l.roots[0], bandAlbum+"/back.jpg", mine)
+			p := l.backInTheWay(mine)
+			l.crashAt(step, func() { _, _ = l.save(p, []string{backName}, []string{backName}, l.originals) })
 			l.scan(Quick)
-			l.exec("DELETE FROM album_images WHERE source = 'folder'") // Show the archive's back again over it.
-			l.fromSources()
-			p := l.plan(l.oneSubject())
-			l.crashAt(step, func() { _, _ = l.save(p, []string{"back.jpg"}, []string{"back.jpg"}, l.originals) })
-			l.scan(Quick)
-			written := step == artStepWritten
-			want, bak := mine, []byte(nil)
-			if written {
-				want, bak = l.originals["back.jpg"], mine
-			}
-			if !bytes.Equal(l.read(bandAlbum+"/back.jpg"), want) || !bytes.Equal(l.read(bandAlbum+"/back.jpg.kitsune-bak"), bak) {
-				t.Errorf("folder = %v; want back.jpg written %v", l.left(bandAlbum), written)
-			}
-			if slices.ContainsFunc(l.left(bandAlbum), func(n string) bool { return strings.HasSuffix(n, ".tmp") }) {
-				t.Errorf("a temp file is left: %v", l.left(bandAlbum))
-			}
-			if !written {
-				return
-			}
-			if _, err := l.scanner.UndoArtSave(t.Context(), l.lastSave()); err != nil {
-				t.Fatal(err)
-			}
-			if !bytes.Equal(l.read(bandAlbum+"/back.jpg"), mine) || !slices.Equal(l.left(bandAlbum), []string{"back.jpg"}) {
-				t.Errorf("after undo the folder holds %v", l.left(bandAlbum))
-			}
+			l.wantBack(mine, nil)
 		})
 	}
-	t.Run(artStepRemoved, func(t *testing.T) {
+	t.Run(artStepWritten, func(t *testing.T) {
 		t.Parallel()
 		l := newArtSaveLib(t)
-		p := l.plan(l.bandSubject())
-		saved, err := l.save(p, names(p), nil, l.originals)
-		if err != nil {
-			t.Fatal(err)
-		}
-		l.crashAt(artStepRemoved, func() { _, _ = l.scanner.UndoArtSave(t.Context(), saved.ID) })
-		if got := l.left(bandFolder); len(got) != 0 {
-			t.Errorf("after the undo's recovery the folder holds %v", got)
-		}
-		if th := l.band().Images.Thumb; th == nil || th.Source != store.ImageFromFanart {
-			t.Errorf("thumb = %+v, want fanart.tv's back", th)
-		}
+		p := l.backInTheWay(mine)
+		l.crashAt(artStepWritten, func() { _, _ = l.save(p, []string{backName}, []string{backName}, l.originals) })
+		l.scan(Quick)
+		l.wantBack(l.originals[backName], mine)
+		l.undo(l.lastSave())
+		l.wantBack(mine, nil)
 	})
+}
+
+// An undo killed after taking a file away goes on to its end at the next
+// start.
+func TestArtUndoRecoversFromACrash(t *testing.T) {
+	t.Parallel()
+	l := newArtSaveLib(t)
+	p := l.plan(l.bandSubject())
+	saved := l.mustSave(p, names(p), nil, l.originals)
+	l.crashAt(artStepRemoved, func() { _, _ = l.scanner.UndoArtSave(t.Context(), saved.ID) })
+	if got := l.left(bandFolder); len(got) != 0 {
+		t.Errorf("after the undo's recovery the folder holds %v", got)
+	}
+	if th := l.band().Images.Thumb; th == nil || th.Source != store.ImageFromFanart {
+		t.Errorf("thumb = %+v, want fanart.tv's back", th)
+	}
 }
 
 // lastSave is the public ID of the newest save.
@@ -651,17 +734,35 @@ func (l *artSaveLib) lastSave() string {
 func TestSaveArtNeedsAFolder(t *testing.T) {
 	t.Parallel()
 	l := newArtSaveLib(t)
-	l.songs(tagged{"Mixed/01.flac", "Other", "Shared", "Mine", 2003, 1}, tagged{"Mixed/02.flac", bandName, "Shared", "Yours", 2003, 2})
+	l.songs(tagged{"Mixed/01.flac", otherName, "Shared", "Mine", 2003, 1}, tagged{"Mixed/02.flac", bandName, "Shared", "Yours", 2003, 2})
 	l.scan(Quick)
 	artists, err := l.st.Artists(t.Context(), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	i := slices.IndexFunc(artists, func(a store.ArtistEntry) bool { return a.Name == "Other" })
+	i := slices.IndexFunc(artists, func(a store.ArtistEntry) bool { return a.Name == otherName })
 	if i < 0 {
-		t.Fatal("no Other")
+		t.Fatal("no other artist")
 	}
 	if p := l.plan(ArtSubject{ID: artists[i].ID}); p.Why != ArtSaveNoFolder || p.Root != "" {
 		t.Errorf("why = %q, root %q; want noFolder", p.Why, p.Root)
+	}
+}
+
+// An album whose files hold a cover is never offered one.
+func TestSaveArtOffersNoCoverOverTheFiles(t *testing.T) {
+	t.Parallel()
+	l := newArtLib(t)
+	l.opts.TagWrites = true
+	l.scanner = NewScanner(l.st, l.opts)
+	l.copyTo(l.roots[0], "a.flac", sampleFLAC)
+	embed(t, filepath.Join(l.roots[0], "a.flac"), pic(testPNG(t, red()), audiometa.ArtworkFrontCover))
+	l.scan(Quick)
+	p, err := l.scanner.PlanArtSave(t.Context(), ArtSubject{Album: true, ID: l.testLib.albumOf("a.flac")}, anySource)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Why != ArtSaveNothing || slices.Contains(names(p), coverJPG) {
+		t.Errorf("plan = %v (%q), want no cover offered", names(p), p.Why)
 	}
 }
