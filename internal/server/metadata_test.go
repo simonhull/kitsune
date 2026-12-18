@@ -43,11 +43,16 @@ type scrapeServer struct {
 
 func newScrapeServer(t *testing.T) *scrapeServer {
 	t.Helper()
+	return newScrapeServerWith(t, &testServerOptions{})
+}
+
+// newScrapeServerWith is newScrapeServer with o's library root and tag writes.
+func newScrapeServerWith(t *testing.T, o *testServerOptions) *scrapeServer {
+	t.Helper()
 	ss := &scrapeServer{ft: fanarttvtest.New(t), wm: wikimediatest.New(t), mb: musicbrainztest.New(t), lf: lastfmtest.New(t)}
-	ss.testServer = newTestServer(t, testServerOptions{
-		Artwork: artwork.NewCache(t.TempDir()), MusicBrainz: ss.mb,
-		Scrape: &scrapeStandIns{Fanart: ss.ft, Wikimedia: ss.wm},
-	})
+	o.Artwork, o.MusicBrainz = artwork.NewCache(t.TempDir()), ss.mb
+	o.Scrape = &scrapeStandIns{Fanart: ss.ft, Wikimedia: ss.wm}
+	ss.testServer = newTestServer(t, *o)
 	if err := ss.Store.SetScrapeFeedRead(t.Context(), store.ScrapeFanart, time.Now()); err != nil {
 		t.Fatal(err)
 	}
