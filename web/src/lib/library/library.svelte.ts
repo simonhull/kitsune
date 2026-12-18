@@ -2105,6 +2105,7 @@ function fromQuery(): Library {
 	const metadataArtist = Number(query.get('metadataArtist') ?? 0);
 	const artwork = artworkFixture(query.get('artwork'));
 	const artworkMs = Number(query.get('artworkMs') ?? 0);
+	const shuffleMs = Number(query.get('shuffleMs') ?? 0);
 	const scan = Number(query.get('scan') ?? 0);
 	if (scan <= 0) {
 		// A fake library has no business vouching for the real one on this origin.
@@ -2129,6 +2130,7 @@ function fromQuery(): Library {
 					metadata,
 					artwork,
 					...(artworkMs > 0 ? { artworkMs } : {}),
+					...(shuffleMs > 0 ? { shuffleMs } : {}),
 					...(metadataArtist > 0 ? { metadataArtistMs: metadataArtist } : {}),
 					...(organizeAlbum > 0 ? { organizeAlbumMs: organizeAlbum } : {}),
 					...(gainAlbum > 0 ? { gainAlbumMs: gainAlbum } : {})
