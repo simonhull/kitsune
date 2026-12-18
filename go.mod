@@ -13,7 +13,7 @@ require (
 	github.com/ncruces/go-sqlite3 v0.39.0
 	github.com/pb33f/libopenapi v0.45.5
 	github.com/pb33f/libopenapi-validator v0.17.1
-	github.com/simonhull/audiometa v0.16.0
+	github.com/simonhull/audiometa v0.16.1
 	golang.org/x/crypto v0.62.0
 	golang.org/x/crypto/x509roots/fallback v0.0.0-20261216131220-24b868333c62
 	golang.org/x/image v0.49.0

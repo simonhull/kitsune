@@ -274,7 +274,8 @@ export function createArtworkFixture(o: ArtworkFixtureOptions): ArtworkSource {
 				candidate: stage.id,
 				from: 'fanart',
 				by: pinner,
-				at: new Date(Date.now() - 3_600_000).toISOString()
+				// Earlier today, halfway since midnight: an hour ago is yesterday just after midnight.
+				at: new Date((Date.now() + new Date().setHours(0, 0, 0, 0)) / 2).toISOString()
 			});
 		}
 	}
