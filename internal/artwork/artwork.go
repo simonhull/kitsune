@@ -22,6 +22,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"image"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -208,6 +209,34 @@ func (c *Cache) Path(hash [32]byte, size int) (string, error) {
 		}
 	}
 	return "", ErrNotFound
+}
+
+// Rendition is one stored rendition of an image.
+type Rendition struct {
+	Path          string
+	Width, Height int
+	PNG           bool // Else JPEG.
+}
+
+// Largest returns the largest rendition of hash on any ladder: the best copy
+// the cache holds of an image whose source it never kept. It reads only the
+// file's header. It returns [ErrNotFound] when the cache has no rendition of
+// hash, and [ErrBadImage] for one that doesn't decode.
+func (c *Cache) Largest(hash [32]byte) (Rendition, error) {
+	path, err := c.Path(hash, Size3840)
+	if err != nil {
+		return Rendition{}, err
+	}
+	f, err := os.Open(path) //nolint:gosec // G304: a path the cache itself names, under its own folder.
+	if err != nil {
+		return Rendition{}, fmt.Errorf("artwork: open rendition: %w", err)
+	}
+	defer f.Close() //nolint:errcheck // Read-only.
+	cfg, _, err := image.DecodeConfig(f)
+	if err != nil {
+		return Rendition{}, fmt.Errorf("%w: %w", ErrBadImage, err)
+	}
+	return Rendition{Path: path, Width: cfg.Width, Height: cfg.Height, PNG: IsPNG(path)}, nil
 }
 
 // IsPNG reports whether the rendition at path, as [Cache.Path] returns it, is
