@@ -203,11 +203,11 @@
 		--cell-height: 44px;
 	}
 
-	/* The player island's: 16 px stars in 22 × 44 targets, where the heart was. */
+	/* The player island's: 16 px stars in 22 × 44 targets, where the heart was, on the page's step. */
 	.island {
-		--glyph: 16px;
-		--cell: 22px;
-		--cell-height: 44px;
+		--glyph: calc(16px * var(--step));
+		--cell: calc(22px * var(--step));
+		--cell-height: calc(44px * var(--step));
 
 		position: relative;
 	}
