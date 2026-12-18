@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, fixtures, landed, test } from './fixture';
+import { expect, fixtures, insetInPage, landed, test } from './fixture';
 import { slowClock, slowMotion } from './motion';
 
 /**
@@ -320,8 +320,9 @@ test('on a phone nothing is a sheet: the menu becomes its confirm in place, clea
 	const confirm = page.getByRole('dialog', { name: 'Write ReplayGain' });
 	expect(await confirm.evaluate((element, same) => element === same, surface)).toBe(true);
 	const box = await rectOf(confirm);
-	// The phone's whole width less its gutters, and never down at the foot of the screen.
-	expect(near(box.x, 16) && near(box.width, 358)).toBe(true);
+	// The page's whole width less its gutters, as the page lays it, and never down at the foot of
+	// the screen.
+	expect(await insetInPage(confirm)).toEqual({ left: 16, right: 16 });
 	expect(box.y + box.height).toBeLessThan(844 - 8);
 	await expect(page.locator('.scrim')).toHaveCount(0);
 });

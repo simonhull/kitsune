@@ -83,6 +83,16 @@
 		);
 	}
 
+	/**
+	 * The page's width: the window's less the scrollbar's gutter the root keeps (`scrollbar-gutter:
+	 * stable`), which `innerWidth` counts and the page never lays anything in. Read from the root's own
+	 * box, since `clientWidth` reports the whole window where Chromium hides its scrollbars yet keeps
+	 * their gutter.
+	 */
+	function pageWidth(): number {
+		return document.documentElement.getBoundingClientRect().width;
+	}
+
 	/** The highest thing at the foot of the screen, the island or the selection bar. */
 	function floorTop(): number {
 		let lowest = innerHeight;
@@ -101,9 +111,9 @@
 			return;
 		}
 		if (full) {
-			// A phone's whole width, standing where the menu stood, clear of the island.
+			// A phone's whole width as the page lays it, standing where the menu stood, clear of the island.
 			const bottom = floorTop() - floorGap;
-			shown = innerWidth - gutter * 2;
+			shown = pageWidth() - gutter * 2;
 			ceiling = Math.max(120, bottom - margin);
 			panel.style.width = `${String(shown)}px`;
 			panel.style.maxHeight = `${String(ceiling)}px`;
@@ -120,7 +130,7 @@
 		const { height } = panel.getBoundingClientRect();
 		// On a phone it stays clear of the island, in the thumb's reach with the player live.
 		const bottom = innerWidth <= phoneWidth ? floorTop() - floorGap : innerHeight - margin;
-		left = Math.max(margin, Math.min(x, innerWidth - shown - margin));
+		left = Math.max(margin, Math.min(x, pageWidth() - shown - margin));
 		top = Math.max(margin, Math.min(above ? y - height : y, bottom - height));
 		placed = true;
 	}
