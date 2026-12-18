@@ -117,6 +117,7 @@ type testServerOptions struct {
 	MusicBrainz   *musicbrainztest.Server      // Nil means matching is not set up; else it asks the stand-in.
 	OrganizeStep  func(step, rel string) error // Told each step of an organize run; nil hears nothing.
 	GainStep      func(step, rel string)       // Told each step of a ReplayGain run; nil hears nothing.
+	ArtSaveStep   func(step, name string)      // Told each step of a save of artwork; nil hears nothing.
 	// Scrape sets up the artist pass over these stand-ins (and MusicBrainz),
 	// with lookups off until a test configures it. Nil means none.
 	Scrape *scrapeStandIns
@@ -173,7 +174,7 @@ func newTestServer(tb testing.TB, opts ...testServerOptions) *testServer {
 	scanner := library.NewScanner(st, library.Options{
 		Roots: roots, MissingGrace: time.Hour, Workers: 2, TagWrites: o.TagWrites, Write: o.Write, Artwork: o.Artwork,
 		Notify: NewLibraryEvents(hub), Streams: streams, OrganizeStep: o.OrganizeStep,
-		GainStep: o.GainStep,
+		GainStep: o.GainStep, ArtSaveStep: o.ArtSaveStep,
 	})
 	if o.StartScan == nil {
 		var scans sync.WaitGroup

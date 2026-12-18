@@ -48,6 +48,40 @@ type AlbumLoudness struct {
 	TruePeak   *float64
 }
 
+type ArtSafe struct {
+	ID          int64
+	Ulid        string
+	Subject     string
+	SubjectUlid string
+	ArtistID    *int64
+	AlbumID     *int64
+	Root        string
+	Dir         string
+	ByUser      *int64
+	StartedAt   int64
+	FinishedAt  *int64
+	State       string
+}
+
+type ArtSaveFile struct {
+	ID         int64
+	SaveID     int64
+	Ord        int64
+	Kind       string
+	Disc       int64
+	Name       string
+	Hash       []byte
+	Bytes      string
+	Sum        []byte
+	Size       int64
+	Mtime      *int64
+	Asides     string
+	Was        *string
+	State      string
+	Reason     *string
+	UndoReason *string
+}
+
 type Artist struct {
 	ID       int64
 	Ulid     string

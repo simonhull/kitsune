@@ -439,7 +439,8 @@ func TestKindNames(t *testing.T) {
 		}
 	}
 	if !organize.IsCompanion("Cover.JPG") || organize.IsCompanion("desktop.ini") || organize.IsCompanion(".cover.jpg") ||
-		organize.IsCompanion(path.Base("a/b.flac")) {
+		organize.IsCompanion(path.Base("a/b.flac")) || !organize.IsCompanion("back.jpg.kitsune-bak") ||
+		organize.IsCompanion("list.m3u8.kitsune-bak") || organize.IsCompanion(".x.jpg.kitsune-bak") {
 		t.Error("IsCompanion is wrong")
 	}
 }

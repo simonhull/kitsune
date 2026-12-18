@@ -239,6 +239,10 @@
       "interaction": "The first GET /admin/artists/{id}/images?kind=background: fanart.tv asked and 12 previews fetched and rendered, against a stand-in",
       "p95Ms": 6
     },
+    "art-save": {
+      "interaction": "POST /admin/artists/{id}/save of an artist's four images at real size, against stand-ins: each original fetched again and checked, written and synced, and the folder read back (its images already rendered)",
+      "p95Ms": 14
+    },
     "scrape-album": {
       "interaction": "The album pass over one album, every source on, against stand-ins: a release-group lookup, the Cover Art Archive's 1200 px front and back and fanart.tv's 1000 px disc art rendered, one library write",
       "p95Ms": 500

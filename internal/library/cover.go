@@ -8,7 +8,6 @@ import (
 	"io"
 	"log/slog"
 	"os"
-	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -233,6 +232,14 @@ func (s *search) folders(ctx context.Context) (*store.ArtworkWrite, bool) {
 	return nil, false
 }
 
+// coverRank is how good name is as a cover file, lower being better, and false
+// when it is not one.
+func coverRank(name string) (int, bool) {
+	f := splitName(name)
+	n, x := slices.Index(coverNames[:], f.stem), slices.Index(coverExts[:], f.ext)
+	return n*len(coverExts) + x, n >= 0 && x >= 0
+}
+
 // coverFiles lists the names in dir that look like cover files, best first.
 // Ties between names that differ only in case go to the sorted first.
 func coverFiles(root *os.Root, dir string) []string {
@@ -256,11 +263,8 @@ func coverFiles(root *os.Root, dir string) []string {
 		if e.IsDir() {
 			continue
 		}
-		ext := strings.ToLower(path.Ext(e.Name()))
-		stem := strings.ToLower(strings.TrimSuffix(e.Name(), path.Ext(e.Name())))
-		n, x := slices.Index(coverNames[:], stem), slices.Index(coverExts[:], ext)
-		if n >= 0 && x >= 0 {
-			found = append(found, ranked{e.Name(), n*len(coverExts) + x})
+		if r, ok := coverRank(e.Name()); ok {
+			found = append(found, ranked{e.Name(), r})
 		}
 	}
 	slices.SortFunc(found, func(a, b ranked) int { return cmp.Or(cmp.Compare(a.rank, b.rank), strings.Compare(a.name, b.name)) })

@@ -211,6 +211,18 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   this artist (204; a 409 with no MBID). Each change publishes `artists`. A pinned image is `source:
   pinned` with `pinnedFrom` (`folder`, `fanart`, `wikimedia`, `upload`), so its credit still names its
   source. The client never talks to a source, and likes are never sent.
+- Save artwork to folder (plan 072, Phase 6) is five admin routes. `GET /admin/artists/{id}/save` and
+  `GET /admin/albums/{id}/save` say what a save would write now: the folder (`root` index and its path,
+  never the root), `why` none can be made (`tagWritesOff`, `noFolder`, `folderUnavailable`, `nothing`),
+  each file (`kind`, Kodi's `name`, its `Picture`, `source`, `pinnedFrom`, `bytes` `original` or
+  `rendition`, `state` `new`, `exists` or `blocked`, `inTheWay`), the kinds `inFolder`, and `tag`, the
+  plan's validator. The `POST`s (`files`, `replace`, `tag`) write them and answer with the save's `id`;
+  a 409 `ArtSaveChangedProblem` carries the plan when `tag` no longer matches, a 409 for tag writes off,
+  nothing to save or busy (Retry-After), a 422 for a name not offered or a replace not asked. `POST
+  /admin/artwork/saves/{id}/undo` undoes one (409 once undone, and with Retry-After while its root looks
+  down). Gated by `canTrash`; the server fetches
+  the originals (`Scraper.Original`) before taking the lock. A save publishes what the folder's read
+  gives (`artists`, `library`); no new event.
 - `GET /admin/metadata` is Health's Metadata card (see Scrape): `remote`, `language`, each source
   (`musicbrainz`, `wikipedia`, `fanarttv`, `lastfm`, `coverartarchive`) with `enabled`, `state` (`on`,
   `off`, `needsKey`, `refused`, `resting` with `until`), `key` and `clientKey` (`set`, `missing` or
@@ -433,6 +445,15 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   source's ID: the hash, size and colors, `made_at`), which have no `artwork` row; `SweepPreviews`
   forgets those over a day old and returns the hashes nothing else uses. `artwork.source` gains
   `upload`. All go with their artist by ON DELETE CASCADE.
+- Saves of artwork to folders (`artsave.go`, migration `0030`): `art_saves` (subject `artist` or
+  `album` by ULID and row, ON DELETE SET NULL, the root and folder, `by_user`, state `running`, `done`,
+  `undoing` or `undone`) and `art_save_files` (one row per file: kind, disc, name, the image's `hash`,
+  `bytes`, the `sum` and size written, `asides` (names moved to `.kitsune-bak`), `was` (the source's row
+  the folder file replaced, as JSON), state `planned`, then `written` or `skipped` with a reason, or
+  `undone`, and an `undo_reason`). The last 50 saves or 90 days stay. `PutBackArtistArt` and
+  `PutBackAlbumArt` restore `was` after an undo while its artwork is kept (a cover only while it is
+  still the album's, or the copy's: then the archive's goes back over it); `FilesGiveCover` takes the
+  archive's front off once a saved `cover.jpg` is the same image.
 
 ## Matching
 - `internal/matching` finds an album's release at a source (MusicBrainz now; Discogs later, as another
@@ -704,6 +725,27 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   only when the folders it read hold such a file, it read or lost a song, or the store holds a file
   from a folder it read. Changed artists are an `artists` event (`Notifier.ArtistsChanged`); changed
   albums ride on `library`. Without an artwork cache only bios are read.
+- Save artwork to folder (`artsave.go`, `artsavewrite.go`, `artsaveundo.go`) writes what an artist or
+  an album shows into its own folder (the one the extras step reads: an artist's first, an album's one)
+  under Kodi's names: `folder.jpg` (`artist.jpg` when the folder, or a disc folder in it, holds songs, where `folder.jpg` is a
+  cover), `fanart.jpg`, `clearlogo.png`, `banner.jpg`, `cover.jpg` (only while the files have no cover),
+  `back.jpg`, `discart.png`, `cd<n>.png`. A kind the folder gives already (its row a folder's, the same
+  hash) isn't offered. The bytes are the source's original when it came and hashes to the image shown,
+  in the format its name says; else the largest rendition (`artwork.Cache.Largest`), so a logo or a disc
+  stays a transparent PNG and nothing ever writes a placeholder. Every name the scan would read first as
+  that kind is in the way: written only when replaced, each first linked to `<name>.kitsune-bak` (a
+  `.kitsune-bak` already there blocks it). `SaveArt` runs under the library lock with tag writes on:
+  plan again and compare `tag`, journal every file, then per file move aside, write
+  `.<name>.kitsune-<id>.tmp` synced, link it in never over anything, and settle; then the folder's
+  extras are read again at once and an album's cover settled. `UndoArtSave` refuses while the save's
+  root looks down (`ErrRootDown`), removes a file only when it is still exactly what was written (size,
+  then sum), puts back its `.kitsune-bak` never over anything, reads the folder and puts back the
+  source's rows; a file not at its name is `gone`, its backups left where they are. A `.kitsune-bak` of
+  a companion is a companion (`organize.IsCompanion`), so the organizer moves it with its file and an
+  original never stays behind in a folder its songs left. `RecoverArtSaves` runs at start after
+  `RecoverGain` and leaves a save whose root looks down for a later start: a planned file whose name
+  holds its sum is written, any other skipped `interrupted` with its asides put back; an undo goes on
+  to its end. A test seam, `artSaveFault`, panics at each step.
 - A scan reads the release group's MBID (`MUSICBRAINZ_RELEASEGROUPID` and its TXXX, through the field
   table's `scan` list) onto the album, for the fetching phases' album art.
 - A targeted scan refreshes genres and names only when it read a song or marked one missing.
@@ -822,6 +864,11 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   sources again (`Want`); `Refresh` brings every source forward, forgets what they offered and asks
   now; `Reject` holds the artist (`HoldArtist`), and the pass skips a held artist everywhere. Handlers
   publish `artists`; the scraper's own `Notify` stays the pass's.
+- `Scraper.Original` fetches a source's own file again, at a person's priority, for Save artwork to
+  folder: fanart.tv's artist images from what was kept or asked by the artist's MBID, its disc art by the
+  release group, Commons' by file name at the pass's width, the archive's front or back by the release,
+  each by the source's ID (`ErrNoOriginal` once it isn't listed). `CanFetch` says whether a source can be
+  asked now.
 - Tests use `fanarttvtest` (`AddAlbum` for disc art), `wikimediatest`, `musicbrainztest` (`AddArtist`;
   `AddBack` and a release's `Cover` for the archive, its images 1200 px JPEGs drawn once) and
   `lastfmtest` (`AddArtist`, `Bio`, an `Answered` MBID for a mismatch); each answers 429 with
@@ -1159,7 +1206,7 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   the album pass over one album (`scrape-album`: a release-group lookup, the archive's 1200 px front and
   back and fanart.tv's disc art rendered, one library write), and Choose artwork's list of 12
   backgrounds, kept (`choose-candidates`) and on a first look with every preview fetched and rendered
-  (`choose-candidates-first`). The
+  (`choose-candidates-first`), and Save artwork to folder of an artist's four images (`art-save`). The
   browser suite also holds that a song plays on while its file moves. Each fails past its budget,
   and CI runs both on every PR: the speed tests in their own job, the browser suite as four shards (each
   library in two, the files split by time in `web/perf/shards.ts`, one worker each), and the `perf` job

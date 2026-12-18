@@ -146,9 +146,15 @@ var companionExts = map[string]bool{
 	".cue": true, ".log": true, ".lrc": true, ".txt": true,
 }
 
+// backupSuffix is what a file Kitsune replaced keeps as its name, with this
+// added (Save artwork to folder's backups): it comes along as its file does.
+const backupSuffix = ".kitsune-bak"
+
 // IsCompanion reports whether a file called name comes along with the songs
-// beside it: a cover, a .cue, a .log, a .lrc or a .txt.
+// beside it: a cover, a .cue, a .log, a .lrc or a .txt, or the .kitsune-bak of
+// one, so an original Kitsune kept stays beside what replaced it.
 func IsCompanion(name string) bool {
+	name = strings.TrimSuffix(name, backupSuffix)
 	return !strings.HasPrefix(name, ".") && companionExts[strings.ToLower(path.Ext(name))]
 }
 

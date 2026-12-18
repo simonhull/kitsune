@@ -124,6 +124,83 @@ CREATE INDEX albums_sort ON albums (sort_name, id);
 --   key seqno=1 cid=0 name=id desc=0 coll=BINARY key=1
 --   key seqno=2 cid=-1 name=<nil> desc=0 coll=BINARY key=0
 
+-- table art_save_files
+CREATE TABLE art_save_files (
+	id          INTEGER PRIMARY KEY,
+	save_id     INTEGER NOT NULL REFERENCES art_saves (id) ON DELETE CASCADE,
+	ord         INTEGER NOT NULL,
+	kind        TEXT    NOT NULL CHECK (kind IN ('thumb', 'background', 'logo', 'banner', 'cover', 'back', 'disc')),
+	disc        INTEGER NOT NULL DEFAULT 0 CHECK (disc >= 0),
+	name        TEXT    NOT NULL,
+	hash        BLOB    NOT NULL CHECK (length(hash) = 32),
+	bytes       TEXT    NOT NULL CHECK (bytes IN ('original', 'rendition')),
+	sum         BLOB    NOT NULL CHECK (length(sum) = 32),
+	size        INTEGER NOT NULL,
+	mtime       INTEGER,
+	asides      TEXT    NOT NULL DEFAULT '[]' CHECK (json_valid(asides)),
+	was         TEXT    CHECK (was IS NULL OR json_valid(was)),
+	state       TEXT    NOT NULL CHECK (state IN ('planned', 'written', 'skipped', 'undone')),
+	reason      TEXT,
+	undo_reason TEXT,
+	CHECK (kind = 'disc' OR disc = 0),
+	UNIQUE (save_id, ord)
+) STRICT;
+--   column cid=0 name=id type=INTEGER notnull=0 dflt_value=<nil> pk=1 hidden=0
+--   column cid=1 name=save_id type=INTEGER notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=2 name=ord type=INTEGER notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=3 name=kind type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=4 name=disc type=INTEGER notnull=1 dflt_value=0 pk=0 hidden=0
+--   column cid=5 name=name type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=6 name=hash type=BLOB notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=7 name=bytes type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=8 name=sum type=BLOB notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=9 name=size type=INTEGER notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=10 name=mtime type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=11 name=asides type=TEXT notnull=1 dflt_value='[]' pk=0 hidden=0
+--   column cid=12 name=was type=TEXT notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=13 name=state type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=14 name=reason type=TEXT notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=15 name=undo_reason type=TEXT notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   foreign key id=0 seq=0 table=art_saves from=save_id to=id on_update=NO ACTION on_delete=CASCADE match=NONE
+
+-- table art_saves
+CREATE TABLE art_saves (
+	id           INTEGER PRIMARY KEY,
+	ulid         TEXT    NOT NULL UNIQUE CHECK (length(ulid) = 26),
+	subject      TEXT    NOT NULL CHECK (subject IN ('artist', 'album')),
+	subject_ulid TEXT    NOT NULL,
+	artist_id    INTEGER REFERENCES artists (id) ON DELETE SET NULL,
+	album_id     INTEGER REFERENCES albums (id) ON DELETE SET NULL,
+	root         TEXT    NOT NULL,
+	dir          TEXT    NOT NULL,
+	by_user      INTEGER REFERENCES users (id) ON DELETE SET NULL,
+	started_at   INTEGER NOT NULL,
+	finished_at  INTEGER,
+	state        TEXT    NOT NULL CHECK (state IN ('running', 'done', 'undoing', 'undone')),
+	CHECK (artist_id IS NULL OR subject = 'artist'),
+	CHECK (album_id IS NULL OR subject = 'album')
+) STRICT;
+--   column cid=0 name=id type=INTEGER notnull=0 dflt_value=<nil> pk=1 hidden=0
+--   column cid=1 name=ulid type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=2 name=subject type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=3 name=subject_ulid type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=4 name=artist_id type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=5 name=album_id type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=6 name=root type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=7 name=dir type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=8 name=by_user type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=9 name=started_at type=INTEGER notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=10 name=finished_at type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=11 name=state type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   foreign key id=0 seq=0 table=users from=by_user to=id on_update=NO ACTION on_delete=SET NULL match=NONE
+--   foreign key id=1 seq=0 table=albums from=album_id to=id on_update=NO ACTION on_delete=SET NULL match=NONE
+--   foreign key id=2 seq=0 table=artists from=artist_id to=id on_update=NO ACTION on_delete=SET NULL match=NONE
+
+-- index art_saves_unfinished
+CREATE INDEX art_saves_unfinished ON art_saves (state) WHERE state IN ('running', 'undoing');
+--   key seqno=0 cid=11 name=state desc=0 coll=BINARY key=1
+--   key seqno=1 cid=-1 name=<nil> desc=0 coll=BINARY key=0
+
 -- table artist_bios
 CREATE TABLE artist_bios (
 	artist_id   INTEGER PRIMARY KEY REFERENCES artists (id) ON DELETE CASCADE,

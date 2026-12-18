@@ -2438,6 +2438,224 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
+  /admin/artists/{id}/save:
+    get:
+      operationId: getArtistArtSave
+      summary: Say what saving an artist's art to their folder would write now.
+      description: >-
+        For administrators (Save artwork to folder). The artist's folder is the
+        one above their albums' folders that holds nobody else's songs, named
+        by its root's index in `library.roots` and its path under it, never the
+        root. Each kind the artist shows that the folder doesn't give becomes a
+        file under Kodi's name: the thumb `folder.jpg` (`artist.jpg` when the
+        folder holds songs itself, since `folder.jpg` is their cover),
+        the background `fanart.jpg`, the logo `clearlogo.png`, the banner
+        `banner.jpg`. `bytes` says what would be written: `original`, the
+        source's own file, fetched again; or `rendition`, Kitsune's largest,
+        for an upload or a source off. A file the scan would read first as that
+        kind is `inTheWay`, and the file `exists`: it is written only when
+        replaced. `blocked` is one whose `.kitsune-bak` is there already.
+        `why` says what stops a save: `tagWritesOff`, `noFolder`,
+        `folderUnavailable` or `nothing`. `tag` goes back with the save.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: What a save would write now.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArtSavePlan" }
+        "401":
+          description: Credentials are missing, invalid or expired.
+          headers:
+            WWW-Authenticate:
+              schema: { type: string }
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: postArtistArtSave
+      summary: Save an artist's art to their folder.
+      description: >-
+        For administrators, with `library.tag_writes` on. `files` are names
+        the plan offers, `replace` those of them to write over what is in the
+        way, and `tag` the plan's. Under the library lock, each file is written
+        beside its name as a hidden temp file, synced and linked in, never over
+        anything; a file replaced is first linked to `<name>.kitsune-bak`, so
+        Undo puts it back. The folder is read again at once, and `artists`
+        follows. A 409 `ArtSaveChangedProblem` when the plan changed since its
+        confirm, carrying the plan as it is now; a 409 with tag writes off, no
+        folder, or nothing to save, and while the library is busy, with
+        Retry-After; a 422 for a name not offered or a replace not asked.
+      parameters:
+        - $ref: "#/components/parameters/KitsuneRequest"
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ArtSaveRequest" }
+      responses:
+        "200":
+          description: What the save wrote, and its ID for Undo.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArtSaved" }
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          description: Credentials are missing, invalid or expired.
+          headers:
+            WWW-Authenticate:
+              schema: { type: string }
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/ArtSaveConflict"
+        "422":
+          $ref: "#/components/responses/Problem"
+  /admin/albums/{id}/save:
+    get:
+      operationId: getAlbumArtSave
+      summary: Say what saving an album's art to its folder would write now.
+      description: >-
+        As `GET /admin/artists/{id}/save`, for the album's one folder (disc
+        folders folded): the Cover Art Archive's front as `cover.jpg`, only
+        while the files have no cover, its back as `back.jpg`, and fanart.tv's
+        disc art as `discart.png` for every disc or `cd1.png`, `cd2.png`… for
+        one, each named so the scan reads it back as the same kind.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: What a save would write now.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArtSavePlan" }
+        "401":
+          description: Credentials are missing, invalid or expired.
+          headers:
+            WWW-Authenticate:
+              schema: { type: string }
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: postAlbumArtSave
+      summary: Save an album's art to its folder.
+      description: >-
+        As `POST /admin/artists/{id}/save`, for an album. A `cover.jpg` it
+        writes becomes the album's cover from its files at once, and `library`
+        follows.
+      parameters:
+        - $ref: "#/components/parameters/KitsuneRequest"
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ArtSaveRequest" }
+      responses:
+        "200":
+          description: What the save wrote, and its ID for Undo.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArtSaved" }
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          description: Credentials are missing, invalid or expired.
+          headers:
+            WWW-Authenticate:
+              schema: { type: string }
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/ArtSaveConflict"
+        "422":
+          $ref: "#/components/responses/Problem"
+  /admin/artwork/saves/{id}/undo:
+    post:
+      operationId: postArtSaveUndo
+      summary: Undo a save of art to a folder.
+      description: >-
+        For administrators, with `library.tag_writes` on. Under the library
+        lock, each file the save wrote is removed when it is still exactly what
+        was written (else it stays, `changed`), and what it replaced comes back
+        from its `.kitsune-bak`, never over anything (else it stays aside,
+        `taken`). A file no longer where the save wrote it (the organizer moved
+        its folder, say) is left, `gone`, and so is its `.kitsune-bak`. The
+        folder is read again, and an image a source gave that a file took the
+        place of comes back. A 409 for a save undone already, with tag writes
+        off, or while the library is busy or the save's library folder looks
+        down (both with Retry-After).
+      parameters:
+        - $ref: "#/components/parameters/KitsuneRequest"
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: What the undo took away, and what it left.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArtUndone" }
+        "401":
+          description: Credentials are missing, invalid or expired.
+          headers:
+            WWW-Authenticate:
+              schema: { type: string }
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          description: >-
+            An RFC 9457 problem: the save is undone already, tag writes are
+            off, the library is busy, or the save's library folder looks down:
+            missing, unreadable or empty (for the last two, Retry-After says
+            how long to wait).
+          headers:
+            Retry-After:
+              description: Seconds to wait before trying again, while the library is busy or its folder looks down.
+              schema: { type: integer }
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
   /admin/users:
     get:
       operationId: getUsers
@@ -3793,6 +4011,19 @@ components:
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
+    ArtSaveConflict:
+      description: >-
+        An RFC 9457 problem: tag writes are off, the subject has no folder of
+        its own or nothing to save, or a scan, an edit or a run holds the
+        library (Retry-After says how long to wait); or the plan changed, and
+        `plan` is what the save would write now.
+      headers:
+        Retry-After:
+          description: Seconds to wait before trying again, while the library is busy.
+          schema: { type: integer }
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/ArtSaveChangedProblem" }
     TooManyAttempts:
       description: Too many failed attempts; wait before trying again.
       headers:
@@ -7022,6 +7253,136 @@ components:
       properties:
         kept: { type: array, items: { type: string } }
         trashed: { $ref: "#/components/schemas/TrashChange" }
+    ArtSaveFolder:
+      type: object
+      additionalProperties: false
+      description: A folder, by its root's index in `library.roots` and its path under that root (`.` for the root).
+      required: [root, path]
+      properties:
+        root: { type: integer, minimum: -1 }
+        path: { type: string }
+    ArtSavePlan:
+      type: object
+      additionalProperties: false
+      required: [files, inFolder, tag]
+      properties:
+        folder: { $ref: "#/components/schemas/ArtSaveFolder" }
+        why:
+          type: string
+          enum: [tagWritesOff, noFolder, folderUnavailable, nothing]
+          description: What stops a save; absent when one can be made.
+        files:
+          type: array
+          items: { $ref: "#/components/schemas/ArtSaveFile" }
+        inFolder:
+          type: array
+          description: The kinds the folder gives already, which no save offers.
+          items: { $ref: "#/components/schemas/ArtInFolder" }
+        tag: { type: string, description: "The plan's validator: send it back with the save." }
+    ArtSaveFile:
+      type: object
+      additionalProperties: false
+      required: [kind, name, image, source, bytes, width, height, state, inTheWay]
+      properties:
+        kind: { $ref: "#/components/schemas/ArtSaveKind" }
+        disc: { type: integer, minimum: 1, description: "Disc art's disc; absent for every disc." }
+        name: { type: string }
+        image: { $ref: "#/components/schemas/Picture" }
+        source:
+          type: string
+          enum: [fanart, wikimedia, coverartarchive, pinned]
+        pinnedFrom:
+          type: string
+          enum: [folder, fanart, wikimedia, upload]
+        credit: { $ref: "#/components/schemas/Credit" }
+        bytes:
+          type: string
+          enum: [original, rendition]
+          description: "`original`: the source's own file, fetched again at the save; `rendition`: Kitsune's largest of it."
+        width: { type: integer, description: Of what would be written. }
+        height: { type: integer, description: Of what would be written. }
+        state:
+          type: string
+          enum: [new, exists, blocked]
+        inTheWay:
+          type: array
+          description: Names in the folder the scan would read first as this kind, which Replace keeps aside.
+          items: { type: string }
+    ArtSaveKind:
+      type: string
+      enum: [thumb, background, logo, banner, cover, back, disc]
+    ArtInFolder:
+      type: object
+      additionalProperties: false
+      required: [kind]
+      properties:
+        kind: { $ref: "#/components/schemas/ArtSaveKind" }
+        disc: { type: integer, minimum: 1 }
+        name: { type: string, description: The file that gives it. }
+    ArtSaveRequest:
+      type: object
+      additionalProperties: false
+      required: [files, tag]
+      properties:
+        files: { type: array, minItems: 1, maxItems: 100, items: { type: string } }
+        replace: { type: array, items: { type: string } }
+        tag: { type: string }
+    ArtSaved:
+      type: object
+      additionalProperties: false
+      required: [folder, files]
+      properties:
+        id: { type: string, description: "The save's ID, for Undo; absent when nothing was written." }
+        folder: { $ref: "#/components/schemas/ArtSaveFolder" }
+        files:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [kind, name, written]
+            properties:
+              kind: { $ref: "#/components/schemas/ArtSaveKind" }
+              disc: { type: integer, minimum: 1 }
+              name: { type: string }
+              written: { type: boolean }
+              bytes: { type: string, enum: [original, rendition] }
+              reason:
+                type: string
+                enum: [unavailable, backupTaken, taken, failed, sourceFailed]
+                description: "Why it wasn't written; for one written, `sourceFailed` says the rendition was."
+              keptAs:
+                type: array
+                description: The `.kitsune-bak` names of what it replaced.
+                items: { type: string }
+    ArtUndone:
+      type: object
+      additionalProperties: false
+      required: [files]
+      properties:
+        files:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [kind, name, undone]
+            properties:
+              kind: { $ref: "#/components/schemas/ArtSaveKind" }
+              disc: { type: integer, minimum: 1 }
+              name: { type: string }
+              undone: { type: boolean }
+              reason: { type: string, enum: [changed, taken, notWritten, gone] }
+              restored: { type: array, items: { type: string } }
+    ArtSaveChangedProblem:
+      type: object
+      description: An RFC 9457 problem; when the plan changed, `plan` is what the save would write now.
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string, description: What is wrong, for a person. }
+        requestId: { type: string }
+        plan: { $ref: "#/components/schemas/ArtSavePlan" }
     PlanChangedProblem:
       type: object
       description: An RFC 9457 problem; when the plan changed, `plan` is what the merge would move now.
