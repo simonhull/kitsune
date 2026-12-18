@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, fixtures, test } from './fixture';
+import { expect, fixtures, insetInPage, test } from './fixture';
 
 /** Opens Duplicates on the fixtures. */
 async function open(page: Page, query = ''): Promise<void> {
@@ -142,6 +142,8 @@ test('on a phone the copies stack, keeper first, and the confirm stands in place
 	// Stacked, as wide as the confirm less its padding.
 	const confirmWidth = (await sheet.boundingBox())?.width ?? 0;
 	expect((await merge.boundingBox())?.width ?? 0).toBeGreaterThan(confirmWidth - 60);
+	// The page's width less its gutters, as the album's ReplayGain confirm is.
+	expect(await insetInPage(sheet)).toEqual({ left: 16, right: 16 });
 	const width = await page.evaluate(() => document.documentElement.scrollWidth);
 	expect(width).toBeLessThanOrEqual(390);
 });

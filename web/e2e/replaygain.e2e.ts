@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, fixtures, test } from './fixture';
+import { expect, fixtures, insetInPage, test } from './fixture';
 
 /** Opens Health on the fixtures, with each album of a ReplayGain run taking `albumMs`. */
 async function health(page: Page, albumMs = 400, query = ''): Promise<void> {
@@ -176,17 +176,13 @@ test.describe('on a phone', () => {
 		await page.getByRole('menuitem', { name: /Write ReplayGain…/ }).click();
 		const sheet = page.getByRole('dialog', { name: 'Write ReplayGain' });
 		await expect(sheet).toBeVisible();
-		// Once it has settled: the phone's width less its gutters, and clear of the foot of the screen.
+		// Once it has settled: the page's width less its gutters, and clear of the foot of the screen.
 		await expect
 			.poll(async () => {
 				const box = await sheet.boundingBox();
-				return [
-					Math.round(box?.x ?? -1),
-					Math.round(box?.width ?? 0),
-					(box?.y ?? 0) + (box?.height ?? 0) < 844
-				];
+				return { ...(await insetInPage(sheet)), clear: (box?.y ?? 0) + (box?.height ?? 0) < 844 };
 			})
-			.toEqual([16, 358, true]);
+			.toEqual({ left: 16, right: 16, clear: true });
 		await sheet.getByRole('button', { name: 'Write 8 files' }).click();
 		await expect(page.getByTestId('gain-toast')).toContainText(
 			'Wrote ReplayGain to 8 files of Tin Lantern'

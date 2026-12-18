@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, fixtures, test } from './fixture';
+import { expect, fixtures, insetInPage, test } from './fixture';
 
 /** A song's row, by its track ID. */
 const row = (page: Page, id: string) => page.locator(`[data-track="${id}"]`).first();
@@ -113,6 +113,13 @@ test('on a phone, the selection bar’s More becomes Add to playlist in place', 
 		.poll(async () => {
 			const box = await sheet.boundingBox();
 			return box === null || bar === null ? false : box.y + box.height <= bar.y;
+		})
+		.toBe(true);
+	// Once it has settled: inside the bar, as far in from each side of the page.
+	await expect
+		.poll(async () => {
+			const { left, right } = await insetInPage(sheet);
+			return left === right && left >= 16;
 		})
 		.toBe(true);
 	await sheet.getByRole('menuitem', { name: /Falling Up/ }).click();
