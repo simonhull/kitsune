@@ -133,7 +133,8 @@ func (l *artSaveLib) put(kind artwork.Kind, data []byte) *store.ArtworkWrite {
 }
 
 // fromSources gives Band fanart.tv's four images and One the Cover Art
-// Archive's front and back and fanart.tv's disc art.
+// Archive's front and back and fanart.tv's disc art, each small, so that the
+// renders a race-detected run makes stay cheap.
 func (l *artSaveLib) fromSources() {
 	l.t.Helper()
 	ctx := l.t.Context()
@@ -143,10 +144,10 @@ func (l *artSaveLib) fromSources() {
 		name  string
 		bytes []byte
 	}{
-		{store.ArtistThumb, artwork.Thumb, thumbName, photo(l.t, 600, 600, shade(1))},
-		{store.ArtistBackground, artwork.Background, fanartName, photo(l.t, 1280, 720, shade(2))},
-		{store.ArtistLogo, artwork.Logo, logoName, picture(l.t, 800, 310, shade(3), true)},
-		{store.ArtistBanner, artwork.Banner, bannerName, photo(l.t, 1000, 185, shade(4))},
+		{store.ArtistThumb, artwork.Thumb, thumbName, photo(l.t, 240, 240, shade(1))},
+		{store.ArtistBackground, artwork.Background, fanartName, photo(l.t, 320, 180, shade(2))},
+		{store.ArtistLogo, artwork.Logo, logoName, picture(l.t, 200, 78, shade(3), true)},
+		{store.ArtistBanner, artwork.Banner, bannerName, photo(l.t, 400, 74, shade(4))},
 	}
 	w := &store.RemoteWrite{ArtistID: l.artist, MBID: bandMBID}
 	for _, a := range artist {
@@ -166,9 +167,9 @@ func (l *artSaveLib) fromSources() {
 		name   string
 		bytes  []byte
 	}{
-		{store.AlbumCover, artwork.Cover, store.ImageFromArchive, coverJPG, photo(l.t, 1200, 1200, shade(5))},
-		{store.AlbumBack, artwork.Back, store.ImageFromArchive, backName, photo(l.t, 1200, 1200, shade(6))},
-		{store.AlbumDisc, artwork.Disc, store.ImageFromFanart, discName, picture(l.t, 1000, 1000, shade(7), true)},
+		{store.AlbumCover, artwork.Cover, store.ImageFromArchive, coverJPG, photo(l.t, 240, 240, shade(5))},
+		{store.AlbumBack, artwork.Back, store.ImageFromArchive, backName, photo(l.t, 240, 240, shade(6))},
+		{store.AlbumDisc, artwork.Disc, store.ImageFromFanart, discName, picture(l.t, 240, 240, shade(7), true)},
 	}
 	aw := &store.AlbumRemoteWrite{AlbumID: l.albumRow}
 	for _, a := range album {
