@@ -211,6 +211,9 @@ func (s *Server) artSaveFailed(w http.ResponseWriter, r *http.Request, subject l
 	case errors.Is(err, library.ErrBusy):
 		w.Header().Set("Retry-After", retryAfterSeconds)
 		writeProblem(w, r, http.StatusConflict, artBusyDetail)
+	case errors.Is(err, library.ErrRootDown):
+		w.Header().Set("Retry-After", retryAfterSeconds)
+		writeProblem(w, r, http.StatusConflict, "the save's library folder looks down: missing, unreadable or empty")
 	default:
 		s.internalError(w, r, what, err)
 	}

@@ -141,6 +141,7 @@ func TestSaveArtistArtToFolder(t *testing.T) {
 	if r := ss.post(t, artistSavePath(ss.artistID), saveBody(&p, p.Tag)); r.Status != http.StatusConflict {
 		t.Errorf("a save of nothing = %d", r.Status)
 	}
+	ss.wantUndoWaitsForTheRoot(t, saved.ID)
 	ss.undoAll(t, saved.ID, p.Folder.Path)
 	ss.post(t, undoSavePath(saved.ID), "").problem(t, http.StatusConflict)
 	ss.post(t, undoSavePath("01JZZZZZZZZZZZZZZZZZZZZZZZ"), "").problem(t, http.StatusNotFound)
@@ -192,6 +193,30 @@ func (ss *saveServer) saveAll(t *testing.T, p *api.ArtSavePlan) api.ArtSaved {
 		t.Errorf("events = %q, want artists", heard)
 	}
 	return saved
+}
+
+// wantUndoWaitsForTheRoot holds an undo of the save id, while the root is an
+// empty mount point, to a 409 with Retry-After, and mounts it again.
+func (ss *saveServer) wantUndoWaitsForTheRoot(t *testing.T, id string) {
+	t.Helper()
+	away := ss.root + ".away"
+	if err := os.Rename(ss.root, away); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(ss.root, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	r := ss.post(t, undoSavePath(id), "")
+	r.problem(t, http.StatusConflict)
+	if r.Header.Get("Retry-After") == "" {
+		t.Error("an undo with the root down has no Retry-After")
+	}
+	if err := os.Remove(ss.root); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(away, ss.root); err != nil {
+		t.Fatal(err)
+	}
 }
 
 // undoAll undoes the save id and holds the folder at dir to holding only the

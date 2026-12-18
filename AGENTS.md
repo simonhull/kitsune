@@ -219,7 +219,8 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   plan's validator. The `POST`s (`files`, `replace`, `tag`) write them and answer with the save's `id`;
   a 409 `ArtSaveChangedProblem` carries the plan when `tag` no longer matches, a 409 for tag writes off,
   nothing to save or busy (Retry-After), a 422 for a name not offered or a replace not asked. `POST
-  /admin/artwork/saves/{id}/undo` undoes one (409 once undone). Gated by `canTrash`; the server fetches
+  /admin/artwork/saves/{id}/undo` undoes one (409 once undone, and with Retry-After while its root looks
+  down). Gated by `canTrash`; the server fetches
   the originals (`Scraper.Original`) before taking the lock. A save publishes what the folder's read
   gives (`artists`, `library`); no new event.
 - `GET /admin/metadata` is Health's Metadata card (see Scrape): `remote`, `language`, each source
@@ -726,7 +727,7 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   albums ride on `library`. Without an artwork cache only bios are read.
 - Save artwork to folder (`artsave.go`, `artsavewrite.go`, `artsaveundo.go`) writes what an artist or
   an album shows into its own folder (the one the extras step reads: an artist's first, an album's one)
-  under Kodi's names: `folder.jpg` (`artist.jpg` when the folder holds songs, where `folder.jpg` is a
+  under Kodi's names: `folder.jpg` (`artist.jpg` when the folder, or a disc folder in it, holds songs, where `folder.jpg` is a
   cover), `fanart.jpg`, `clearlogo.png`, `banner.jpg`, `cover.jpg` (only while the files have no cover),
   `back.jpg`, `discart.png`, `cd<n>.png`. A kind the folder gives already (its row a folder's, the same
   hash) isn't offered. The bytes are the source's original when it came and hashes to the image shown,
@@ -736,11 +737,15 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   `.kitsune-bak` already there blocks it). `SaveArt` runs under the library lock with tag writes on:
   plan again and compare `tag`, journal every file, then per file move aside, write
   `.<name>.kitsune-<id>.tmp` synced, link it in never over anything, and settle; then the folder's
-  extras are read again at once and an album's cover settled. `UndoArtSave` removes a file only when it
-  is still exactly what was written (size, then sum), puts back its `.kitsune-bak` never over anything,
-  reads the folder and puts back the source's rows. `RecoverArtSaves` runs at start after `RecoverGain`:
-  a planned file whose name holds its sum is written, any other skipped `interrupted` with its asides put
-  back; an undo goes on to its end. A test seam, `artSaveFault`, panics at each step.
+  extras are read again at once and an album's cover settled. `UndoArtSave` refuses while the save's
+  root looks down (`ErrRootDown`), removes a file only when it is still exactly what was written (size,
+  then sum), puts back its `.kitsune-bak` never over anything, reads the folder and puts back the
+  source's rows; a file not at its name is `gone`, its backups left where they are. A `.kitsune-bak` of
+  a companion is a companion (`organize.IsCompanion`), so the organizer moves it with its file and an
+  original never stays behind in a folder its songs left. `RecoverArtSaves` runs at start after
+  `RecoverGain` and leaves a save whose root looks down for a later start: a planned file whose name
+  holds its sum is written, any other skipped `interrupted` with its asides put back; an undo goes on
+  to its end. A test seam, `artSaveFault`, panics at each step.
 - A scan reads the release group's MBID (`MUSICBRAINZ_RELEASEGROUPID` and its TXXX, through the field
   table's `scan` list) onto the album, for the fetching phases' album art.
 - A targeted scan refreshes genres and names only when it read a song or marked one missing.

@@ -2613,9 +2613,12 @@ paths:
         lock, each file the save wrote is removed when it is still exactly what
         was written (else it stays, `changed`), and what it replaced comes back
         from its `.kitsune-bak`, never over anything (else it stays aside,
-        `taken`). The folder is read again, and an image a source gave that a
-        file took the place of comes back. A 409 for a save undone already,
-        with tag writes off, or while the library is busy (Retry-After).
+        `taken`). A file no longer where the save wrote it (the organizer moved
+        its folder, say) is left, `gone`, and so is its `.kitsune-bak`. The
+        folder is read again, and an image a source gave that a file took the
+        place of comes back. A 409 for a save undone already, with tag writes
+        off, or while the library is busy or the save's library folder looks
+        down (both with Retry-After).
       parameters:
         - $ref: "#/components/parameters/KitsuneRequest"
         - name: id
@@ -2643,10 +2646,12 @@ paths:
         "409":
           description: >-
             An RFC 9457 problem: the save is undone already, tag writes are
-            off, or the library is busy (Retry-After says how long to wait).
+            off, the library is busy, or the save's library folder looks down:
+            missing, unreadable or empty (for the last two, Retry-After says
+            how long to wait).
           headers:
             Retry-After:
-              description: Seconds to wait before trying again, while the library is busy.
+              description: Seconds to wait before trying again, while the library is busy or its folder looks down.
               schema: { type: integer }
           content:
             application/problem+json:
@@ -7365,7 +7370,7 @@ components:
               disc: { type: integer, minimum: 1 }
               name: { type: string }
               undone: { type: boolean }
-              reason: { type: string, enum: [changed, taken, notWritten] }
+              reason: { type: string, enum: [changed, taken, notWritten, gone] }
               restored: { type: array, items: { type: string } }
     ArtSaveChangedProblem:
       type: object
