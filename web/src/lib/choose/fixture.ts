@@ -274,7 +274,10 @@ export function createArtworkFixture(o: ArtworkFixtureOptions): ArtworkSource {
 				candidate: stage.id,
 				from: 'fanart',
 				by: pinner,
-				at: new Date(Date.now() - 3_600_000).toISOString()
+				// An hour ago, but never before today's midnight: it is always pinned TODAY.
+				at: new Date(
+					Math.max(Date.now() - 3_600_000, new Date().setHours(0, 0, 0, 0))
+				).toISOString()
 			});
 		}
 	}
