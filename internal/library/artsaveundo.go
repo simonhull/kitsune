@@ -22,6 +22,7 @@ const (
 	ArtUndoChanged    = "changed"    // The file isn't what the save wrote: it stays.
 	ArtUndoTaken      = "taken"      // What it replaced can't come back: something is at its name. It stays aside.
 	ArtUndoNotWritten = "notWritten" // The save never wrote it.
+	ArtUndoGone       = "gone"       // It isn't where the save wrote it: moved or removed since. What it replaced stays aside.
 )
 
 // ArtUndone is what an undo did.
@@ -43,8 +44,10 @@ type ArtUndoneFile struct {
 // each file it wrote is taken away when it is still exactly what was written,
 // and what it replaced is put back from its .kitsune-bak, never over anything.
 // The folder is read again at once, and a source's image the save's file took
-// the place of is put back while Kitsune keeps it. It returns
-// [ErrTagWritesOff], [ErrBusy], [ErrNotUndoable], and an error wrapping
+// the place of is put back while Kitsune keeps it. A file not where the save
+// wrote it is left, gone, with what it replaced. It returns [ErrTagWritesOff],
+// [ErrBusy], [ErrNotUndoable], [ErrRootDown] while the save's root looks down
+// (a file it can't see is never one it took away), and an error wrapping
 // [store.ErrNotFound] for no such save.
 func (s *Scanner) UndoArtSave(ctx context.Context, id string) (*ArtUndone, error) {
 	var out *ArtUndone
@@ -58,6 +61,10 @@ func (s *Scanner) UndoArtSave(ctx context.Context, id string) (*ArtUndone, error
 		}
 		if sv.State != store.ArtSaveDone {
 			return ErrNotUndoable
+		}
+		if rootLooksDown(sv.Root) {
+			s.log.WarnContext(ctx, "not undoing an art save: its library root looks down", "root", sv.Root)
+			return ErrRootDown
 		}
 		out, err = s.undoArtSave(ctx, &sv)
 		return err
@@ -83,7 +90,7 @@ func (s *Scanner) undoArtSave(ctx context.Context, sv *store.ArtSave) (*ArtUndon
 			out.Files = append(out.Files, ArtUndoneFile{Kind: f.Kind, Disc: f.Disc, Name: f.Name, Reason: ArtUndoNotWritten})
 			continue
 		}
-		done := s.undoArtFile(ctx, roots, sv, f)
+		done := s.undoArtFile(ctx, roots, sv, f, false)
 		if err := s.st.SettleArtUndo(ctx, f); err != nil {
 			return nil, err //nolint:wrapcheck // As above.
 		}
@@ -97,11 +104,19 @@ func (s *Scanner) undoArtSave(ctx context.Context, sv *store.ArtSave) (*ArtUndon
 }
 
 // undoArtFile takes away one written file and puts back what it replaced, and
-// sets f's state and undo reason. A file gone already counts as taken away.
-func (s *Scanner) undoArtFile(ctx context.Context, roots openRoots, sv *store.ArtSave, f *store.ArtSaveFile) ArtUndoneFile {
+// sets f's state and undo reason. A file not at its name is gone, and what it
+// replaced stays aside: the organizer may have moved it, and its backups with
+// it. Only for an undo a stop cut short (stopped) does it count as taken away,
+// since that undo may have removed it: a backup moved along is then not found,
+// and nothing is put back.
+func (s *Scanner) undoArtFile(ctx context.Context, roots openRoots, sv *store.ArtSave, f *store.ArtSaveFile, stopped bool) ArtUndoneFile {
 	out := ArtUndoneFile{Kind: f.Kind, Disc: f.Disc, Name: f.Name}
-	if !s.takeAway(ctx, roots, sv, f) {
-		f.UndoReason, out.Reason = ArtUndoChanged, ArtUndoChanged
+	why := s.takeAway(ctx, roots, sv, f)
+	if why == ArtUndoGone && stopped {
+		why = ""
+	}
+	if why != "" {
+		f.UndoReason, out.Reason = why, why
 		return out
 	}
 	s.artFault(artStepRemoved, f.Name)
@@ -119,28 +134,29 @@ func (s *Scanner) undoArtFile(ctx context.Context, roots openRoots, sv *store.Ar
 }
 
 // takeAway removes f's file when it is exactly what the save wrote, and
-// reports whether it is gone now: false when it changed, or won't go.
-func (s *Scanner) takeAway(ctx context.Context, roots openRoots, sv *store.ArtSave, f *store.ArtSaveFile) bool {
+// returns why it didn't: "" when it did, [ArtUndoGone] when nothing is at its
+// name, [ArtUndoChanged] when something else is, or it won't go.
+func (s *Scanner) takeAway(ctx context.Context, roots openRoots, sv *store.ArtSave, f *store.ArtSaveFile) string {
 	rel := filepath.Join(sv.Dir, f.Name)
 	r, err := roots.root(sv.Root)
 	if err != nil {
-		return false
+		return ArtUndoChanged
 	}
 	same, err := isWritten(r, rel, f)
 	switch {
 	case isNotExist(err):
-		return true
+		return ArtUndoGone
 	case err != nil:
 		s.log.WarnContext(ctx, "art undo: reading a saved file failed", "path", rel, "err", err)
-		return false
+		return ArtUndoChanged
 	case !same:
-		return false
+		return ArtUndoChanged
 	}
 	if err = r.Remove(rel); err != nil && !isNotExist(err) {
 		s.log.WarnContext(ctx, "art undo: removing a saved file failed", "path", rel, "err", err)
-		return false
+		return ArtUndoChanged
 	}
-	return true
+	return ""
 }
 
 // isWritten reports whether the file at rel under r is exactly what f's save
@@ -206,7 +222,8 @@ func (s *Scanner) putBack(ctx context.Context, sv *store.ArtSave) error {
 // RecoverArtSaves settles what a server stopped in the middle of a save or an
 // undo left. A save's file is written when its name holds exactly its bytes;
 // any other is skipped "interrupted", and what it moved aside is put back. An
-// undo goes on to its end. Each folder is read again. Call it at start, before
+// undo goes on to its end. Each folder is read again. A save whose root looks
+// down stays as it is, for a start that finds it up. Call it at start, before
 // anything scans: it takes the claim and the library lock.
 func (s *Scanner) RecoverArtSaves(ctx context.Context) error {
 	if err := s.claim.lock(ctx, heldByScan); err != nil {
@@ -223,13 +240,20 @@ func (s *Scanner) RecoverArtSaves(ctx context.Context) error {
 	}
 	roots := openRoots{}
 	defer roots.close()
+	settled := 0
 	for i := range saves {
-		if rerr := s.recoverArtSave(ctx, roots, &saves[i]); rerr != nil {
+		sv := &saves[i]
+		if rootLooksDown(sv.Root) {
+			s.log.WarnContext(ctx, "an interrupted art save waits for its library root", "root", sv.Root)
+			continue
+		}
+		if rerr := s.recoverArtSave(ctx, roots, sv); rerr != nil {
 			return rerr
 		}
+		settled++
 	}
-	if len(saves) > 0 {
-		s.log.WarnContext(ctx, "settled an art save a stop interrupted", "saves", len(saves))
+	if settled > 0 {
+		s.log.WarnContext(ctx, "settled an art save a stop interrupted", "saves", settled)
 	}
 	s.notifyLibrary(true)
 	return nil
@@ -263,7 +287,7 @@ func (s *Scanner) recoverArtSave(ctx context.Context, roots openRoots, sv *store
 func (s *Scanner) recoverUndo(ctx context.Context, roots openRoots, sv *store.ArtSave) error {
 	for i := range sv.Files {
 		if f := &sv.Files[i]; f.State == store.ArtFileWritten {
-			s.undoArtFile(ctx, roots, sv, f)
+			s.undoArtFile(ctx, roots, sv, f, true)
 			if err := s.st.SettleArtUndo(ctx, f); err != nil {
 				return err //nolint:wrapcheck // The store's error says what failed.
 			}

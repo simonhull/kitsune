@@ -262,7 +262,8 @@ func albumFetch(a *store.SaveAlbum) fetchFunc {
 // subjectFolder is the subject's own folder, as the scan reads its extras: an
 // album's one folder, an artist's first. An artist folder that holds songs of
 // its own takes its thumb as artist.jpg, since folder.jpg there is also the
-// cover of those songs' album.
+// cover of those songs' album: songs in it or in its disc folders, which the
+// cover search reads it for.
 func (s *Scanner) subjectFolder(l *store.Layout, p *ArtSavePlan) (folder, bool) {
 	albums := albumFolders(l.Tracks)
 	if p.Subject.Album {
@@ -275,7 +276,7 @@ func (s *Scanner) subjectFolder(l *store.Layout, p *ArtSavePlan) (folder, bool) 
 	}
 	at := folders[0]
 	for i := range l.Tracks {
-		if t := &l.Tracks[i]; t.Root == at.root && filepath.Dir(t.RelPath) == at.dir {
+		if t := &l.Tracks[i]; t.Root == at.root && albumDir(t.RelPath) == at.dir {
 			p.thumbStem = thumbAsArtist
 			break
 		}

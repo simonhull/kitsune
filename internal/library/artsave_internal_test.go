@@ -625,6 +625,19 @@ type artCrash struct{}
 // recovers.
 func (l *artSaveLib) crashAt(step string, fn func()) {
 	l.t.Helper()
+	l.cutAt(step, fn)
+	l.scanner = NewScanner(l.st, l.opts) // The next start.
+	if err := l.scanner.RecoverArtSaves(l.t.Context()); err != nil {
+		l.t.Fatal(err)
+	}
+	if saves, err := l.st.UnfinishedArtSaves(l.t.Context()); err != nil || len(saves) != 0 {
+		l.t.Fatalf("unfinished after recovery = %+v, %v", saves, err)
+	}
+}
+
+// cutAt runs fn, crashing at step's first call.
+func (l *artSaveLib) cutAt(step string, fn func()) {
+	l.t.Helper()
 	l.scanner.artSaveFault = func(at, _ string) {
 		if at == step {
 			panic(artCrash{})
@@ -640,13 +653,6 @@ func (l *artSaveLib) crashAt(step string, fn func()) {
 		}()
 		fn()
 	}()
-	l.scanner = NewScanner(l.st, l.opts) // The next start.
-	if err := l.scanner.RecoverArtSaves(l.t.Context()); err != nil {
-		l.t.Fatal(err)
-	}
-	if saves, err := l.st.UnfinishedArtSaves(l.t.Context()); err != nil || len(saves) != 0 {
-		l.t.Fatalf("unfinished after recovery = %+v, %v", saves, err)
-	}
 }
 
 // backInTheWay writes mine as One's back.jpg, scanned, and shows the
@@ -766,4 +772,146 @@ func TestSaveArtOffersNoCoverOverTheFiles(t *testing.T) {
 	if p.Why != ArtSaveNothing || slices.Contains(names(p), coverJPG) {
 		t.Errorf("plan = %v (%q), want no cover offered", names(p), p.Why)
 	}
+}
+
+// unmount empties the root as an unmounted disk leaves its mount point, and
+// returns what mounts it again.
+func (l *artSaveLib) unmount() func() {
+	l.t.Helper()
+	root := l.roots[0]
+	away := root + ".away"
+	if err := os.Rename(root, away); err != nil {
+		l.t.Fatal(err)
+	}
+	if err := os.Mkdir(root, dirMode); err != nil {
+		l.t.Fatal(err)
+	}
+	return func() {
+		l.t.Helper()
+		if err := os.Remove(root); err != nil {
+			l.t.Fatal(err)
+		}
+		if err := os.Rename(away, root); err != nil {
+			l.t.Fatal(err)
+		}
+	}
+}
+
+// An undo while the root looks down is refused, and the save stays undoable:
+// a file it can't see isn't one it took away.
+func TestUndoWaitsForARootThatLooksDown(t *testing.T) {
+	t.Parallel()
+	l := newArtSaveLib(t)
+	p := l.plan(l.bandSubject())
+	saved := l.mustSave(p, names(p), nil, l.originals)
+	mount := l.unmount()
+	if _, err := l.scanner.UndoArtSave(t.Context(), saved.ID); !errors.Is(err, ErrRootDown) {
+		t.Errorf("undo with the root down = %v, want ErrRootDown", err)
+	}
+	mount()
+	l.wantAllUndone(l.undo(saved.ID))
+	if got := l.left(bandFolder); len(got) != 0 {
+		t.Errorf("after the undo the folder holds %v", got)
+	}
+}
+
+// A save or an undo a stop cut short waits, unsettled, while its root looks
+// down, and is settled at the first start that finds it up.
+func TestArtRecoveryWaitsForARootThatLooksDown(t *testing.T) {
+	t.Parallel()
+	mine := photo(t, 300, 300, shade(10))
+	for _, tt := range []struct {
+		name  string
+		state string
+		cut   func(l *artSaveLib)
+		want  func(l *artSaveLib)
+	}{
+		{"save", store.ArtSaveRunning, func(l *artSaveLib) {
+			p := l.backInTheWay(mine)
+			l.cutAt(artStepJournaled, func() { _, _ = l.save(p, []string{backName}, []string{backName}, l.originals) })
+		}, func(l *artSaveLib) { l.wantBack(mine, nil) }},
+		{"undo", store.ArtSaveUndoing, func(l *artSaveLib) {
+			p := l.backInTheWay(mine)
+			saved := l.mustSave(p, []string{backName}, []string{backName}, l.originals)
+			l.cutAt(artStepRemoved, func() { _, _ = l.scanner.UndoArtSave(l.t.Context(), saved.ID) })
+		}, func(l *artSaveLib) { l.wantBack(mine, nil) }},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			l := newArtSaveLib(t)
+			tt.cut(l)
+			mount := l.unmount()
+			l.scanner = NewScanner(l.st, l.opts) // A start with the disk away.
+			if err := l.scanner.RecoverArtSaves(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			if saves, err := l.st.UnfinishedArtSaves(t.Context()); err != nil || len(saves) != 1 || saves[0].State != tt.state {
+				t.Fatalf("unfinished with the root down = %+v, %v; want the save still %s", saves, err, tt.state)
+			}
+			mount()
+			l.scanner = NewScanner(l.st, l.opts) // A start with it back.
+			if err := l.scanner.RecoverArtSaves(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			if saves, err := l.st.UnfinishedArtSaves(t.Context()); err != nil || len(saves) != 0 {
+				t.Fatalf("unfinished after recovery = %+v, %v", saves, err)
+			}
+			tt.want(l)
+		})
+	}
+}
+
+// An artist folder holding an album's disc folders is that album's folder:
+// its folder.jpg would be the album's cover, so the thumb is artist.jpg.
+func TestSaveArtThumbBesideDiscFolders(t *testing.T) {
+	t.Parallel()
+	l := newArtSaveLib(t)
+	l.songs(
+		tagged{bandFolder + "/CD1/01.flac", bandName, "Discs", "Third", 2002, 1},
+		tagged{"Elsewhere/Else/01.flac", otherName, "Else", "Theirs", 2002, 1}, // So the root is nobody's.
+	)
+	l.scan(Quick)
+	p, f := l.thumbPlan()
+	if p.Dir != bandFolder || f.Name != artistName {
+		t.Errorf("thumb = %s in %q, want artist.jpg in %s", f.Name, p.Dir, bandFolder)
+	}
+}
+
+// A file the organizer moved since its save is gone from where the save wrote
+// it: undo leaves it, and the original it replaced, which went along with it.
+func TestUndoAfterOrganizeLeavesWhatMoved(t *testing.T) {
+	t.Parallel()
+	l := newArtSaveLib(t)
+	mine := photo(t, 300, 300, shade(10))
+	p := l.backInTheWay(mine)
+	saved := l.mustSave(p, []string{backName}, []string{backName}, l.originals)
+	l.run(l.preview(OrganizeScope{}))
+	moved := l.albumFolder()
+	if moved == bandAlbum {
+		t.Fatalf("the organizer left One in %s", moved)
+	}
+	done := l.undo(saved.ID)
+	if f := done.Files[0]; f.Undone || f.Reason != ArtUndoGone {
+		t.Errorf("undo = %+v, want back.jpg left, gone", f)
+	}
+	if !bytes.Equal(l.read(moved+"/"+backName), l.originals[backName]) || !bytes.Equal(l.read(moved+"/"+backName+backupSuffix), mine) {
+		t.Errorf("%s holds %v; want back.jpg as saved, and its backup beside it", moved, l.left(moved))
+	}
+	if _, err := os.Stat(filepath.Join(l.roots[0], bandAlbum)); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("%s is still there: %v", bandAlbum, err)
+	}
+}
+
+// albumFolder is where One's songs are now.
+func (l *artSaveLib) albumFolder() string {
+	l.t.Helper()
+	layout, err := l.st.FolderLayout(l.t.Context())
+	if err != nil {
+		l.t.Fatal(err)
+	}
+	f, ok := albumFolders(layout.Tracks)[l.albumRow]
+	if !ok {
+		l.t.Fatal("One has no folder")
+	}
+	return f.dir
 }
