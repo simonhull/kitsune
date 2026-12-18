@@ -389,6 +389,101 @@ describe('Player', () => {
 	});
 });
 
+describe('a shuffle whose songs are still to come', () => {
+	/** A shuffle session's first song playing, and its next two still with the server. */
+	async function shuffling(goesOn = true) {
+		const made = setup();
+		const songs = album(3);
+		const of = (index: number) => ({ album: songs, track: songs.tracks[index] as Track });
+		const ref = { id: 'pending-1' };
+		let more = goesOn;
+		made.player.shuffleGoesOn = (shuffle) => shuffle === ref && more;
+		made.player.playSongs([of(0)], ref);
+		await settle();
+		return {
+			...made,
+			ref,
+			of,
+			ends: () => {
+				more = false;
+			}
+		};
+	}
+
+	it('plays on through a Next with nothing queued, and moves on once the songs come', async () => {
+		const { player, output, ref, of } = await shuffling();
+		player.next();
+		await settle();
+		expect(player.current?.id).toBe('t0');
+		expect(player.status).toBe('playing');
+		expect(output.playing).toBe(true);
+		expect(player.finished).toBe(false);
+
+		player.extendShuffle(ref, [of(1), of(2)]);
+		await settle();
+		expect(player.current?.id).toBe('t1');
+		expect(player.status).toBe('playing');
+		expect(player.queue?.tracks.map(({ id }) => id)).toEqual(['t0', 't1', 't2']);
+	});
+
+	it('waits, loading, when a song ends before the next has come', async () => {
+		const { player, output, ref, of } = await shuffling();
+		output.elapse(100);
+		expect(player.status).toBe('loading');
+		expect(player.finished).toBe(false);
+		player.extendShuffle(ref, [of(1)]);
+		await settle();
+		expect(player.current?.id).toBe('t1');
+		expect(player.status).toBe('playing');
+	});
+
+	it('comes to rest when the session ends with a song over and nothing more', async () => {
+		const { player, output, ref, ends } = await shuffling();
+		output.elapse(100);
+		ends();
+		player.shuffleEnded(ref);
+		expect(player.finished).toBe(true);
+		expect(player.status).toBe('paused');
+	});
+
+	it('lets a Next go when the session ends, and the song plays on', async () => {
+		const { player, output, ref, of, ends } = await shuffling();
+		player.next();
+		ends();
+		player.shuffleEnded(ref);
+		player.extendShuffle(ref, [of(1)]);
+		await settle();
+		expect(player.current?.id).toBe('t0');
+		expect(output.playing).toBe(true);
+	});
+
+	it('drops a waiting Next once anything else is asked, such as a pause', async () => {
+		const { player, ref, of } = await shuffling();
+		player.next();
+		player.pause();
+		player.extendShuffle(ref, [of(1)]);
+		await settle();
+		expect(player.current?.id).toBe('t0');
+		expect(player.status).toBe('paused');
+	});
+
+	it('asks the shuffle for its songs while it waits', async () => {
+		const { player } = await shuffling();
+		const asked = vi.fn();
+		player.onward.shuffle = asked;
+		player.next();
+		expect(asked).toHaveBeenCalledOnce();
+	});
+
+	it('comes to rest as before when the session has nothing more', async () => {
+		const { player, output } = await shuffling(false);
+		player.next();
+		await settle();
+		expect(player.finished).toBe(true);
+		expect(output.playing).toBe(false);
+	});
+});
+
 describe('the transport before the first play', () => {
 	it('does nothing with nothing loaded', () => {
 		const { library, player } = setup();

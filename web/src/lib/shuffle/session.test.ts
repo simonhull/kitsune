@@ -219,6 +219,48 @@ describe('Shuffles', () => {
 		expect(player.queue?.tracks.length).toBeGreaterThan(3);
 	});
 
+	it('takes a Next pressed before the first page to the first song it brings', async () => {
+		let answer: (page: ShufflePage) => void = () => undefined;
+		const { library, player, shuffles } = setup({
+			startShuffle: () =>
+				new Promise((done) => {
+					answer = done;
+				})
+		});
+		await library.loadAlbum('a');
+		shuffles.start(sourceOf([unitOf('a-0')]));
+		player.next();
+		await settle();
+		expect(player.current?.id).toBe('a-0');
+		expect(player.sounding).toBe(true);
+		answer(page(0, 'a-0'));
+		await settle();
+		expect(player.current?.id).toBe('a-1');
+		expect(player.sounding).toBe(true);
+	});
+
+	it('tells the player when a session has nothing after its first song, and lets a Next go', async () => {
+		let answer: (page: ShufflePage) => void = () => undefined;
+		const { library, player, shuffles } = setup({
+			startShuffle: () =>
+				new Promise((done) => {
+					answer = done;
+				})
+		});
+		const ended = vi.spyOn(player, 'shuffleEnded');
+		await library.loadAlbum('a');
+		shuffles.start({ ...sourceOf([unitOf('a-0')]), mode: 'finite' });
+		player.next();
+		await settle();
+		expect(shuffles.current?.goesOn).toBe(true);
+		answer({ ...page(0, 'a-0', 1), mode: 'finite', done: true });
+		await settle();
+		expect(shuffles.current?.goesOn).toBe(false);
+		expect(ended).toHaveBeenCalledWith(shuffles.current?.ref);
+		expect(player.current?.id).toBe('a-0');
+		expect(player.sounding).toBe(true);
+	});
+
 	it('stops feeding a queue someone replaced', async () => {
 		const { library, player, shuffles } = setup();
 		await library.loadAlbum('a');

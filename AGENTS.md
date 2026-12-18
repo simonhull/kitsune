@@ -896,7 +896,11 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   are the songs its rules choose when the session starts, the limit applied, its genre rules through
   the shuffler's `Genres`.
 - The web client starts every shuffle without waiting: it picks the first song from what it holds
-  and plays it, and asks `POST /me/shuffles` with it as `first` at the same time.
+  and plays it, and asks `POST /me/shuffles` with it as `first` at the same time. A Next, or a song's
+  end, that finds nothing queued yet while the session has more to come (`Shuffle.goesOn`) waits for
+  it: the song playing plays on, the player moves on when the songs arrive (`extendShuffle`), and it
+  rests as at any queue's end once the session has none (`shuffleEnded`). The fixtures' `?shuffleMs=`
+  holds the session's pages back.
 
 ## Artwork
 - `internal/artwork` renders covers, artist images and album extras during the scan and knows

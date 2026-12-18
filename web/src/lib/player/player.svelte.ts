@@ -108,6 +108,11 @@ export class Player implements PlayerView {
 	 * runs on the play path.
 	 */
 	heard: (moment: Heard) => void = () => undefined;
+	/**
+	 * Whether a shuffle's session has songs still to come past those queued. Set by the shuffler;
+	 * until it says, the player knows of none.
+	 */
+	shuffleGoesOn: (shuffle: ShuffleRef) => boolean = () => false;
 
 	readonly #library: Library;
 	readonly #untagged: () => number;
@@ -130,6 +135,11 @@ export class Player implements PlayerView {
 	#announced: Listen | null = null;
 	/** Set by a restore: the first sound does what beginning the queue would have. */
 	#restored = false;
+	/**
+	 * A move on that found nothing queued in a shuffle with more to come: it goes when the songs do,
+	 * unless anything else has been asked of the player since (its run has moved on).
+	 */
+	#wanted: { run: number; ending: ListenEnding } | null = null;
 
 	/**
 	 * Nothing audio-related exists until the first play: this module loads with no window.
@@ -417,14 +427,41 @@ export class Player implements PlayerView {
 		}
 	}
 
-	/** Adds a shuffle's next songs, while its queue is the one playing. Reports whether it was. */
+	/**
+	 * Adds a shuffle's next songs, while its queue is the one playing, and moves on to the first of
+	 * them if a move on was waiting for it. Reports whether it was the queue playing.
+	 */
 	extendShuffle(shuffle: ShuffleRef, songs: readonly Queued[]): boolean {
 		if (this.queue?.shuffle !== shuffle) {
 			return false;
 		}
-		this.queue = extended(this.queue, songs);
+		const grown = extended(this.queue, songs);
+		const wanted = this.#wanted?.run === this.#run ? this.#wanted : null;
+		const onward = wanted === null ? null : next(grown);
+		if (wanted !== null && onward !== null) {
+			this.#wanted = null;
+			this.#begin(onward, wanted.ending);
+			return true;
+		}
+		this.queue = grown;
 		this.#show();
 		return true;
+	}
+
+	/**
+	 * The shuffler's word that `shuffle` has nothing more to come. A move on still waiting for its
+	 * songs after the song before it ended goes on as at the end of any queue; one pressed while a
+	 * song plays, or paused, is let go, and that song stays as it is.
+	 */
+	shuffleEnded(shuffle: ShuffleRef): void {
+		const wanted = this.#wanted;
+		if (wanted === null || this.queue?.shuffle !== shuffle) {
+			return;
+		}
+		this.#wanted = null;
+		if (wanted.run === this.#run && wanted.ending === 'completed') {
+			this.#advance('completed');
+		}
 	}
 
 	/**
@@ -845,6 +882,8 @@ export class Player implements PlayerView {
 		const after = next(grown);
 		if (after !== null) {
 			this.#begin(after, ending);
+		} else if (grown.shuffle !== undefined && this.shuffleGoesOn(grown.shuffle)) {
+			this.#awaitShuffle(grown, ending);
 		} else if (grown.later === undefined && this.repeating === 'all') {
 			// Round again from the first song, in the order it plays: nothing past it comes back.
 			this.#begin(rewound(grown), ending);
@@ -853,6 +892,21 @@ export class Player implements PlayerView {
 		} else {
 			this.#awaitList(grown, ending);
 		}
+	}
+
+	/**
+	 * A shuffle with nothing queued after the song playing, whose session has more to come (its
+	 * first page not yet in, say): the move on goes when its songs do ({@link Player.extendShuffle}).
+	 * A song still playing, or paused, stays as it is meanwhile; one that has ended waits, loading.
+	 */
+	#awaitShuffle(queue: Queue, ending: ListenEnding): void {
+		if (ending === 'completed') {
+			this.#run += 1;
+			this.status = 'loading';
+		}
+		this.#wanted = { run: this.#run, ending };
+		// A restored shuffle tops up only once a song begins: its songs are asked for now.
+		this.onward.shuffle?.(queue);
 	}
 
 	/** The end of the queue: back at the first track, paused, ready to go round again. */

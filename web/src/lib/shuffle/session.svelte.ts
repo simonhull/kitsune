@@ -201,6 +201,11 @@ export class Shuffle {
 		};
 	}
 
+	/** Whether it has songs still to come past those queued: from the server, or picks to queue. */
+	get goesOn(): boolean {
+		return !this.done || this.picks.length > 0;
+	}
+
 	/** Whether the player is still playing this shuffle. */
 	get active(): boolean {
 		return this.#player.queue?.shuffle === this.ref;
@@ -318,6 +323,9 @@ export class Shuffle {
 						void this.topUp();
 					}
 				});
+			}
+			if (this.active && !this.goesOn) {
+				this.#player.shuffleEnded(this.ref);
 			}
 		} finally {
 			this.#topping = false;
@@ -487,6 +495,8 @@ export class Shuffles {
 				void shuffle.topUp();
 			}
 		};
+		// A Next with nothing queued yet waits for the songs a shuffle still has to come.
+		playing.shuffleGoesOn = (ref) => this.current?.ref === ref && this.current.goesOn;
 	}
 
 	/**
