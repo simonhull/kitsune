@@ -69,6 +69,8 @@ type Options struct {
 	OrganizeStep func(step, rel string) error
 	// GainStep is the same for a ReplayGain run.
 	GainStep func(step, rel string)
+	// ArtSaveStep is the same for a save of artwork to a folder.
+	ArtSaveStep func(step, name string)
 	// Reader names the tag reader, stamped on the issues it raises so that a
 	// newer one reads their files again. Empty means audiometa's version.
 	Reader string
@@ -146,6 +148,9 @@ type Scanner struct {
 	// gainFault, nil but in tests, is told each step of a ReplayGain run: it
 	// may stop the run there by panicking, as a crash would.
 	gainFault func(step, rel string)
+	// artSaveFault, nil but in tests, is told each step of a save of artwork
+	// or its undo: it may stop it there by panicking, as a crash would.
+	artSaveFault func(step, name string)
 }
 
 // NewScanner returns a scanner that writes to st.
@@ -154,7 +159,7 @@ func NewScanner(st *store.Store, opts Options) *Scanner { //nolint:gocritic // h
 		st: st, reader: cmp.Or(opts.Reader, audiometa.GetVersion()), workers: opts.Workers,
 		batchSize: defaultBatchSize, log: opts.Logger, now: opts.Now, artwork: opts.Artwork,
 		write: opts.Write, genres: opts.Genres, claim: newLibraryLock(), lock: newLibraryLock(), organizeFault: opts.OrganizeStep,
-		gainFault:   opts.GainStep,
+		gainFault: opts.GainStep, artSaveFault: opts.ArtSaveStep,
 		fingerprint: readFingerprint, wantPass: make(chan struct{}, 1), redaily: make(chan struct{}, 1),
 		measure: measureFile, wantLoudness: make(chan struct{}, 1), edits: editsPending{want: make(chan struct{}, 1)},
 		rerooted: make(chan struct{}, 1), scanEnded: make(chan struct{}, 1),
