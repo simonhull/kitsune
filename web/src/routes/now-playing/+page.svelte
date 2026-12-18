@@ -523,7 +523,7 @@
 
 	.controls-slot {
 		width: min(calc(640px * var(--step)), 100%);
-		height: 90px;
+		height: calc(90px * var(--step));
 	}
 
 	.next {

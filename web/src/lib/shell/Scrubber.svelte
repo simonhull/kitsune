@@ -99,12 +99,12 @@
 		min-width: 0;
 		display: flex;
 		align-items: center;
-		gap: 14px;
+		gap: calc(14px * var(--step));
 	}
 
 	.time {
 		font-family: var(--font-mono);
-		font-size: var(--type-mono);
+		font-size: calc(var(--type-mono) * var(--step));
 		font-variant-numeric: tabular-nums;
 		color: var(--wash);
 		white-space: nowrap;
@@ -113,8 +113,8 @@
 	.track {
 		position: relative;
 		flex: 1;
-		height: 8px;
-		border-radius: 4px;
+		height: calc(8px * var(--step));
+		border-radius: calc(4px * var(--step));
 		background: var(--rail);
 		cursor: pointer;
 		touch-action: none;
@@ -134,7 +134,7 @@
 	.fill {
 		position: absolute;
 		inset: 0 auto 0 0;
-		border-radius: 4px;
+		border-radius: calc(4px * var(--step));
 		background: var(--fox);
 	}
 

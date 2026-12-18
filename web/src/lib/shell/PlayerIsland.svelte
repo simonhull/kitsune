@@ -178,6 +178,7 @@
 		<button
 			type="button"
 			class="ctl shuffle"
+			class:large={expanded}
 			class:on={player.shuffling}
 			class:scramble-a={scramble === 'a'}
 			class:scramble-b={scramble === 'b'}
@@ -199,6 +200,7 @@
 		<button
 			type="button"
 			class="ctl repeat"
+			class:large={expanded}
 			class:on={repeat !== 'off'}
 			class:turn-a={turn === 'a'}
 			class:turn-b={turn === 'b'}
@@ -224,6 +226,7 @@
 	<button
 		type="button"
 		class="ctl skip previous"
+		class:large={expanded}
 		aria-label="Previous"
 		data-roam
 		onclick={() => {
@@ -249,6 +252,7 @@
 	<button
 		type="button"
 		class="ctl skip next"
+		class:large={expanded}
 		aria-label="Next"
 		data-roam
 		onclick={() => {
@@ -357,16 +361,22 @@
 </aside>
 
 <style>
+	/*
+	 * From 2560 the island takes the page's size step, as everything around it does: every length
+	 * here is its 1x size times --step, never `zoom`, so what the morph engine measures of it and
+	 * what it writes on it (the glass in flight, the slot on Now playing) stay in the page's pixels.
+	 * --island-radius-px is the 1x radius: the glass's flight multiplies it by the step.
+	 */
 	.island {
-		--island-radius: var(--radius-28);
+		--island-radius: calc(var(--radius-28) * var(--step));
 		--island-radius-px: 28;
 
 		position: fixed;
 		left: 50%;
-		bottom: calc(24px + env(safe-area-inset-bottom));
+		bottom: calc(24px * var(--step) + env(safe-area-inset-bottom));
 		transform: translateX(-50%);
 		z-index: 4;
-		width: min(820px, calc(100% - 32px));
+		width: min(calc(820px * var(--step)), calc(100% - 32px));
 	}
 
 	/* The selection bar has its place: it sinks out of the way, and comes back the same way. */
@@ -421,13 +431,14 @@
 		position: relative;
 		display: flex;
 		align-items: center;
-		gap: 16px;
-		padding: 11px 13px 11px 11px;
+		gap: calc(16px * var(--step));
+		padding: calc(11px * var(--step)) calc(13px * var(--step)) calc(11px * var(--step))
+			calc(11px * var(--step));
 	}
 
 	.expanded .content {
-		gap: 14px;
-		padding: 17px 21px;
+		gap: calc(14px * var(--step));
+		padding: calc(17px * var(--step)) calc(21px * var(--step));
 	}
 
 	/* A new album arrives at rest, in place: no morph carries this one. */
@@ -470,17 +481,17 @@
 	.now {
 		display: flex;
 		align-items: center;
-		gap: 12px;
+		gap: calc(12px * var(--step));
 		flex: 1;
 		min-width: 0;
-		min-height: var(--target);
+		min-height: calc(var(--target) * var(--step));
 	}
 
 	/* The cover's own box: it lifts on hover and wears the focus print, outside the art's clip. */
 	.cover {
 		position: relative;
 		flex: none;
-		border-radius: var(--radius-16);
+		border-radius: calc(var(--radius-16) * var(--step));
 		transition:
 			translate 200ms var(--curve-settle),
 			rotate 200ms var(--curve-settle);
@@ -489,9 +500,9 @@
 	.thumb {
 		position: relative;
 		display: block;
-		width: 52px;
-		height: 52px;
-		border-radius: var(--radius-16);
+		width: calc(52px * var(--step));
+		height: calc(52px * var(--step));
+		border-radius: calc(var(--radius-16) * var(--step));
 		overflow: hidden;
 	}
 
@@ -505,6 +516,11 @@
 		color: var(--text);
 		opacity: 0;
 		transition: opacity 120ms ease-out;
+	}
+
+	.up :global(svg) {
+		width: calc(18px * var(--step));
+		height: calc(18px * var(--step));
 	}
 
 	.now:focus-visible {
@@ -535,12 +551,12 @@
 	.names {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+		gap: calc(2px * var(--step));
 		min-width: 0;
 	}
 
 	.song {
-		font-size: var(--type-body);
+		font-size: calc(var(--type-body) * var(--step));
 		font-weight: 600;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -549,7 +565,7 @@
 
 	.artist {
 		overflow: hidden;
-		font-size: 13px;
+		font-size: calc(13px * var(--step));
 		color: var(--text-meta);
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -557,7 +573,7 @@
 
 	.time {
 		font-family: var(--font-mono);
-		font-size: var(--type-mono);
+		font-size: calc(var(--type-mono) * var(--step));
 		font-variant-numeric: tabular-nums;
 		color: var(--text-meta);
 		white-space: nowrap;
@@ -577,11 +593,11 @@
 	.pair {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: calc(10px * var(--step));
 	}
 
 	.pair {
-		margin-right: 10px;
+		margin-right: calc(10px * var(--step));
 	}
 
 	/*
@@ -591,8 +607,8 @@
 	.ctl {
 		position: relative;
 		isolation: isolate;
-		width: var(--target);
-		height: var(--target);
+		width: calc(var(--target) * var(--step));
+		height: calc(var(--target) * var(--step));
 		padding: 0;
 		background: transparent;
 		color: var(--text-secondary);
@@ -622,6 +638,28 @@
 			opacity 120ms ease-out;
 	}
 
+	/*
+	 * Glyph sizes step up with the controls. On the buttons' own classes, not the island's, so a
+	 * picture of a control flying between the island and Now playing keeps its glyph's size.
+	 */
+	.ctl :global(svg) {
+		width: calc(19px * var(--step));
+		height: calc(19px * var(--step));
+	}
+
+	.ctl.large :global(svg),
+	.skip :global(svg),
+	.pause :global(svg) {
+		width: calc(20px * var(--step));
+		height: calc(20px * var(--step));
+	}
+
+	.skip.large :global(svg),
+	.pause.large :global(svg) {
+		width: calc(22px * var(--step));
+		height: calc(22px * var(--step));
+	}
+
 	.ctl :global(svg) {
 		transition:
 			translate var(--morph-room) var(--curve-settle),
@@ -631,11 +669,11 @@
 
 	.lit {
 		position: absolute;
-		bottom: 4px;
+		bottom: calc(4px * var(--step));
 		left: 50%;
-		width: 4px;
-		height: 4px;
-		margin-left: -2px;
+		width: calc(4px * var(--step));
+		height: calc(4px * var(--step));
+		margin-left: calc(-2px * var(--step));
 		border-radius: 50%;
 		background: var(--fox);
 	}
@@ -643,25 +681,25 @@
 	/* Repeat this song: a small fox badge with a 1, at the glyph's shoulder. */
 	.one {
 		position: absolute;
-		top: 6px;
-		right: 5px;
-		width: 13px;
-		height: 13px;
+		top: calc(6px * var(--step));
+		right: calc(5px * var(--step));
+		width: calc(13px * var(--step));
+		height: calc(13px * var(--step));
 		display: grid;
 		place-items: center;
 		border-radius: 50%;
 		background: var(--fox);
 		color: var(--fox-ink);
 		font-family: var(--font-mono);
-		font-size: 9px;
+		font-size: calc(9px * var(--step));
 		font-weight: 700;
 		line-height: 1;
 	}
 
 	.pause {
 		position: relative;
-		width: 52px;
-		height: 52px;
+		width: calc(52px * var(--step));
+		height: calc(52px * var(--step));
 		background: var(--fox);
 		color: var(--fox-ink);
 		transition:
@@ -671,8 +709,8 @@
 	}
 
 	.pause.large {
-		width: 56px;
-		height: 56px;
+		width: calc(56px * var(--step));
+		height: calc(56px * var(--step));
 	}
 
 	/* Hover only where something hovers: a tap on a phone mustn't leave a wash behind. */
@@ -836,7 +874,7 @@
 	}
 
 	.now:focus-visible .cover::after {
-		border-radius: calc(var(--radius-16) + 3px);
+		border-radius: calc(var(--radius-16) * var(--step) + 3px);
 	}
 
 	@keyframes print-land {
@@ -880,7 +918,7 @@
 		position: absolute;
 		left: 0;
 		bottom: 0;
-		height: 3px;
+		height: calc(3px * var(--step));
 		background: var(--fox);
 	}
 
@@ -955,11 +993,11 @@
 	/* Where it was left: a stamped tag on the island's shoulder. */
 	.tag {
 		position: absolute;
-		left: 22px;
-		bottom: calc(100% - 12px);
+		left: calc(22px * var(--step));
+		bottom: calc(100% - 12px * var(--step));
 		z-index: 5;
-		height: 26px;
-		padding: 0 10px;
+		height: calc(26px * var(--step));
+		padding: 0 calc(10px * var(--step));
 		display: flex;
 		align-items: center;
 		border-radius: var(--radius-pill);
@@ -967,7 +1005,7 @@
 		border: 2px solid var(--fox-line);
 		color: var(--fox-text);
 		font-family: var(--font-mono);
-		font-size: 11px;
+		font-size: calc(11px * var(--step));
 		font-weight: 700;
 		letter-spacing: 0.08em;
 		white-space: nowrap;
@@ -1046,13 +1084,13 @@
 	.transport {
 		display: flex;
 		align-items: center;
-		gap: 14px;
+		gap: calc(14px * var(--step));
 	}
 
 	/* Now playing's pill starts with the pair, then 12 px, then the transport. */
 	.transport .pair {
-		gap: 14px;
-		margin-right: 12px;
+		gap: calc(14px * var(--step));
+		margin-right: calc(12px * var(--step));
 	}
 
 	/* The compact island keeps the pair down to 900 wide; below that, Now playing has it. */

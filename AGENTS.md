@@ -1075,8 +1075,10 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   Closing an editor lays the page again in front of it (`Morphs.layAgain`, `laidAgain`). One opened
   again while it gives way (`key`) takes over from where that had got to. No scrims but the folder
   picker's backdrop; no sheets on a phone (`Floating`'s `full`). Reduced motion is a 120 ms blend with
-  shapes set at once. `Floating` sizes take the page's `--step` (`zoom` on its faces). Nothing on the
-  play path reads layout for this: a press on any other control costs a `closest`.
+  shapes set at once. `Floating` sizes take the page's `--step` (`zoom` on its faces). The player
+  island takes it in its own lengths (`calc(… * var(--step))`), never `zoom`: the engine writes the
+  glass's flight and Now playing's slot onto it in the page's pixels. Nothing on the play path reads
+  layout for this: a press on any other control costs a `closest`.
 - The Server, Trash, Organize and Duplicates are rooms too, and a duplicate group and Matching are
   their records (`serverRecords`): every pair among them and the nav's rooms unfolds from the press in
   the page (a row, a crumb, a tab, a button; a control whose code navigates counts for 1.5 s, and a

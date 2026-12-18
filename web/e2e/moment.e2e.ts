@@ -313,6 +313,40 @@ test.describe('wherever it is seen', () => {
 		await landsOn(page, () => close(page).click(), '/', continueCover(page));
 	});
 
+	test('at 3840 the island takes the step, and the poster goes back into its thumb', async ({
+		page
+	}) => {
+		const sizes = (): Promise<{ step: number; boxes: number[][] }> =>
+			page.evaluate(() => ({
+				step: Number.parseFloat(
+					getComputedStyle(document.documentElement).getPropertyValue('--step')
+				),
+				// Laid-out sizes: the island may still be rising in, scaled, as it arrives.
+				boxes: ['aside.island', 'aside .thumb', 'aside .pause'].map((selector) => {
+					const box = document.querySelector(selector);
+					return box instanceof HTMLElement ? [box.offsetWidth, box.offsetHeight] : [0, 0];
+				})
+			}));
+		await playGlasshouse(page);
+		const desk = await sizes();
+		await page.setViewportSize({ width: 3840, height: 2160 });
+		const wide = await sizes();
+		expect(wide.step).toBeGreaterThan(desk.step);
+		// Every part of it, its box, cover and Play, one step up, as the page around it is.
+		for (const [index, [width, height]] of desk.boxes.entries()) {
+			const [wideWidth, wideHeight] = wide.boxes[index] ?? [0, 0];
+			expect(Math.abs(wideWidth - width * wide.step)).toBeLessThan(2);
+			expect(Math.abs(wideHeight - height * wide.step)).toBeLessThan(2);
+		}
+		await nav(page, 'Artists').click();
+		await at(page, '/artists');
+		await landed(page);
+		const before = await thumb(page).boundingBox();
+		await openMoment(page);
+		await landsOn(page, () => close(page).click(), '/artists', thumb(page));
+		expect(await thumb(page).boundingBox()).toEqual(before);
+	});
+
 	test('at 3840 Close turns back in mid-flight', async ({ page }) => {
 		await page.setViewportSize({ width: 3840, height: 2160 });
 		await playGlasshouse(page);

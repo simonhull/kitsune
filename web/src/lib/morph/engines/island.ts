@@ -61,9 +61,10 @@ export class IslandShape {
 
 	/** Learns the shape to end on, once the island has its new state. */
 	aim(): void {
-		this.#restingRadius = Number.parseFloat(
-			getComputedStyle(this.#island).getPropertyValue('--island-radius-px')
-		);
+		// The 1x radius, on the page's size step as the island's own CSS has it.
+		const style = getComputedStyle(this.#island);
+		const step = Number.parseFloat(style.getPropertyValue('--step')) || 1;
+		this.#restingRadius = Number.parseFloat(style.getPropertyValue('--island-radius-px')) * step;
 	}
 
 	measure(): void {
