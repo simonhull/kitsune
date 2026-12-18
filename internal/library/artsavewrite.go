@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 
 	"github.com/simonhull/kitsune/internal/store"
@@ -149,9 +150,10 @@ func (s *Scanner) saveArt(ctx context.Context, p *ArtSavePlan, picks []int, req 
 	roots := openRoots{}
 	defer roots.close()
 	sums := map[string][32]byte{}
+	temps := s.writeTemps(ctx, roots, p.Root, p.Dir, todo)
 	for i := range todo {
 		todo[i].row.ID = start.Files[i].ID
-		done := s.writeArtFile(ctx, roots, p.Root, p.Dir, &todo[i].row, todo[i].data)
+		done := s.writeArtFile(ctx, roots, p.Root, p.Dir, &todo[i].row, temps[i])
 		if serr := s.st.SettleArtSaveFile(ctx, &done); serr != nil {
 			return nil, serr //nolint:wrapcheck // As above.
 		}
@@ -224,52 +226,69 @@ func (s *Scanner) bytesFor(f *ArtSaveFile, original []byte) (pending, error) {
 	return pd, nil
 }
 
-// writeArtFile writes one journaled file into dir under root: what is in its
-// way moved aside to its .kitsune-bak, never over anything; its bytes into a
-// temp file beside it, synced; then linked at its name, which fails if anything
-// is there. A step that fails puts back what was moved aside. It returns the
-// row settled.
-func (s *Scanner) writeArtFile(ctx context.Context, roots openRoots, root, dir string, row *store.ArtSaveFile, data []byte) store.ArtSaveFile {
+// writeTemps writes each file's bytes into a temp file beside its name, synced,
+// all at once: a save waits about one sync, not one a file, which on a spinning
+// disk is most of its time. It returns each temp's name, "" where writing it
+// failed, and tells the fault hook of each once all are synced.
+func (s *Scanner) writeTemps(ctx context.Context, roots openRoots, root, dir string, todo []pending) []string {
+	temps := make([]string, len(todo))
+	r, err := roots.root(root)
+	if err != nil {
+		return temps
+	}
+	var wg sync.WaitGroup
+	for i := range todo {
+		suffix, idErr := NewID(s.now())
+		if idErr != nil {
+			continue
+		}
+		name := filepath.Join(dir, "."+todo[i].row.Name+".kitsune-"+suffix+".tmp")
+		wg.Go(func() {
+			if werr := writeSynced(r, name, todo[i].data); werr != nil {
+				_ = r.Remove(name) // Best effort: a scan sweeps one left behind.
+				s.log.WarnContext(ctx, "art save: writing a file failed", "path", filepath.Join(dir, todo[i].row.Name), "err", werr)
+				return
+			}
+			temps[i] = name
+		})
+	}
+	wg.Wait()
+	for i, tmp := range temps {
+		if tmp != "" {
+			s.artFault(artStepTemp, todo[i].row.Name)
+		}
+	}
+	return temps
+}
+
+// writeArtFile puts one journaled file in place in dir under root from tmp, its
+// bytes synced beside it ("" when writing them failed): what is in its way moved
+// aside to its .kitsune-bak, never over anything, then tmp linked at its name,
+// which fails if anything is there. A step that fails puts back what was moved
+// aside and removes tmp. It returns the row settled.
+func (s *Scanner) writeArtFile(ctx context.Context, roots openRoots, root, dir string, row *store.ArtSaveFile, tmp string) store.ArtSaveFile {
 	done := *row
+	r, err := roots.root(root)
 	skip := func(reason string, moved []string) store.ArtSaveFile {
+		if tmp != "" && r != nil {
+			_ = r.Remove(tmp) // Best effort: a scan sweeps one left behind.
+		}
 		s.putAsidesBack(ctx, roots, root, dir, moved)
 		done.State, done.Reason = store.ArtFileSkipped, reason
 		return done
 	}
-	var moved []string
-	for _, a := range row.Asides {
-		err := roots.moveBack(root, filepath.Join(dir, a), filepath.Join(dir, a+backupSuffix))
-		switch {
-		case errors.Is(err, errPathTaken):
-			return skip(ArtSkipBackupTaken, moved)
-		case err != nil:
-			s.log.WarnContext(ctx, "art save: moving a file aside failed", "path", filepath.Join(dir, a), "err", err)
-			return skip(ArtSkipFailed, moved)
-		}
-		moved = append(moved, a)
+	if err != nil || tmp == "" {
+		return skip(ArtSkipFailed, nil)
+	}
+	if moved, reason := s.moveAsides(ctx, roots, root, dir, row.Asides); reason != "" {
+		return skip(reason, moved)
 	}
 	s.artFault(artStepAside, row.Name)
-	r, err := roots.root(root)
-	if err != nil {
-		return skip(ArtSkipFailed, moved)
-	}
-	suffix, err := NewID(s.now())
-	if err != nil {
-		return skip(ArtSkipFailed, moved)
-	}
-	tmp := filepath.Join(dir, "."+row.Name+".kitsune-"+suffix+".tmp")
-	if err = writeSynced(r, tmp, data); err != nil {
-		_ = r.Remove(tmp) // Best effort: a scan sweeps one left behind.
-		s.log.WarnContext(ctx, "art save: writing a file failed", "path", filepath.Join(dir, row.Name), "err", err)
-		return skip(ArtSkipFailed, moved)
-	}
-	s.artFault(artStepTemp, row.Name)
 	if err = roots.moveBack(root, tmp, filepath.Join(dir, row.Name)); err != nil {
-		_ = r.Remove(tmp)
 		if errors.Is(err, errPathTaken) {
-			return skip(ArtSkipTaken, moved)
+			return skip(ArtSkipTaken, row.Asides)
 		}
-		return skip(ArtSkipFailed, moved)
+		return skip(ArtSkipFailed, row.Asides)
 	}
 	s.artFault(artStepWritten, row.Name)
 	info, err := r.Stat(filepath.Join(dir, row.Name))
@@ -278,6 +297,24 @@ func (s *Scanner) writeArtFile(ctx context.Context, roots openRoots, root, dir s
 	}
 	done.State = store.ArtFileWritten
 	return done
+}
+
+// moveAsides moves each of names in dir to its .kitsune-bak, never over
+// anything, and returns those it moved; on a failure, with why (else "").
+func (s *Scanner) moveAsides(ctx context.Context, roots openRoots, root, dir string, names []string) ([]string, string) { //nolint:gocritic // unnamedResult: the names moved and why it stopped, as the comment says; nonamedreturns forbids naming them.
+	var moved []string
+	for _, a := range names {
+		err := roots.moveBack(root, filepath.Join(dir, a), filepath.Join(dir, a+backupSuffix))
+		switch {
+		case errors.Is(err, errPathTaken):
+			return moved, ArtSkipBackupTaken
+		case err != nil:
+			s.log.WarnContext(ctx, "art save: moving a file aside failed", "path", filepath.Join(dir, a), "err", err)
+			return moved, ArtSkipFailed
+		}
+		moved = append(moved, a)
+	}
+	return moved, ""
 }
 
 // putAsidesBack moves each name's .kitsune-bak back to its name in dir, never
