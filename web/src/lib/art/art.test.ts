@@ -98,8 +98,10 @@ describe('imageCredits', () => {
 		]);
 	});
 
-	it('says nothing for the library’s own files', () => {
-		expect(imageCredits({ thumb: image('folder'), background: image('folder') })).toEqual([]);
+	it('says the library’s own files are yours, on the paper tag', () => {
+		expect(imageCredits({ thumb: image('folder'), background: image('folder') })).toEqual([
+			[{ text: 'PHOTO AND BACKDROP' }, { text: 'YOUR FILES', paper: true }]
+		]);
 	});
 
 	it('still credits a pinned picture by where it came from', () => {
@@ -119,7 +121,7 @@ describe('imageCredits', () => {
 			text: 'COMMONS ›',
 			href: 'https://commons.wikimedia.org/x'
 		});
-		// An upload and a folder's picture ask nothing to be said.
+		// An upload and a pinned folder's picture ask nothing to be said.
 		for (const from of ['upload', 'folder'] as const) {
 			expect(imageCredits({ thumb: { ...image('pinned'), pinnedFrom: from } })).toEqual([]);
 		}

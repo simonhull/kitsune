@@ -67,6 +67,8 @@ export function initialColors(artistId: string): { ground: string; ink: string }
 export interface CreditPart {
 	text: string;
 	href?: string;
+	/** On the paper tag, as a bio from the library's own files wears it. */
+	paper?: boolean;
 }
 
 const sourceNames: Partial<Record<ExtraImage['source'], string>> = {
@@ -76,11 +78,16 @@ const sourceNames: Partial<Record<ExtraImage['source'], string>> = {
 	coverartarchive: 'COVER ART ARCHIVE'
 };
 
+const yourFiles = 'YOUR FILES';
+
 /**
  * The source a credit line names. A pinned picture is named by where it came from (`pinnedFrom`), so
- * what its source asks to be said stays said; a folder's or an upload asks nothing.
+ * what its source asks to be said stays said; an upload, or a pin from the folder, asks nothing.
  */
 function creditName(image: ExtraImage): string | undefined {
+	if (image.source === 'folder') {
+		return yourFiles;
+	}
 	if (image.source !== 'pinned') {
 		return sourceNames[image.source];
 	}
@@ -104,8 +111,8 @@ function listed(words: readonly string[]): string {
 
 /**
  * What the hero says of where its pictures came from: one line per source that asks to be named,
- * the author, the license and the page where the source gives them. The library's own files ask
- * nothing, so pictures from them say nothing.
+ * the author, the license and the page where the source gives them. Pictures from the library's own
+ * files say so on the paper tag.
  */
 export function imageCredits(images: ArtistImages): CreditPart[][] {
 	const kinds = ['thumb', 'background', 'logo'] as const;
@@ -135,6 +142,9 @@ export function imageCredits(images: ArtistImages): CreditPart[][] {
 				...(credit.licenseUrl === undefined ? {} : { href: credit.licenseUrl })
 			});
 		}
+		if (name === yourFiles) {
+			return [...parts, { text: name, paper: true }];
+		}
 		parts.push(
 			credit?.pageUrl === undefined ? { text: name } : { text: `${name} ›`, href: credit.pageUrl }
 		);
@@ -146,7 +156,7 @@ export function imageCredits(images: ArtistImages): CreditPart[][] {
 export function bioTag(source: ArtistBio['source']): string {
 	switch (source) {
 		case 'nfo':
-			return 'YOUR FILES';
+			return yourFiles;
 		case 'wikipedia':
 			return 'WIKIPEDIA';
 		case 'lastfm':
