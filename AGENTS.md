@@ -1176,9 +1176,23 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   Automatic at its foot. A pin moves the ring at the press, and once the server has it
   `library.showArtistImage` puts it on the page so the stage develops it in place; a list read again
   keeps the tiles where they stood (`keepOrder`). Look again now has no surface: the menu closes, a
-  toast says so (`ArtworkToast`, never up with Trash's or a playlist's). The hero credits a pinned
+  toast says so (`ArtworkToast`). The hero credits a pinned
   picture by its `pinnedFrom`. The fixtures' states are `?artwork=pinned|failed|off|held` and
   `?artworkMs=`; nothing on the play path waits on any of it.
+- Save artwork to folder (`lib/artsave/`): one item (`SaveItem.svelte`) in the artist hero's ⋯ and the
+  album ⋯, for `library.admin` whatever `canTrash` says: with tag writes off, or any other `why`, it
+  stays, dimmed (`aria-disabled`, still a stop), with the reason under it. It reads the plan as the menu
+  opens (`saver.svelte.ts`), and the menu's own box reshapes into one confirm for both
+  (`SaveConfirm.svelte`, Floating's `files` look): new files ticked, one already there unticked with
+  Replace, a blocked one that can't be, and the kinds the folder gives listed quietly (an album's own
+  cover from `extras.coverSource`, since the plan leaves it out). Its words are `words.ts` and its ticks
+  `picks.ts`, both pure. A refusal stays in the confirm; a 409 with a plan shows that plan, what was
+  unticked still so and every Replace asked again, and no answer at all never says nothing was written.
+  Nothing is optimistic: the page changes on the `artists` or `library` event, and the hero then credits
+  the pictures YOUR FILES. The toast undoes exactly that save (`ArtSaveToast.svelte`). `Toast.svelte` is
+  the pill ReplayGain's, Choose artwork's and this one share, and `newestToastOnly` (the layout) keeps
+  one toast up among all of them: a new toast joins its list. The fixtures' states are `?save=` (see
+  `fixture.ts`) and `?saveMs=`; nothing on the play path waits on any of it.
 - Nothing is cued: `library.playing` follows the player, which starts empty until something plays or
   `resume` restores the record, paused. Saving (`lib/player/resume.svelte.ts`) never waits on the play
   path and only writes once this browser has changed something.
