@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, fixtures, test } from './fixture';
+import { expect, fixtures, insetInPage, test } from './fixture';
 
 /**
  * Choose artwork (plan 072's fourth phase), on the fixtures: the artist hero's ⋯ buds its menu for
@@ -222,7 +222,7 @@ test('on a phone the menu buds upward and the picker is it at the phone’s widt
 	const dialog = page.getByRole('dialog', { name: 'Choose artwork' });
 	await expect(picker(page)).toContainText('LOW TIDE CHOIR · 6A1B…5F');
 	const box = await dialog.boundingBox();
-	expect(box !== null && Math.round(box.x) === 16 && Math.round(box.width) === 358).toBe(true);
+	expect(await insetInPage(dialog)).toEqual({ left: 16, right: 16 });
 	const tiles = picker(page).locator('[data-candidate]');
 	const [a, b, c] = [
 		await tiles.nth(0).boundingBox(),
