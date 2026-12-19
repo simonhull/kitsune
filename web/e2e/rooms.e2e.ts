@@ -124,10 +124,11 @@ async function turnsBack(page: Page, to: Room, back: Room): Promise<void> {
 	await place(page, back).click();
 	await at(page, back);
 	// Its own picture is taken over, not left beside it: only the room just left is under it now.
-	expect(
-		await page.locator('.shell > .ghost-layer > [data-morph-ghost="page"]').count(),
+	// The URL is a frame ahead of that, and slowed down a picture left beside it would stay for seconds.
+	await expect(
+		page.locator('.shell > .ghost-layer > [data-morph-ghost="page"]'),
 		'the room gone back to goes on from its own picture'
-	).toBe(1);
+	).toHaveCount(1, { timeout: 1000 });
 	const headline = await page.evaluate(() => {
 		const unit = document.querySelector<HTMLElement>('.shell > main [data-morph-headline]');
 		return unit === null ? null : /scale\(([\d.]+)\)/u.exec(unit.style.transform)?.[1];
