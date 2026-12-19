@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, fixtures, landed, test } from './fixture';
+import { expect, fixtures, insetInPage, landed, test } from './fixture';
 
 /**
  * Save artwork to folder (plan 072's sixth phase), on the fixtures: the artist's and the album's ⋯
@@ -249,12 +249,7 @@ test.describe('on a phone', () => {
 	test('the confirm is the page’s width, and the toast its short words', async ({ page }) => {
 		await openConfirm(page, 'there');
 		const surface = page.getByRole('dialog', { name: 'Save artwork to folder' });
-		await expect
-			.poll(async () => {
-				const box = await surface.boundingBox();
-				return box === null ? null : [Math.round(box.x), Math.round(box.width)];
-			})
-			.toEqual([16, 358]);
+		await expect.poll(async () => insetInPage(surface)).toEqual({ left: 16, right: 16 });
 		await expect(row(page, 'fanart.jpg')).toContainText('Background · already there');
 		await expect(confirm(page)).not.toContainText('1920');
 		// At the foot, in the thumb's reach, and no taller for what Replace says.
