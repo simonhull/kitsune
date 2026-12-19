@@ -184,12 +184,15 @@ test('a source that failed or is off says so, and the first read says it is aski
 	await expect(picker(page)).toContainText('FANART.TV IS OFF');
 });
 
-test('an artist with no MusicBrainz ID offers only Choose artwork, its folder’s portrait chosen', async ({
+test('an artist with no MusicBrainz ID offers Choose artwork and Save, its folder’s portrait chosen', async ({
 	page
 }) => {
 	await page.goto(fixtures('/artists/artist-ana-lindqvist'));
 	await page.getByRole('button', { name: 'More for Ana Lindqvist' }).click();
-	await expect(page.getByRole('menuitem')).toHaveCount(1);
+	await expect(page.getByRole('menuitem')).toHaveCount(2);
+	await expect(page.getByTestId('save-artwork')).toContainText(
+		'Everything here already comes from their folder.'
+	);
 	await page.getByRole('menuitem', { name: 'Choose artwork…' }).click();
 	await page.getByRole('tab', { name: 'Thumb' }).click();
 	await expect(tile(page, 'folder')).toContainText('YOUR FILES');
