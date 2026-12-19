@@ -186,7 +186,8 @@
 			place();
 			await tick();
 			surface.reshape();
-			if (!(panel?.contains(document.activeElement) ?? false)) {
+			// The words that held the focus went; one that has moved to another surface stays there.
+			if (document.activeElement === null || document.activeElement === document.body) {
 				items().at(0)?.focus();
 			}
 		});
