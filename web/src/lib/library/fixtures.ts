@@ -1,5 +1,9 @@
 import { createArtFixture } from './artFixture.ts';
-import { createArtSaveFixture, type ArtSaveFixture } from '#lib/artsave/fixture.ts';
+import {
+	createArtSaveFixture,
+	type ArtSaveFixture,
+	type ArtSaveHeld
+} from '#lib/artsave/fixture.ts';
 import { createArtworkFixture, type ArtworkFixture } from '#lib/choose/fixture.ts';
 import { changedSettings, foldersFixture, settingsFixture } from './settingsFixtures.ts';
 import { fnv1a } from '#lib/cover/cover.ts';
@@ -967,6 +971,8 @@ export interface FixtureOptions {
 	save?: ArtSaveFixture | undefined;
 	/** How long a save and its undo take, in milliseconds. */
 	saveMs?: number | undefined;
+	/** A save's answer held until `kitsune:save-answers`. */
+	saveHeld?: ArtSaveHeld | undefined;
 	/** Where Choose artwork starts: see `createArtworkFixture`. */
 	artwork?: ArtworkFixture | undefined;
 	/** How long Choose artwork's candidates take, in milliseconds. */
@@ -1945,6 +1951,7 @@ export function createFixtureSource(options: FixtureOptions = {}): LibrarySource
 			art,
 			mode: options.save,
 			saveMs: options.saveMs ?? 0,
+			held: options.saveHeld,
 			writes: () => signedIn.canTrash,
 			album: liveAlbum,
 			artist: (id) => artistLinks.find((artist) => artist.id === id)?.name,

@@ -5,8 +5,10 @@
  * already there), `blocked` (its `.kitsune-bak` too), `busy` (the first save finds a scan),
  * `changed` (an old one appears before the first save), `partial` (a logo or a second disc can't be
  * written), `stays` (undoing, the background or the back changed since), `undoBusy` (the first undo
- * finds a scan), `noFolder`, `unavailable` and `nothing`. With `?tagWrites=off` the plan says so.
- * `?saveMs=` holds a save and an undo that long.
+ * finds a scan), `lost` (the first save writes its files, and its answer never comes), `noFolder`, `unavailable` and `nothing`. With `?tagWrites=off` the plan says so.
+ * `?saveMs=` holds a save and an undo that long, and
+ * `?saveHeld=plan` or `?saveHeld=save` holds that answer until a test dispatches
+ * `kitsune:save-answers`.
  */
 import type { ArtFixture } from '#lib/library/artFixture.ts';
 import type { ExtraImage } from '#lib/library/source.ts';
@@ -32,6 +34,7 @@ const states = [
 	'partial',
 	'stays',
 	'undoBusy',
+	'lost',
 	'noFolder',
 	'unavailable',
 	'nothing'
@@ -70,11 +73,21 @@ export interface ShownArt {
 	image: ExtraImage;
 }
 
+/** An answer a test lets go itself. */
+export type ArtSaveHeld = 'plan' | 'save';
+
+/** The `?saveHeld=` a fixtures page opens on. */
+export function artSaveHeld(value: string | null): ArtSaveHeld | undefined {
+	return value === 'plan' || value === 'save' ? value : undefined;
+}
+
 export interface ArtSaveFixtureOptions {
 	art: ArtFixture;
 	mode: ArtSaveFixture | undefined;
 	/** How long a save and an undo take. */
 	saveMs: number;
+	/** The answer held until a test lets it go. */
+	held: ArtSaveHeld | undefined;
 	/** Whether tag writes are on. */
 	writes: () => boolean;
 	/** An album's title and its artist's name, for its folder; undefined for no such album. */
@@ -93,6 +106,7 @@ export function createArtSaveFixture(o: ArtSaveFixtureOptions): ArtSaveSource {
 	/** An old file sits where the background, or the back, would go. */
 	let oldThere = o.mode === 'there' || o.mode === 'blocked' || o.mode === 'stays';
 	let refuseSave = o.mode === 'busy' || o.mode === 'changed';
+	let loseAnswer = o.mode === 'lost';
 	let refuseUndo = o.mode === 'undoBusy';
 	const saves = new Map<string, { subject: ArtSaveSubject; saved: ArtSaved }>();
 	const listeners = new Set<(albums: string[]) => void>();
@@ -172,6 +186,14 @@ export function createArtSaveFixture(o: ArtSaveFixtureOptions): ArtSaveSource {
 	const fails = ({ kind, disc }: { kind: ArtSaveKind; disc?: number }): boolean =>
 		o.mode === 'partial' && (kind === 'logo' || disc === 2);
 
+	async function heldFor(what: ArtSaveHeld): Promise<void> {
+		if (o.held === what) {
+			await new Promise((resolve) => {
+				addEventListener('kitsune:save-answers', resolve, { once: true });
+			});
+		}
+	}
+
 	async function slowly<T>(answer: () => T): Promise<T> {
 		if (o.saveMs > 0) {
 			await new Promise((resolve) => setTimeout(resolve, o.saveMs));
@@ -180,10 +202,11 @@ export function createArtSaveFixture(o: ArtSaveFixtureOptions): ArtSaveSource {
 	}
 
 	return {
-		plan: (subject) => o.respond(() => planOf(subject)),
+		plan: (subject) => heldFor('plan').then(() => o.respond(() => planOf(subject))),
 
-		save: (subject, request) =>
-			slowly((): ArtSaved => {
+		save: async (subject, request) => {
+			await heldFor('save');
+			return slowly((): ArtSaved => {
 				if (refuseSave) {
 					refuseSave = false;
 					if (o.mode === 'busy') {
@@ -230,8 +253,13 @@ export function createArtSaveFixture(o: ArtSaveFixtureOptions): ArtSaveSource {
 				oldThere &&= request.replace.length === 0;
 				saves.set(saved.id ?? '', { subject, saved });
 				tell(subject);
+				if (loseAnswer) {
+					loseAnswer = false;
+					throw new ArtSaveError(0, '');
+				}
 				return saved;
-			}),
+			});
+		},
 
 		undo: (id) =>
 			slowly((): ArtUndone => {

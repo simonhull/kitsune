@@ -110,6 +110,11 @@ export class ArtSaveError extends Error {
 	readonly retry: boolean;
 	readonly plan: ArtSavePlan | undefined;
 
+	/** Whether it can't say what was written: no answer came, or the server failed midway. */
+	get unknown(): boolean {
+		return this.status === 0 || this.status >= 500;
+	}
+
 	constructor(
 		status: number,
 		detail: string,

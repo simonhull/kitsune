@@ -430,6 +430,11 @@ export function createArtFixture({
 						}
 					: { discs: [], coverSource };
 			}
+			// Its songs are measured, so its ⋯ has both confirms.
+			case 'tin-lantern-78':
+				return {
+					discs: save ? [{ disc: 0, image: filed(albumId, 'discart.png', ferryDiscs[1][0]) }] : []
+				};
 			default:
 				return { discs: [] };
 		}

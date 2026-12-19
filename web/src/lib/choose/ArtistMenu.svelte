@@ -6,11 +6,10 @@
 	confirm are the menu itself at the phone's width, clear of the island.
 -->
 <script lang="ts">
-	import { untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import SaveConfirm from '#lib/artsave/SaveConfirm.svelte';
 	import SaveItem from '#lib/artsave/SaveItem.svelte';
-	import { artSaver } from '#lib/artsave/saver.svelte.ts';
+	import { ArtSave, artSaver } from '#lib/artsave/saver.svelte.ts';
 	import Floating from '#lib/pages/Floating.svelte';
 	import ArtworkPicker from './ArtworkPicker.svelte';
 	import { chooser } from './chooser.svelte.ts';
@@ -24,23 +23,15 @@
 	const widths = { menu: 300, picker: 880, confirm: 520, save: 600 } as const;
 	const width = $derived(widths[face]);
 
-	$effect(() => {
-		if (open === null) {
-			untrack(() => {
-				artSaver.forget();
-			});
-		}
-	});
-
-	/** Whose art Save would write. */
-	const subject = $derived(
-		open === null ? null : { album: false, id: open.artistId, name: open.name }
+	/** What Save would write, this opening's own. */
+	const save = $derived(
+		open === null ? null : new ArtSave({ album: false, id: open.artistId, name: open.name })
 	);
 	/** The face the box is drawn for: one that grows as what it says arrives reshapes to it. */
 	const drawn = $derived(
 		face === 'save'
-			? `save-${String(artSaver.shown)}`
-			: face === 'menu' && artSaver.why !== undefined
+			? `save-${String(save?.shown)}`
+			: face === 'menu' && save?.why !== undefined
 				? 'menu-why'
 				: face
 	);
@@ -103,7 +94,7 @@
 		role={face === 'menu' ? 'menu' : 'dialog'}
 		name="artist-menu"
 		onclose={(refocus) => {
-			if (chooser.busy !== null || artSaver.saving) {
+			if (chooser.busy !== null || (save !== null && save.busy !== null)) {
 				return;
 			}
 			// Esc on the confirm goes back to where it came from; a press elsewhere closes it all.
@@ -125,13 +116,13 @@
 			/>
 		{:else if face === 'confirm'}
 			<NotThisArtist {open} phone={phone.current} />
-		{:else if face === 'save' && subject !== null && artSaver.plan !== undefined}
+		{:else if face === 'save' && save?.plan !== undefined}
 			<SaveConfirm
-				{subject}
-				plan={artSaver.plan}
+				{save}
+				plan={save.plan}
 				phone={phone.current}
-				onclose={() => {
-					chooser.close(true);
+				onclose={(refocus) => {
+					chooser.close(refocus);
 				}}
 			/>
 		{:else}
@@ -147,14 +138,16 @@
 			>
 				Choose artwork…
 			</button>
-			{#if artSaver.can && subject !== null}
-				<SaveItem
-					{subject}
-					big
-					onopen={() => {
-						chooser.save();
-					}}
-				/>
+			{#if artSaver.can && save !== null}
+				{#key save}
+					<SaveItem
+						{save}
+						big
+						onopen={() => {
+							chooser.save();
+						}}
+					/>
+				{/key}
 			{/if}
 			{#if open.mbid !== undefined}
 				<button

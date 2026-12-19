@@ -4,32 +4,33 @@
 	under it: the administrator learns what to change.
 -->
 <script lang="ts">
-	import { untrack } from 'svelte';
-	import { artSaver } from './saver.svelte.ts';
-	import type { ArtSaveSubject } from './types.ts';
+	import { onMount } from 'svelte';
+	import type { ArtSave } from './saver.svelte.ts';
 	import { lookingNote, menuNote, unreadNote, whyWords } from './words.ts';
 
 	interface Props {
-		subject: ArtSaveSubject;
+		/** What this opening of the menu holds. */
+		save: ArtSave;
 		/** The artist's menu: its items are a step larger than the album's. */
 		big?: boolean;
-		/** The plan is here and can be confirmed. */
+		/** The plan is here and can be confirmed, and the item is still the last thing pressed. */
 		onopen: () => void;
 	}
 
-	let { subject, big = false, onopen }: Props = $props();
+	let { save, big = false, onopen }: Props = $props();
 
-	const key = $derived(`${String(subject.album)}:${subject.id}`);
-	$effect.pre(() => {
-		void key;
-		untrack(() => {
-			artSaver.look(subject);
-		});
+	/** The menu still shows it: a press that waited for the plan gives way to what came after. */
+	let here = true;
+	onMount(() => {
+		save.look();
+		return () => {
+			here = false;
+		};
 	});
 
-	const why = $derived(artSaver.why);
+	const why = $derived(save.why);
 	const note = $derived.by(() => {
-		const { load } = artSaver;
+		const { load, subject } = save;
 		switch (load.kind) {
 			case 'loading':
 				return lookingNote;
@@ -41,7 +42,7 @@
 	});
 
 	async function press(): Promise<void> {
-		if (why === undefined && (await artSaver.ready())) {
+		if (why === undefined && (await save.ready()) && here) {
 			onopen();
 		}
 	}
@@ -61,7 +62,7 @@
 	{#if why === undefined}
 		<span class="note">{note}</span>
 	{:else}
-		<span class="why">{whyWords(why, subject)}</span>
+		<span class="why">{whyWords(why, save.subject)}</span>
 	{/if}
 </button>
 

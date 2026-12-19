@@ -24,7 +24,7 @@ import type { DuplicatesSource } from '#lib/duplicates/types.ts';
 import type { OrganizeEvent, OrganizeSource } from '#lib/organize/types.ts';
 import { gainFixture } from '#lib/replaygain/fixture.ts';
 import { metadataFixture } from '#lib/metadata/fixture.ts';
-import { artSaveFixture } from '#lib/artsave/fixture.ts';
+import { artSaveFixture, artSaveHeld } from '#lib/artsave/fixture.ts';
 import type { ArtSaveSource } from '#lib/artsave/types.ts';
 import { artworkFixture } from '#lib/choose/fixture.ts';
 import type { ArtworkSource } from '#lib/choose/types.ts';
@@ -2115,6 +2115,7 @@ function fromQuery(): Library {
 	const metadataArtist = Number(query.get('metadataArtist') ?? 0);
 	const save = artSaveFixture(query.get('save'));
 	const saveMs = Number(query.get('saveMs') ?? 0);
+	const saveHeld = artSaveHeld(query.get('saveHeld'));
 	const artwork = artworkFixture(query.get('artwork'));
 	const artworkMs = Number(query.get('artworkMs') ?? 0);
 	const scan = Number(query.get('scan') ?? 0);
@@ -2142,6 +2143,7 @@ function fromQuery(): Library {
 					artwork,
 					save,
 					...(saveMs > 0 ? { saveMs } : {}),
+					saveHeld,
 					...(artworkMs > 0 ? { artworkMs } : {}),
 					...(metadataArtist > 0 ? { metadataArtistMs: metadataArtist } : {}),
 					...(organizeAlbum > 0 ? { organizeAlbumMs: organizeAlbum } : {}),

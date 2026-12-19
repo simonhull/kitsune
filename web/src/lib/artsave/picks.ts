@@ -2,6 +2,18 @@
 
 import type { ArtSavePlan, ArtSaveRequest } from './types.ts';
 
+export const nonePicked: ReadonlySet<string> = new Set();
+
+/** The ticks with one file's set or cleared. */
+export function withPick(
+	picked: ReadonlySet<string>,
+	name: string,
+	on: boolean
+): ReadonlySet<string> {
+	const others = [...picked].filter((each) => each !== name);
+	return new Set(on ? [...others, name] : others);
+}
+
 /** What a plan opens on: every file with nothing in its way. One already there waits for Replace. */
 export function firstPicks({ files }: Pick<ArtSavePlan, 'files'>): ReadonlySet<string> {
 	return new Set(files.filter(({ state }) => state === 'new').map(({ name }) => name));

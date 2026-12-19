@@ -285,3 +285,132 @@ test('with reduced motion it saves and undoes the same', async ({ page }) => {
 	await toast(page).getByRole('button', { name: 'Undo' }).click();
 	await expect(toast(page)).toContainText('Took the 3 files back out');
 });
+
+const card = (page: Page, title: string) =>
+	page.locator('main').getByRole('group', { name: title, exact: true });
+const menuOf = (page: Page, name: string) => page.getByRole('menu', { name, exact: true });
+
+/** Whether the focus is inside what a locator names. */
+const holdsFocus = (menu: ReturnType<typeof menuOf>): Promise<boolean> =>
+	menu.evaluate((element) => element.contains(document.activeElement));
+
+/** Lets the answer `?saveHeld=` holds go, and gives the page the frames it would show it in. */
+const answer = (page: Page): Promise<void> =>
+	page.evaluate(async () => {
+		dispatchEvent(new Event('kitsune:save-answers'));
+		for (let frame = 0; frame < 5; frame += 1) {
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+		}
+	});
+
+test.describe('while an answer is on its way', () => {
+	test('a press on Save gives way to Choose artwork…, pressed after it', async ({ page }) => {
+		await openMenu(page, 'board&saveHeld=plan');
+		await item(page).click();
+		await page.getByRole('menuitem', { name: 'Choose artwork…' }).click();
+		await expect(page.getByTestId('artwork-picker')).toBeVisible();
+		await answer(page);
+		await expect(confirm(page)).toHaveCount(0);
+		await expect(page.getByTestId('artwork-picker')).toBeVisible();
+	});
+
+	for (const [other, shows] of [
+		['Write ReplayGain…', 'Write ReplayGain'],
+		['Add to playlist', 'Add to playlist']
+	] as const) {
+		test(`a press on an album’s Save gives way to ${other}`, async ({ page }) => {
+			await page.goto(fixtures('/album/tin-lantern-78?save=board&saveHeld=plan'));
+			const more = page
+				.locator('main')
+				.getByRole('button', { name: /^More for/ })
+				.first();
+			await expect(more).toBeVisible();
+			await landed(page);
+			await more.click();
+			await item(page).click();
+			await page.getByRole('menuitem', { name: other }).click();
+			const shown = page.locator(`[data-surface][aria-label^="${shows}"]`);
+			await expect(shown).toBeVisible();
+			await answer(page);
+			await expect(confirm(page)).toHaveCount(0);
+			await expect(page.getByRole('dialog', { name: 'Save artwork to folder' })).toHaveCount(0);
+			await expect(shown).toBeVisible();
+		});
+	}
+
+	test('a save refused after its page was left says so in a toast', async ({ page }) => {
+		await openConfirm(page, 'busy&saveHeld=save');
+		await button(page, 'Save 3 files').click();
+		await page.getByRole('link', { name: 'Albums', exact: true }).first().click();
+		await expect(confirm(page)).toHaveCount(0);
+		await answer(page);
+		await expect(toast(page)).toContainText('Nothing was saved to Low Tide Choir’s folder');
+		await expect(toast(page).getByRole('button', { name: 'Undo' })).toHaveCount(0);
+	});
+
+	test('an album’s save that ends under another album’s menu leaves that menu be', async ({
+		page
+	}) => {
+		await page.goto(fixtures('/albums?save=board&saveHeld=save'));
+		await expect(card(page, 'Glasshouse')).toBeVisible();
+		await landed(page);
+		await card(page, 'Glasshouse').click({ button: 'right' });
+		await item(page).click();
+		await button(page, 'Save 1 file').click();
+		await card(page, 'Night Ferry').dispatchEvent('contextmenu', { clientX: 300, clientY: 300 });
+		const other = menuOf(page, 'Night Ferry');
+		await expect(other).toBeVisible();
+		await expect(confirm(page)).toHaveCount(0);
+		await answer(page);
+		await expect(toast(page)).toContainText('Saved 1 file to Glasshouse’s folder');
+		await expect(other).toBeVisible();
+		expect(await holdsFocus(other)).toBe(true);
+	});
+
+	for (const [save, ends] of [
+		['board', 'Saved 3 files to Low Tide Choir’s folder'],
+		['busy', 'so nothing was written']
+	] as const) {
+		test(`an artist’s save keeps its confirm, and an album’s menu its focus: ${save}`, async ({
+			page
+		}) => {
+			await openConfirm(page, `${save}&saveHeld=save`);
+			await button(page, 'Save 3 files').click();
+			await card(page, 'Glasshouse').dispatchEvent('contextmenu', {
+				clientX: 300,
+				clientY: 300
+			});
+			const other = menuOf(page, 'Glasshouse');
+			await expect(other).toBeVisible();
+			// The album's menu has read its own plan: the artist's is still the one being saved.
+			await expect(other).toContainText('1 FILE · THE DISC');
+			await expect(confirm(page)).toContainText('SAVE TO FOLDER · LOW TIDE CHOIR');
+			await expect(button(page, 'Saving…')).toBeDisabled();
+			await answer(page);
+			await expect(save === 'board' ? toast(page) : confirm(page)).toContainText(ends);
+			// The confirm has gone, or reshaped to its notice: neither took the focus.
+			if (save === 'board') {
+				await expect(confirm(page)).toHaveCount(0);
+			} else {
+				await landed(page);
+			}
+			await expect(other).toBeVisible();
+			expect(await holdsFocus(other)).toBe(true);
+		});
+	}
+
+	test('a save whose answer is lost is looked at again, never sent again', async ({ page }) => {
+		await openConfirm(page, 'lost');
+		await button(page, 'Save 3 files').click();
+		await expect(confirm(page).getByRole('alert')).toContainText('can’t say what was written');
+		await expect(confirm(page)).not.toContainText('CAN BE UNDONE');
+		await confirm(page).locator('button.save').click();
+		await expect(confirm(page).getByRole('alert')).toContainText(
+			'The earlier save may have written its files.'
+		);
+		await expect(confirm(page)).not.toContainText('NOTHING WAS WRITTEN');
+		await expect(confirm(page)).not.toContainText('CAN BE UNDONE');
+		await expect(row(page, 'folder.jpg')).toContainText('IN THE FOLDER');
+		await expect(toast(page)).toHaveCount(0);
+	});
+});

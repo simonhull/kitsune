@@ -10,9 +10,9 @@
 	import type { Picture } from '#lib/library/source.ts';
 	import Tick from '#lib/matching/Tick.svelte';
 	import { requestOf } from './picks.ts';
-	import { artSaver } from './saver.svelte.ts';
+	import type { ArtSave } from './saver.svelte.ts';
 	import SavePreview from './SavePreview.svelte';
-	import type { ArtSavePlan, ArtSaveSubject } from './types.ts';
+	import type { ArtSavePlan } from './types.ts';
 	import {
 		confirmWords,
 		fileCount,
@@ -20,19 +20,20 @@
 		kindName,
 		replaceNote,
 		saveRows,
-		whyWords,
 		type SaveRow
 	} from './words.ts';
 
 	interface Props {
-		subject: ArtSaveSubject;
+		save: ArtSave;
 		plan: ArtSavePlan;
 		phone: boolean;
-		onclose: () => void;
+		/** Done with; `refocus` unless the focus has gone to something else since. */
+		onclose: (refocus: boolean) => void;
 	}
 
-	let { subject, plan, phone, onclose }: Props = $props();
+	let { save, plan, phone, onclose }: Props = $props();
 
+	const subject = $derived(save.subject);
 	const album = $derived(subject.album ? library.album(subject.id) : undefined);
 	const artist = $derived.by(() => {
 		const load = subject.album ? undefined : library.artist(subject.id);
@@ -40,16 +41,25 @@
 	});
 	const coverInFiles = $derived(album?.extras?.coverSource === 'files');
 	const rows = $derived(saveRows(plan, coverInFiles));
-	const picked = $derived(artSaver.picked);
+	const picked = $derived(save.picked);
 	const count = $derived(requestOf(plan, picked).files.length);
 	const words = $derived(confirmWords(subject, plan, count, { phone, coverInFiles }));
-	const notice = $derived(artSaver.notice);
-	const { saving } = $derived(artSaver);
-	/** A changed plan may be one that can't be saved at all. */
-	const stopped = $derived(plan.why === undefined ? '' : whyWords(plan.why, subject));
-	const button = $derived(
-		saving ? 'Saving…' : notice?.again === true ? 'Try again' : `Save ${fileCount(count)}`
-	);
+	const notice = $derived(save.notice);
+	const busy = $derived(save.busy);
+	const looks = $derived(notice?.then === 'look');
+	const button = $derived.by(() => {
+		if (busy !== null) {
+			return busy === 'saving' ? 'Saving…' : 'Looking…';
+		}
+		switch (notice?.then) {
+			case 'look':
+				return 'Look again';
+			case 'again':
+				return 'Try again';
+			default:
+				return `Save ${fileCount(count)}`;
+		}
+	});
 
 	/** What the page shows of a kind the folder gives: the plan names the file, not its picture. */
 	function shown({ kind, disc }: SaveRow): Picture | undefined {
@@ -71,23 +81,34 @@
 	let panel: HTMLElement | undefined = $state();
 
 	function focusSave(): void {
-		const save = panel?.querySelector<HTMLButtonElement>('button.save');
-		(save?.disabled === true
+		const main = panel?.querySelector<HTMLButtonElement>('button.save');
+		(main?.disabled === true
 			? panel?.querySelector<HTMLButtonElement>('button.keep')
-			: save
+			: main
 		)?.focus({ preventScroll: true });
 	}
 
-	onMount(focusSave);
+	onMount(() => {
+		focusSave();
+		return save.confirm();
+	});
 
-	async function save(): Promise<void> {
-		if (await artSaver.save()) {
-			onclose();
+	/** Whether the focus is this confirm's to move: another menu may have opened over it. */
+	function holdsFocus(): boolean {
+		const held = document.activeElement;
+		return held === null || held === document.body || panel?.contains(held) === true;
+	}
+
+	async function go(): Promise<void> {
+		if (await save.go()) {
+			onclose(holdsFocus());
 			return;
 		}
 		// Disabled while it saved, the button let the focus go.
 		await tick();
-		focusSave();
+		if (holdsFocus()) {
+			focusSave();
+		}
 	}
 </script>
 
@@ -118,9 +139,9 @@
 							state={on ? 'all' : 'none'}
 							label={there ? `Replace ${file.name}` : `Save ${file.name}`}
 							size={22}
-							disabled={saving || file.state === 'blocked'}
+							disabled={busy !== null || file.state === 'blocked'}
 							toggle={(next) => {
-								artSaver.pick(file.name, next);
+								save.pick(file.name, next);
 							}}
 						/>
 					{/if}
@@ -150,9 +171,9 @@
 									state={on ? 'all' : 'none'}
 									label="Replace it"
 									size={20}
-									disabled={saving}
+									disabled={busy !== null}
 									toggle={(next) => {
-										artSaver.pick(file.name, next);
+										save.pick(file.name, next);
 									}}
 								/><span aria-hidden="true">Replace it</span>
 							</label>
@@ -164,21 +185,29 @@
 		{/each}
 	</ul>
 	{#if notice !== null}
-		<p class="notice" role="alert">{stopped === '' ? notice.words : stopped}</p>
+		<p class="notice" role="alert">{notice.words}</p>
 	{/if}
 	<div class="foot">
 		{#if !phone}
 			<span class="undo">{notice === null ? 'EVERY SAVE CAN BE UNDONE' : notice.foot}</span>
 		{/if}
-		<button type="button" class="keep" data-menu-item disabled={saving} onclick={onclose}>
+		<button
+			type="button"
+			class="keep"
+			data-menu-item
+			disabled={busy !== null}
+			onclick={() => {
+				onclose(true);
+			}}
+		>
 			Keep them here
 		</button>
 		<button
 			type="button"
 			class="save"
 			data-menu-item
-			disabled={saving || count === 0 || stopped !== ''}
-			onclick={() => void save()}
+			disabled={busy !== null || (!looks && (count === 0 || plan.why !== undefined))}
+			onclick={() => void go()}
 		>
 			{button}
 		</button>

@@ -4,7 +4,9 @@ import {
 	confirmWords,
 	folderWords,
 	menuNote,
+	lookedNotice,
 	refusedNotice,
+	refusedWords,
 	replaceNote,
 	savedWords,
 	saveRows,
@@ -163,25 +165,68 @@ describe('the confirm', () => {
 
 describe('a refusal', () => {
 	it('is Try again only where the same save may pass', () => {
-		const busy = refusedNotice(new ArtSaveError(409, 'a scan…', { retry: true }));
+		const busy = refusedNotice(new ArtSaveError(409, 'a scan…', { retry: true }), choir, false);
 		expect(busy).toEqual({
 			words:
 				'A scan, an edit or a run holds the library, so nothing was written. Try again in a moment.',
 			foot: 'NOTHING WAS WRITTEN',
-			again: true
+			then: 'again'
 		});
-		expect(refusedNotice(new ArtSaveError(409, 'x', { plan: plan(artist) })).again).toBe(false);
+		const changed = new ArtSaveError(409, 'x', { plan: plan(artist) });
+		expect(refusedNotice(changed, choir, false).then).toBe('save');
 	});
 
 	it('never claims nothing was written when no answer came', () => {
-		expect(refusedNotice(new ArtSaveError(0, '')).foot).toBe('');
-		expect(refusedNotice(new ArtSaveError(500, 'x')).foot).toBe('');
+		for (const status of [0, 500, 503]) {
+			const lost = refusedNotice(new ArtSaveError(status, 'x'), choir, true);
+			expect(lost).toMatchObject({ foot: '', then: 'look' });
+			expect(lost.words).not.toMatch(/nothing/iu);
+		}
+	});
+
+	it('says only what this save did, once an earlier one’s answer was lost', () => {
+		for (const refusal of [
+			new ArtSaveError(409, 'x', { retry: true }),
+			new ArtSaveError(409, 'x', { plan: plan(artist) }),
+			new ArtSaveError(409, 'x')
+		]) {
+			const { words, foot } = refusedNotice(refusal, choir, true);
+			expect(words).toContain('so this save wrote nothing');
+			expect(words).not.toContain('nothing was written');
+			expect(foot).toBe('');
+		}
+	});
+
+	it('says the earlier save may have written them, over the folder looked at again', () => {
+		expect(lookedNotice(plan(artist), choir).words).toBe(
+			'The earlier save may have written its files. This is what a save would write now.'
+		);
+		expect(lookedNotice({ ...plan([]), why: 'nothing' }, choir).words).toBe(
+			'The earlier save may have written its files. Everything here already comes from their folder.'
+		);
+	});
+
+	it('says itself in a toast once the confirm has gone', () => {
+		const words = (refusal: ArtSaveError, unsure = false): string =>
+			refusedWords(refusal, choir, unsure);
+		expect(words(new ArtSaveError(409, 'x', { retry: true }))).toBe(
+			'Nothing was saved to Low Tide Choir’s folder · a scan, an edit or a run holds the library'
+		);
+		expect(words(new ArtSaveError(409, 'x', { plan: plan(artist) }))).toBe(
+			'Nothing was saved to Low Tide Choir’s folder · it changed since'
+		);
+		expect(words(new ArtSaveError(0, ''))).toBe(
+			'Kitsune can’t say whether Low Tide Choir’s artwork was saved'
+		);
+		expect(words(new ArtSaveError(409, ''), true)).toBe(
+			'The last save wrote nothing to Low Tide Choir’s folder'
+		);
 	});
 
 	it('gives the server’s words for any other', () => {
-		expect(refusedNotice(new ArtSaveError(409, 'its folder can’t be read now')).words).toBe(
-			'Its folder can’t be read now. Nothing was written.'
-		);
+		expect(
+			refusedNotice(new ArtSaveError(409, 'its folder can’t be read now'), choir, false).words
+		).toBe('Its folder can’t be read now, so nothing was written.');
 	});
 });
 

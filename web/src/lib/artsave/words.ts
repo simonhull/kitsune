@@ -229,50 +229,92 @@ function sentence(detail: string): string {
 	return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
 }
 
-/** What the confirm says after a save the server refused. `wrote` is what is known of the files. */
+/** What the confirm says after a save that wasn't written, or whose answer never came. */
 export interface SaveNotice {
 	words: string;
-	/** The mono line at the foot; "" when no answer came to say. */
+	/** The mono line at the foot; "" when nothing can say what was written. */
 	foot: string;
-	/** Save is Try again: the same save may pass in a moment. */
-	again: boolean;
+	/** What the button does next: save, the same save again, or look at the folder first. */
+	then: 'save' | 'again' | 'look';
 }
 
-export function refusedNotice({ status, detail, retry, plan }: ArtSaveError): SaveNotice {
-	const foot = 'NOTHING WAS WRITTEN';
-	if (plan !== undefined) {
+/**
+ * A refusal, as the confirm says it. `unsure` is whether this save or one before it got no answer:
+ * then nothing says that nothing was written.
+ */
+export function refusedNotice(
+	refusal: ArtSaveError,
+	subject: ArtSaveSubject,
+	unsure: boolean
+): SaveNotice {
+	if (refusal.unknown) {
 		return {
 			words:
-				'The folder or the art changed, so nothing was written. This is what a save would write now.',
-			foot,
-			again: false
-		};
-	}
-	if (retry) {
-		return {
-			words: `${busyWords}, so nothing was written. Try again in a moment.`,
-			foot,
-			again: true
-		};
-	}
-	if (status === 0) {
-		return {
-			words: 'Kitsune couldn’t reach the server, so it can’t say what was written.',
+				refusal.status === 0
+					? 'Kitsune couldn’t reach the server, so it can’t say what was written. Look again before saving more.'
+					: 'The save failed partway, so some of its files may be written. Look again before saving more.',
 			foot: '',
-			again: true
+			then: 'look'
 		};
 	}
-	if (status >= 500) {
-		return { words: 'The save failed partway. Look again before saving.', foot: '', again: true };
+	const foot = unsure ? '' : 'NOTHING WAS WRITTEN';
+	const none = unsure ? 'this save wrote nothing' : 'nothing was written';
+	const { detail, plan } = refusal;
+	if (plan !== undefined) {
+		return {
+			words: `The folder or the art changed, so ${none}. ${nowWords(plan, subject)}`,
+			foot,
+			then: 'save'
+		};
+	}
+	if (refusal.retry) {
+		return { words: `${busyWords}, so ${none}. Try again in a moment.`, foot, then: 'again' };
 	}
 	return {
-		words:
-			detail === ''
-				? 'The server refused, so nothing was written.'
-				: `${sentence(detail)}. Nothing was written.`,
+		words: `${detail === '' ? 'The server refused' : sentence(detail)}, so ${none}.`,
 		foot,
-		again: true
+		then: 'again'
 	};
+}
+
+/** The plan a confirm now shows in the old one's place. */
+function nowWords({ why }: ArtSavePlan, subject: ArtSaveSubject): string {
+	return why === undefined ? 'This is what a save would write now.' : whyWords(why, subject);
+}
+
+/** After an answer that never came, the folder looked at again. */
+export function lookedNotice(plan: ArtSavePlan, subject: ArtSaveSubject): SaveNotice {
+	return {
+		words: `The earlier save may have written its files. ${nowWords(plan, subject)}`,
+		foot: '',
+		then: 'save'
+	};
+}
+
+/** The folder couldn't be looked at again: there is still no saying what was written. */
+export const unlookedNotice: SaveNotice = {
+	words: 'The earlier save may have written its files, and the folder couldn’t be looked at.',
+	foot: '',
+	then: 'look'
+};
+
+/** The same refusal as a toast, for a save whose confirm has gone. */
+export function refusedWords(
+	{ detail, plan, retry, unknown }: ArtSaveError,
+	{ name }: Pick<ArtSaveSubject, 'name'>,
+	unsure: boolean
+): string {
+	if (unknown) {
+		return `Kitsune can’t say whether ${name}’s artwork was saved`;
+	}
+	const none = `${unsure ? 'The last save wrote nothing' : 'Nothing was saved'} to ${name}’s folder`;
+	const because =
+		plan !== undefined
+			? 'it changed since'
+			: retry
+				? busyWords.charAt(0).toLowerCase() + busyWords.slice(1)
+				: detail.replace(/\.$/u, '');
+	return because === '' ? none : `${none} · ${because}`;
 }
 
 const leftWords: Record<NonNullable<ArtSavedFile['reason']>, string> = {
