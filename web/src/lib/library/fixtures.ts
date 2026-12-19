@@ -963,14 +963,14 @@ export interface FixtureOptions {
 	metadata?: MetadataFixture | undefined;
 	/** How long each artist of the artist pass takes, in milliseconds. */
 	metadataArtistMs?: number | undefined;
-	/** Where Choose artwork starts: see `createArtworkFixture`. */
-	artwork?: ArtworkFixture | undefined;
-	/** How long Choose artwork's candidates take, in milliseconds. */
-	artworkMs?: number | undefined;
 	/** What Save artwork to folder meets: see `createArtSaveFixture`. */
 	save?: ArtSaveFixture | undefined;
 	/** How long a save and its undo take, in milliseconds. */
 	saveMs?: number | undefined;
+	/** Where Choose artwork starts: see `createArtworkFixture`. */
+	artwork?: ArtworkFixture | undefined;
+	/** How long Choose artwork's candidates take, in milliseconds. */
+	artworkMs?: number | undefined;
 }
 
 /** A song in a fixture Trash: where it came from, and when. */

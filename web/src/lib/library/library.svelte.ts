@@ -2113,10 +2113,10 @@ function fromQuery(): Library {
 	const art = query.get('art') === 'late' ? 'late' : undefined;
 	const metadata = metadataFixture(query.get('metadata'));
 	const metadataArtist = Number(query.get('metadataArtist') ?? 0);
-	const artwork = artworkFixture(query.get('artwork'));
-	const artworkMs = Number(query.get('artworkMs') ?? 0);
 	const save = artSaveFixture(query.get('save'));
 	const saveMs = Number(query.get('saveMs') ?? 0);
+	const artwork = artworkFixture(query.get('artwork'));
+	const artworkMs = Number(query.get('artworkMs') ?? 0);
 	const scan = Number(query.get('scan') ?? 0);
 	if (scan <= 0) {
 		// A fake library has no business vouching for the real one on this origin.
