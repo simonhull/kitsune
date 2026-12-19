@@ -541,6 +541,7 @@ VALUES (?, ?, ?, ?, 'folder', ?, ?, ?, ?, ?)
 ON CONFLICT (album_id, kind, disc) DO UPDATE SET
     artwork_hash = excluded.artwork_hash,
     source = 'folder',
+    remote_id = NULL,
     credit = NULL,
     file_root = excluded.file_root,
     file_path = excluded.file_path,
