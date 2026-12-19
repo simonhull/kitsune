@@ -139,3 +139,23 @@ func TestPruneKeepsArchiveImages(t *testing.T) {
 		t.Errorf("artwork rows = %d, want the archive's front and back kept", n)
 	}
 }
+
+// A folder's back cover takes the archive's place whole: nothing of the
+// archive's, its ID included, stays on the row.
+func TestFolderImageForgetsTheSourcesID(t *testing.T) {
+	t.Parallel()
+	s := openTest(t)
+	writeAll(t, s, newWrite(0))
+	album := count(t, s, "SELECT id FROM albums WHERE group_key = 'album-0'")
+	back := archiveFront("back-1")
+	back.Kind = AlbumBack
+	writeArchive(t, s, album, *back)
+	if _, err := s.WriteExtras(t.Context(), &ExtrasWrite{AlbumImages: []AlbumImageWrite{{
+		AlbumID: album, AlbumULID: newWrite(0).Album.ULID, Kind: AlbumBack, Image: testArtwork("mine"), File: folderFile("A/back.jpg"),
+	}}}, time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if n := count(t, s, "SELECT count(*) FROM album_images WHERE album_id = ? AND source = 'folder' AND remote_id IS NULL", album); n != 1 {
+		t.Error("the folder's back cover kept the archive's ID")
+	}
+}
