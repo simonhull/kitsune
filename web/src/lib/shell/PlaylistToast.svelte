@@ -1,12 +1,9 @@
 <!--
 	The toast an add to a playlist, or a take-out, leaves above the player island: what it did, Add it
 	again when songs were skipped, Undo for exactly that, and a fox line draining over its 8 seconds.
-	It and Trash's are never up at once: the newer takes the other's place.
 -->
 <script lang="ts">
-	import { untrack } from 'svelte';
 	import { playlistActions, playlistToastMs } from '#lib/pages/playlistActions.svelte.ts';
-	import { trashBin } from '#lib/pages/trashBin.svelte.ts';
 	import { floorElements, floors } from './floor.svelte.ts';
 	import Icon from './Icon.svelte';
 	import { reshapeOn } from '#lib/morph/reshapeOn.svelte.ts';
@@ -39,22 +36,6 @@
 			}
 		}
 		lift = window.innerHeight - top + 20;
-	});
-
-	// One toast at a time: whichever came last stays.
-	$effect(() => {
-		if (playlistActions.toast?.id !== undefined) {
-			untrack(() => {
-				trashBin.dismiss();
-			});
-		}
-	});
-	$effect(() => {
-		if (trashBin.toast?.id !== undefined) {
-			untrack(() => {
-				playlistActions.dismiss();
-			});
-		}
 	});
 </script>
 

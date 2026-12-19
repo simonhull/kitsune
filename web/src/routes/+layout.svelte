@@ -45,6 +45,11 @@
 	import GainToast from '#lib/shell/GainToast.svelte';
 	import PlaylistToast from '#lib/shell/PlaylistToast.svelte';
 	import ArtworkToast from '#lib/shell/ArtworkToast.svelte';
+	import { newestToastOnly } from '#lib/shell/oneToast.svelte.ts';
+	import { chooser } from '#lib/choose/chooser.svelte.ts';
+	import { organizeEntry } from '#lib/organize/entry.svelte.ts';
+	import { playlistActions } from '#lib/pages/playlistActions.svelte.ts';
+	import { trashBin } from '#lib/pages/trashBin.svelte.ts';
 	import ArtistMenu from '#lib/choose/ArtistMenu.svelte';
 	import { albumOn, artistOn, navOf, routeIds } from '#lib/shell/routes.ts';
 	import { heroStage, posterStage } from '#lib/art/stage.svelte.ts';
@@ -222,6 +227,8 @@
 		};
 	});
 
+	newestToastOnly([trashBin, playlistActions, organizeEntry, replayGain, chooser]);
+
 	$effect(() => {
 		// An organize run's progress, for the nav's note on every page, while an administrator is in.
 		// A ReplayGain run's too, for the same slot, the album toast, and a run found after a reload.
@@ -301,7 +308,8 @@
 	{/if}
 	<div class="morph-layer" aria-hidden="true"></div>
 	<AlbumMenu />
-	{#if !atDoor}<TrashToast /><PlaylistToast /><OrganizeToast /><GainToast /><ArtworkToast />{/if}
+	{#if !atDoor}<TrashToast /><PlaylistToast /><OrganizeToast /><GainToast /><ArtworkToast
+		/>{/if}
 	{#if library.admin && !atDoor}<MatchSheet /><ArtistMenu />{/if}
 	{#if import.meta.env.DEV}<Hud />{/if}
 </div>
