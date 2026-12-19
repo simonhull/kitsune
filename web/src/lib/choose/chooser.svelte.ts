@@ -28,8 +28,8 @@ export interface ChooserOpen {
 	anchor: { left: number; right: number; top: number; bottom: number };
 }
 
-/** Which face the one surface shows: the menu, the picker, or Not this artist's confirm. */
-export type ChooserFace = 'menu' | 'picker' | 'confirm';
+/** Which face the one surface shows: the menu, the picker, Not this artist's confirm, or Save's. */
+export type ChooserFace = 'menu' | 'picker' | 'confirm' | 'save';
 
 /** One kind's candidates, as far as they've come. */
 export type CandidatesLoad =
@@ -201,6 +201,11 @@ class Chooser {
 		} catch (error) {
 			this.#fail(error, 'Couldn’t look again');
 		}
+	}
+
+	/** Save artwork to folder…: the menu reshapes into its confirm. */
+	save(): void {
+		this.face = 'save';
 	}
 
 	/** Not this artist…: the surface reshapes into its confirm. */

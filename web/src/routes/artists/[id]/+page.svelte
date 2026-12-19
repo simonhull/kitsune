@@ -151,7 +151,7 @@
 									{#each line as part, index (index)}
 										{#if index > 0}<span class="dot" aria-hidden="true">·</span>{/if}
 										{#if part.href === undefined}
-											<span>{part.text}</span>
+											<span class:paper={part.paper === true}>{part.text}</span>
 										{:else}
 											<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- The source's own page, not a route. -->
 											<a href={part.href} target="_blank" rel="noreferrer noopener">{part.text}</a>
@@ -303,6 +303,20 @@
 		font-size: calc(11px * var(--step));
 		letter-spacing: 0.08em;
 		color: var(--text-meta);
+	}
+
+	/* The paper tag: these came from the library's own folders. */
+	.credit .paper {
+		display: inline-block;
+		padding: calc(5px * var(--step)) calc(10px * var(--step));
+		border-radius: 3px;
+		background: var(--paper);
+		color: var(--paper-ink);
+		font-size: calc(10px * var(--step));
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		line-height: 1;
+		transform: rotate(1.5deg);
 	}
 
 	.credit .dot {

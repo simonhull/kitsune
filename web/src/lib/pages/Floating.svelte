@@ -36,11 +36,13 @@
 		name?: string | undefined;
 		/**
 		 * How its box is drawn: a menu's, a confirm's fox edge and misprint, or a danger confirm's
-		 * (Not this artist) danger edge and misprint.
+		 * (Not this artist) danger edge and misprint, or a list of files' to save, roomier.
 		 */
-		look?: 'menu' | 'confirm' | 'danger';
+		look?: 'menu' | 'confirm' | 'danger' | 'files';
 		/** What it is to assistive technology: a menu, or a confirm's dialog in its place. */
 		role?: 'menu' | 'dialog';
+		/** How far down its top stays, at the step 1: clear of the nav. Only while it fits under it. */
+		below?: number;
 	}
 
 	let {
@@ -57,7 +59,8 @@
 		from,
 		name,
 		look = 'menu',
-		role = 'menu'
+		role = 'menu',
+		below = 0
 	}: Props = $props();
 
 	/** Clear of the screen's edges by this much, and on a phone of the island by `floorGap`. */
@@ -122,6 +125,7 @@
 		const bottom = innerWidth <= phoneWidth ? floorTop() - floorGap : innerHeight - margin;
 		left = Math.max(margin, Math.min(x, innerWidth - shown - margin));
 		top = Math.max(margin, Math.min(above ? y - height : y, bottom - height));
+		top = Math.max(top, Math.min(below * step(), bottom - height));
 		placed = true;
 	}
 
@@ -227,6 +231,7 @@
 	class:full
 	class:confirm={look === 'confirm'}
 	class:danger={look === 'danger'}
+	class:files={look === 'files'}
 	data-surface
 	data-submenu={submenu ? '' : undefined}
 	{role}
@@ -288,6 +293,20 @@
 		box-shadow:
 			5px 5px 0 color-mix(in srgb, var(--misprint) 40%, transparent),
 			var(--shadow-float);
+	}
+
+	/* What a save would write: the fox edge, the misprint behind it, and a row's room around it. */
+	.floating.files {
+		padding: calc(28px * var(--step));
+		border: 1.5px solid var(--fox-line);
+		border-radius: calc(var(--radius-28) * var(--step));
+		box-shadow:
+			5px 5px 0 color-mix(in srgb, var(--misprint) 40%, transparent),
+			var(--shadow-float);
+	}
+
+	.floating.files.full {
+		padding: 18px;
 	}
 
 	.floating:focus {

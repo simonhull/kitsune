@@ -12,6 +12,8 @@
 		switch?: boolean;
 		size?: number;
 		disabled?: boolean;
+		/** A stop for a surface's arrows and Tab: see `Floating`. */
+		menuItem?: boolean;
 		toggle: (on: boolean) => void;
 	}
 
@@ -21,6 +23,7 @@
 		switch: asSwitch = false,
 		size = 16,
 		disabled = false,
+		menuItem = false,
 		toggle
 	}: Props = $props();
 </script>
@@ -38,6 +41,7 @@
 		checked={state === 'all'}
 		indeterminate={state === 'some'}
 		{disabled}
+		data-menu-item={menuItem ? '' : undefined}
 		onchange={(event) => {
 			toggle(state !== 'all' && event.currentTarget.checked);
 		}}
@@ -91,7 +95,7 @@
 		width: 100%;
 		height: 100%;
 		box-sizing: border-box;
-		border-radius: 4px;
+		border-radius: calc(var(--size) / 4);
 		border: 1.5px solid var(--text-label);
 		transition:
 			background-color var(--morph-fast) var(--curve-morph),

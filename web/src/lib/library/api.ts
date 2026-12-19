@@ -62,6 +62,7 @@ import {
 	type User
 } from './source.ts';
 
+import { createArtSaveApi } from '#lib/artsave/api.ts';
 import { createArtworkApi } from '#lib/choose/api.ts';
 import { createDuplicatesApi } from '#lib/duplicates/api.ts';
 import type { MetadataStatus } from '#lib/metadata/types.ts';
@@ -820,6 +821,8 @@ export function createApiSource({
 		metadata: { status: () => read<MetadataStatus>('/admin/metadata') },
 
 		artwork: createArtworkApi(call, onUnauthorized),
+
+		artSave: createArtSaveApi(call, onUnauthorized),
 
 		async changeSettings(change) {
 			const response = await call('/admin/settings', {

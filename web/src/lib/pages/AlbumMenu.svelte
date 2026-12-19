@@ -1,10 +1,14 @@
 <!--
 	An album's own ⋯: Play, Play next, Add to queue and Shuffle, then Edit tags…, Find matches… and Go to artist. One
-	menu, from the album page's hero and from any album card. Its confirm (Write ReplayGain…) and, on a
-	phone, Add to playlist's list are the same box reshaped in place: one surface whose face changes.
+	menu, from the album page's hero and from any album card. Its confirms (Write ReplayGain…, Save
+	artwork to folder…) and, on a phone, Add to playlist's list are the same box reshaped in place: one surface whose face changes.
 -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import SaveConfirm from '#lib/artsave/SaveConfirm.svelte';
+	import SaveItem from '#lib/artsave/SaveItem.svelte';
+	import { artSaver } from '#lib/artsave/saver.svelte.ts';
 	import { library } from '#lib/library/library.svelte.ts';
 	import GainConfirm from '#lib/replaygain/GainConfirm.svelte';
 	import { menuNote } from '#lib/replaygain/words.ts';
@@ -44,13 +48,31 @@
 	const measured = $derived(album === undefined ? [] : measuredSongs(album));
 	const pooled = $derived(measured.find((track) => track.replayGain?.albumGain !== undefined));
 	const listing = $derived(picking?.mode === 'phone');
-	const face = $derived(confirming ? 'confirm' : listing ? 'list' : 'menu');
+	/** Save artwork to folder's confirm, and whose art it writes. */
+	let saving = $state(false);
+	const subject = $derived(
+		open === null ? null : { album: true, id: open.entry.id, name: open.entry.title }
+	);
+	const face = $derived(saving ? 'save' : confirming ? 'confirm' : listing ? 'list' : 'menu');
+	/** The face the box is drawn for: one that grows as what it says arrives reshapes to it. */
+	const drawn = $derived(
+		face === 'save'
+			? `save-${String(artSaver.shown)}`
+			: face === 'menu' && artSaver.can && artSaver.why !== undefined
+				? 'menu-why'
+				: face
+	);
 
 	// A menu opened on another album starts with its list shut, and asks nothing yet.
 	$effect(() => {
-		void open?.entry.id;
+		if (open?.entry.id === undefined) {
+			untrack(() => {
+				artSaver.forget();
+			});
+		}
 		picking = null;
 		confirming = false;
+		saving = false;
 	});
 
 	function pick(item: HTMLElement): void {
@@ -68,16 +90,22 @@
 {#if open !== null && actions !== null}
 	<Floating
 		x={open.x}
-		y={open.y}
-		label={face === 'confirm' ? 'Write ReplayGain' : open.entry.title}
-		width={face === 'confirm' ? 420 : 300}
-		{face}
+		y={face !== 'save' ? open.y : phone.current ? innerHeight : open.y - 6}
+		above={face === 'save' && !phone.current}
+		below={face === 'save' ? 96 : 0}
+		label={face === 'confirm'
+			? 'Write ReplayGain'
+			: face === 'save'
+				? 'Save artwork to folder'
+				: open.entry.title}
+		width={face === 'confirm' ? 420 : face === 'save' ? 600 : 300}
+		face={drawn}
 		full={face !== 'menu' && phone.current}
-		look={face === 'confirm' ? 'confirm' : 'menu'}
-		role={face === 'confirm' ? 'dialog' : 'menu'}
+		look={face === 'confirm' ? 'confirm' : face === 'save' ? 'files' : 'menu'}
+		role={face === 'confirm' || face === 'save' ? 'dialog' : 'menu'}
 		name="album-menu"
 		onclose={(refocus) => {
-			if (!writing) {
+			if (!writing && !artSaver.saving) {
 				albumMenu.close(refocus);
 			}
 		}}
@@ -100,6 +128,15 @@
 				}}
 				oncancel={(refocus) => {
 					albumMenu.close(refocus);
+				}}
+			/>
+		{:else if saving && subject !== null && artSaver.plan !== undefined}
+			<SaveConfirm
+				{subject}
+				plan={artSaver.plan}
+				phone={phone.current}
+				onclose={() => {
+					albumMenu.close(true);
 				}}
 			/>
 		{:else if listing}
@@ -238,6 +275,17 @@
 						{menuNote(measured.length)}
 					</span>
 				</button>
+			{/if}
+			{#if artSaver.can && subject !== null}
+				{#if actions.editTags === undefined && actions.organize === undefined && actions.writeGain === undefined}<div
+						class="rule"
+					></div>{/if}
+				<SaveItem
+					{subject}
+					onopen={() => {
+						saving = true;
+					}}
+				/>
 			{/if}
 			{#if actions.goToArtist !== undefined}
 				<div class="rule"></div>

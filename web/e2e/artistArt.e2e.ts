@@ -61,8 +61,9 @@ test.describe('the hero', () => {
 		await expect(stage(page)).not.toHaveAttribute('data-backdrop', '');
 		await expect(stage(page).locator('.wide .wash')).toBeAttached();
 		await developed(page, '.shell > main .artist .head');
-		// Her folder's portrait asks for no credit.
-		await expect(hero(page).locator('.credit')).toHaveCount(0);
+		// Her folder's portrait is her own files', on the paper tag.
+		await expect(hero(page).locator('.credit')).toContainText('PHOTO');
+		await expect(hero(page).locator('.credit .paper')).toHaveText('YOUR FILES');
 	});
 
 	test('with no art and no albums, there is no stage, and the thumb is the initial', async ({
