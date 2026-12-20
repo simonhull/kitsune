@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 /** A page that fails its test on any uncaught error or console error the app reports. */
 export const test = base.extend({
@@ -41,4 +41,20 @@ export async function landed(page: Page): Promise<void> {
 		null,
 		{ timeout: 10_000 }
 	);
+}
+
+/**
+ * How far a box stands in from each side of the page, rounded: the page's own width, which a
+ * scrollbar's gutter (`scrollbar-gutter: stable`, reserved even where headless Chromium hides the
+ * bar) leaves narrower than the window. Read it once the box has settled.
+ */
+export async function insetInPage(locator: Locator): Promise<{ left: number; right: number }> {
+	const box = await locator.boundingBox();
+	const page = await locator.page().evaluate(() => {
+		const root = document.documentElement.getBoundingClientRect();
+		return { left: root.left, right: root.right };
+	});
+	return box === null
+		? { left: -1, right: -1 }
+		: { left: Math.round(box.x - page.left), right: Math.round(page.right - box.x - box.width) };
 }
