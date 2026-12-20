@@ -3,6 +3,7 @@ package server
 import (
 	"encoding/json/v2"
 	"net/http"
+	"syscall"
 	"testing"
 	"time"
 
@@ -40,6 +41,10 @@ func TestArtSaveSpeed(t *testing.T) { //nolint:paralleltest // Timed: a speed te
 		if len(p.Files) != 4 {
 			t.Fatalf("artist %d: %d files offered, want 4", i, len(p.Files))
 		}
+		// What is still unwritten, this test's renditions and CI's build before it,
+		// goes to disk first: else a save's own sync waits for that too, up to 200 ms
+		// on a CI runner. The save's writes and syncs stay timed.
+		syscall.Sync()
 		start := time.Now()
 		r := ss.post(t, artistSavePath(id), saveBody(&p, p.Tag))
 		took = append(took, time.Since(start))
