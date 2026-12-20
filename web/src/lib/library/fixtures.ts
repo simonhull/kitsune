@@ -966,6 +966,8 @@ export interface FixtureOptions {
 	artwork?: ArtworkFixture | undefined;
 	/** How long Choose artwork's candidates take, in milliseconds. */
 	artworkMs?: number | undefined;
+	/** How long a shuffle session's pages take, in milliseconds, past `latencyMs`. */
+	shuffleMs?: number | undefined;
 }
 
 /** A song in a fixture Trash: where it came from, and when. */
@@ -1511,6 +1513,15 @@ export function createFixtureSource(options: FixtureOptions = {}): LibrarySource
 		return answer();
 	}
 
+	/** {@link respond} for a shuffle session's page, which `shuffleMs` holds back further. */
+	async function shuffleAnswer<T>(answer: () => T): Promise<T> {
+		const { shuffleMs = 0 } = options;
+		if (shuffleMs > 0) {
+			await new Promise((resolve) => setTimeout(resolve, shuffleMs));
+		}
+		return respond(answer);
+	}
+
 	/** {@link respond} for an answer that is itself on its way. */
 	async function after<T>(answer: () => Promise<T>): Promise<T> {
 		await respond(() => undefined);
@@ -1765,7 +1776,7 @@ export function createFixtureSource(options: FixtureOptions = {}): LibrarySource
 				excluded: trackIds.filter((id) => excluded.has(id))
 			})),
 		startShuffle: (start) =>
-			respond(() => {
+			shuffleAnswer(() => {
 				const songs = inScope(start.scope).filter(({ track }) => !excluded.has(track.id));
 				const order = songs
 					.map((song) => ({ song, key: Math.random() }))
@@ -1793,7 +1804,7 @@ export function createFixtureSource(options: FixtureOptions = {}): LibrarySource
 				shuffles.set(id, { mode: start.mode, picks });
 				return shufflePage(id, 0);
 			}),
-		nextShuffle: (id, after) => respond(() => shufflePage(id, after)),
+		nextShuffle: (id, after) => shuffleAnswer(() => shufflePage(id, after)),
 		setRun: (trackIds) =>
 			respond(() => {
 				const first = [...runs].find(([, tracks]) => tracks.includes(trackIds[0] ?? ''));
