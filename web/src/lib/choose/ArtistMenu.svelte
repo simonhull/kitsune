@@ -1,11 +1,15 @@
 <!--
 	The artist hero's ⋯, for administrators: its menu (Choose artwork…, Look again now, Not this
-	artist…), the picker Choose artwork… reshapes it into, and Not this artist's confirm. One surface
+	artist…, Save artwork to folder…), the picker Choose artwork… reshapes it into, and the confirms of
+	Not this artist and Save. One surface
 	whose face changes in place (M4), never a second one or a sheet: on a phone the picker and the
 	confirm are the menu itself at the phone's width, clear of the island.
 -->
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
+	import SaveConfirm from '#lib/artsave/SaveConfirm.svelte';
+	import SaveItem from '#lib/artsave/SaveItem.svelte';
+	import { ArtSave, artSaver } from '#lib/artsave/saver.svelte.ts';
 	import Floating from '#lib/pages/Floating.svelte';
 	import ArtworkPicker from './ArtworkPicker.svelte';
 	import { chooser } from './chooser.svelte.ts';
@@ -16,8 +20,27 @@
 	const phone = new MediaQuery('(max-width: 720px)', false);
 
 	/** Each face's width at the size step 1. */
-	const widths = { menu: 300, picker: 880, confirm: 520 } as const;
+	const widths = { menu: 300, picker: 880, confirm: 520, save: 600 } as const;
 	const width = $derived(widths[face]);
+
+	/** What Save would write, this opening's own. */
+	const save = $derived(
+		open === null ? null : new ArtSave({ album: false, id: open.artistId, name: open.name })
+	);
+	/** The face the box is drawn for: one that grows as what it says arrives reshapes to it. */
+	const drawn = $derived(
+		face === 'save'
+			? `save-${String(save?.shown)}`
+			: face === 'menu' && save?.why !== undefined
+				? 'menu-why'
+				: face
+	);
+	const labels = $derived({
+		menu: `More for ${open?.name ?? ''}`,
+		picker: 'Choose artwork',
+		confirm: 'Not this artist',
+		save: 'Save artwork to folder'
+	});
 
 	/** Where the confirm's foot goes when the picker opened it: the picker's own foot. */
 	let pickerBottom = $state<number | null>(null);
@@ -45,6 +68,9 @@
 				return phone.current
 					? { x, y: anchor.top - 6, above: true }
 					: { x, y: anchor.bottom + 8, above: false };
+			case 'save':
+				// At a phone's foot, in the thumb's reach: the box keeps itself clear of the island.
+				return { x, y: phone.current ? innerHeight : 104 * k, above: false };
 			case 'picker':
 				return { x, y: phone.current ? 100 : 104 * k, above: false };
 			case 'confirm':
@@ -60,19 +86,15 @@
 		x={place.x}
 		y={place.y}
 		above={place.above}
-		label={face === 'picker'
-			? 'Choose artwork'
-			: face === 'confirm'
-				? 'Not this artist'
-				: `More for ${open.name}`}
+		label={labels[face]}
 		{width}
-		{face}
+		face={drawn}
 		full={face !== 'menu' && phone.current}
-		look={face === 'confirm' ? 'danger' : 'menu'}
+		look={face === 'confirm' ? 'danger' : face === 'save' ? 'files' : 'menu'}
 		role={face === 'menu' ? 'menu' : 'dialog'}
 		name="artist-menu"
 		onclose={(refocus) => {
-			if (chooser.busy !== null) {
+			if (chooser.busy !== null || (save !== null && save.busy !== null)) {
 				return;
 			}
 			// Esc on the confirm goes back to where it came from; a press elsewhere closes it all.
@@ -94,6 +116,15 @@
 			/>
 		{:else if face === 'confirm'}
 			<NotThisArtist {open} phone={phone.current} />
+		{:else if face === 'save' && save?.plan !== undefined}
+			<SaveConfirm
+				{save}
+				plan={save.plan}
+				phone={phone.current}
+				onclose={(refocus) => {
+					chooser.close(refocus);
+				}}
+			/>
 		{:else}
 			<p class="note">ARTWORK · ADMINS</p>
 			<button
@@ -107,6 +138,17 @@
 			>
 				Choose artwork…
 			</button>
+			{#if artSaver.can && save !== null}
+				{#key save}
+					<SaveItem
+						{save}
+						big
+						onopen={() => {
+							chooser.save();
+						}}
+					/>
+				{/key}
+			{/if}
 			{#if open.mbid !== undefined}
 				<button
 					type="button"

@@ -5,6 +5,8 @@
  * when a test says so (`kitsune:art-arrives`), as an `artists` event would bring it.
  */
 import { drawPictures } from '#lib/art/art.ts';
+import type { ShownArt } from '#lib/artsave/fixture.ts';
+import type { ArtSaveSubject } from '#lib/artsave/types.ts';
 import type { AlbumExtras, ArtistBio, ArtistImages, ExtraImage } from './source.ts';
 
 /** A picture's stand-in hash: 64 hex digits, one per fixture picture. */
@@ -82,14 +84,15 @@ function disc(field: string, band: string, accent: string): string {
 }
 
 /** A back cover: the songs as lines, a barcode on its white patch, the sun small. */
-const back = svg(
-	1024,
-	1024,
-	`<rect width="1024" height="1024" fill="#1f5c5e"/><rect y="860" width="1024" height="164" fill="#12393b"/>
+const backOf = (field: string, foot: string, sun: string): string =>
+	svg(
+		1024,
+		1024,
+		`<rect width="1024" height="1024" fill="${field}"/><rect y="860" width="1024" height="164" fill="${foot}"/>
 	<g fill="#cde6e0" fill-opacity="0.7">${Array.from({ length: 12 }, (_, line) => `<rect x="140" y="${String(200 + line * 40)}" width="440" height="10"/>`).join('')}</g>
-	<circle cx="870" cy="160" r="60" fill="#9fd3c7"/><rect x="760" y="830" width="220" height="130" fill="#f5f1ec"/>
+	<circle cx="870" cy="160" r="60" fill="${sun}"/><rect x="760" y="830" width="220" height="130" fill="#f5f1ec"/>
 	<g fill="#111">${Array.from({ length: 14 }, (_, bar) => `<rect x="${String(776 + bar * 14)}" y="846" width="${String(bar % 3 === 0 ? 7 : 4)}" height="80"/>`).join('')}</g>`
-);
+	);
 
 function picture(
 	seed: number,
@@ -160,11 +163,61 @@ const glasshouseDisc = picture(
 );
 const glasshouseBack = picture(
 	0x32,
-	back,
+	backOf('#1f5c5e', '#12393b', '#9fd3c7'),
 	{ width: 1024, height: 1024 },
 	{ accent: '#9fd3c7', ground: '#1f5c5e' },
 	'folder'
 );
+/** What `?save=` adds, as Save's boards have it: a banner in the choir's folder… */
+const choirBanner = picture(
+	0x14,
+	svg(
+		1000,
+		185,
+		`<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a0b12"/><stop offset="0.5" stop-color="#b0453a"/><stop offset="1" stop-color="#2a0b12"/></linearGradient></defs><rect width="1000" height="185" fill="url(#b)"/>`
+	),
+	{ width: 1000, height: 185 },
+	{ accent: '#b0453a', ground: '#2a0b12' },
+	'folder'
+);
+/** …and Night Ferry's front and back from the Cover Art Archive, its two discs from fanart.tv. */
+const ferryFront = picture(
+	0x51,
+	svg(
+		1200,
+		1200,
+		`<rect width="1200" height="1200" fill="#f3d27a"/><path d="M0 690 L600 1030 L1200 690 V1200 H0 Z" fill="#2b2147"/>`
+	),
+	{ width: 1200, height: 1200 },
+	{ accent: '#f3d27a', ground: '#2b2147' },
+	'coverartarchive'
+);
+const ferryBack = picture(
+	0x52,
+	backOf('#2b2147', '#1a1430', '#f3d27a'),
+	{ width: 1200, height: 1200 },
+	{ accent: '#f3d27a', ground: '#2b2147' },
+	'coverartarchive'
+);
+const ferryDiscs = [
+	picture(
+		0x53,
+		disc('#2b2147', '#1a1430', '#f3d27a'),
+		{ width: 1000, height: 1000 },
+		{ accent: '#f3d27a', ground: '#2b2147' },
+		'fanart',
+		true
+	),
+	picture(
+		0x54,
+		disc('#1d3d63', '#10243f', '#5fa8e8'),
+		{ width: 1000, height: 1000 },
+		{ accent: '#5fa8e8', ground: '#1d3d63' },
+		'fanart',
+		true
+	)
+] as const;
+
 /** Portraits for a few more artists, so the Artists list shows faces beside initials. */
 const faces = [
 	[
@@ -238,6 +291,14 @@ export interface ArtFixture {
 	pinOf(artistId: string, kind: keyof ArtistImages): FixturePin | undefined;
 	/** Pins an image, or with `undefined` unpins: the artist's page hears it as an `artists` event. */
 	pin(artistId: string, kind: keyof ArtistImages, pin: FixturePin | undefined): void;
+	/** What an artist or an album shows, for Save artwork to folder: each kind, a disc at a time. */
+	shown(subject: ArtSaveSubject): ShownArt[];
+	/** A save wrote this file into the subject's folder, or an undo took it back out. */
+	save(id: string, name: string): void;
+	unsave(id: string, name: string): void;
+	savedAs(id: string, name: string): boolean;
+	/** Says an artist's art changed, as an `artists` event would. */
+	tell(artistId: string): void;
 	/** Not this artist held the artist back. */
 	held(artistId: string): boolean;
 	/** Not this artist: what the sources gave goes, with any pin of it, and the artist is held back. */
@@ -256,8 +317,14 @@ export interface FixturePin {
 /** Sources whose images and bios Not this artist takes away: never the library's own files. */
 const fetched = new Set<string>(['fanart', 'wikimedia', 'audiodb', 'wikipedia', 'lastfm']);
 
-/** Draws the pictures and holds who has what. `late` keeps Low Tide Choir's for a test to bring. */
-export function createArtFixture({ late = false }: { late?: boolean } = {}): ArtFixture {
+/**
+ * Draws the pictures and holds who has what. `late` keeps Low Tide Choir's for a test to bring;
+ * `save` adds what Save artwork to folder's boards show.
+ */
+export function createArtFixture({
+	late = false,
+	save = false
+}: { late?: boolean; save?: boolean } = {}): ArtFixture {
 	drawPictures(
 		[
 			choirThumb,
@@ -266,6 +333,10 @@ export function createArtFixture({ late = false }: { late?: boolean } = {}): Art
 			anaThumb,
 			glasshouseDisc,
 			glasshouseBack,
+			choirBanner,
+			ferryFront,
+			ferryBack,
+			...ferryDiscs,
 			...faces.map(([, each]) => each)
 		].map(([image, url]) => [image.hash, url] as const)
 	);
@@ -290,7 +361,12 @@ export function createArtFixture({ late = false }: { late?: boolean } = {}): Art
 	const given = (artistId: string): ArtistImages => {
 		if (artistId === lowTideChoir) {
 			return arrived
-				? { thumb: choirThumb[0], background: choirBackdrop[0], logo: choirLogo[0] }
+				? {
+						thumb: choirThumb[0],
+						background: choirBackdrop[0],
+						logo: choirLogo[0],
+						...(save ? { banner: choirBanner[0] } : {})
+					}
 				: {};
 		}
 		if (artistId === anaLindqvist) {
@@ -306,17 +382,86 @@ export function createArtFixture({ late = false }: { late?: boolean } = {}): Art
 				([, image]) => !heldBack.has(artistId) || !fetched.has(image.source)
 			)
 		);
-	return {
-		images: (artistId) => {
-			const shown = automatic(artistId);
-			for (const kind of ['thumb', 'background', 'logo', 'banner'] as const) {
-				const pin = pins.get(`${artistId}/${kind}`);
-				if (pin !== undefined) {
-					shown[kind] = pin.image;
-				}
+	/** The files saves wrote, by subject and name: what they hold comes from the folder now. */
+	const saved = new Set<string>();
+	const fileNames = {
+		thumb: 'folder.jpg',
+		background: 'fanart.jpg',
+		logo: 'clearlogo.png',
+		banner: 'banner.jpg'
+	} as const;
+	const kinds = ['thumb', 'background', 'logo', 'banner'] as const;
+	/** An image as the page has it once its file is in the folder: the library's own, uncredited. */
+	const filed = (id: string, name: string, image: ExtraImage): ExtraImage => {
+		if (!saved.has(`${id}/${name}`)) {
+			return image;
+		}
+		const { hash, accent, ground, width, height, alpha } = image;
+		return { hash, accent, ground, width, height, alpha, source: 'folder' };
+	};
+	const imagesOf = (artistId: string): ArtistImages => {
+		const shown = automatic(artistId);
+		for (const kind of kinds) {
+			const image = pins.get(`${artistId}/${kind}`)?.image ?? shown[kind];
+			if (image !== undefined) {
+				shown[kind] = filed(artistId, fileNames[kind], image);
 			}
-			return shown;
+		}
+		return shown;
+	};
+	const extrasOf = (albumId: string): AlbumExtras => {
+		switch (albumId) {
+			case 'glasshouse-66':
+				return {
+					discs: [{ disc: 0, image: filed(albumId, 'discart.png', glasshouseDisc[0]) }],
+					back: glasshouseBack[0],
+					...(save ? { coverSource: 'files' } : {})
+				};
+			case 'night-ferry-94': {
+				const coverSource = saved.has(`${albumId}/cover.jpg`) ? 'files' : 'coverartarchive';
+				return save
+					? {
+							discs: ferryDiscs.map(([image], at) => ({
+								disc: at + 1,
+								image: filed(albumId, `cd${String(at + 1)}.png`, image)
+							})),
+							back: filed(albumId, 'back.jpg', ferryBack[0]),
+							coverSource
+						}
+					: { discs: [], coverSource };
+			}
+			// Its songs are measured, so its ⋯ has both confirms.
+			case 'tin-lantern-78':
+				return {
+					discs: save ? [{ disc: 0, image: filed(albumId, 'discart.png', ferryDiscs[1][0]) }] : []
+				};
+			default:
+				return { discs: [] };
+		}
+	};
+	return {
+		images: imagesOf,
+		shown: ({ album, id }) => {
+			if (!album) {
+				const images = imagesOf(id);
+				return kinds.flatMap((kind) => {
+					const image = images[kind];
+					return image === undefined ? [] : [{ kind, disc: 0, image }];
+				});
+			}
+			const { back, coverSource, discs } = extrasOf(id);
+			return [
+				...(coverSource === 'coverartarchive'
+					? [{ kind: 'cover' as const, disc: 0, image: ferryFront[0] }]
+					: []),
+				...(back === undefined ? [] : [{ kind: 'back' as const, disc: 0, image: back }]),
+				...discs.map(({ disc: no, image }) => ({ kind: 'disc' as const, disc: no, image }))
+			];
 		},
+		save: (id, name) => saved.add(`${id}/${name}`),
+		unsave: (id, name) => saved.delete(`${id}/${name}`),
+		savedAs: (id, name) => saved.has(`${id}/${name}`),
+		tell,
 		automatic: (artistId, kind) => automatic(artistId)[kind],
 		pinOf: (artistId, kind) => pins.get(`${artistId}/${kind}`),
 		pin: (artistId, kind, pin) => {
@@ -350,16 +495,7 @@ export function createArtFixture({ late = false }: { late?: boolean } = {}): Art
 						: undefined,
 		mbid: (artistId) =>
 			artistId === lowTideChoir ? '6a1b4c2e-0d5f-4c1a-9a3e-1f0b2c3d4e5f' : undefined,
-		extras: (albumId) => {
-			switch (albumId) {
-				case 'glasshouse-66':
-					return { discs: [{ disc: 0, image: glasshouseDisc[0] }], back: glasshouseBack[0] };
-				case 'night-ferry-94':
-					return { discs: [], coverSource: 'coverartarchive' };
-				default:
-					return { discs: [] };
-			}
-		},
+		extras: extrasOf,
 		changed: (heard) => {
 			listeners.add(heard);
 			return () => listeners.delete(heard);

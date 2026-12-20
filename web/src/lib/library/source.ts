@@ -1,5 +1,6 @@
 /** The contract's types, by name: see `api/openapi.yaml`. Real tags are messy, so much is optional. */
 
+import type { ArtSaveSource } from '#lib/artsave/types.ts';
 import type { ArtworkSource } from '#lib/choose/types.ts';
 import type { DuplicatesSource } from '#lib/duplicates/types.ts';
 import type { MetadataStatusSource } from '#lib/metadata/types.ts';
@@ -1506,6 +1507,8 @@ export interface LibrarySource {
 	readonly metadata: MetadataStatusSource;
 	/** Choose artwork's routes, for administrators: an artist's candidates, pins, uploads and holds. */
 	readonly artwork: ArtworkSource;
+	/** Save artwork to folder's routes, for administrators. */
+	readonly artSave: ArtSaveSource;
 	/**
 	 * Only the fixtures: calls `heard` with the artists whose art arrived, as the server's `artists`
 	 * event says. Returns what stops it.

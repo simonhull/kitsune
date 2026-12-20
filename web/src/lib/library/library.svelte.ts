@@ -24,6 +24,8 @@ import type { DuplicatesSource } from '#lib/duplicates/types.ts';
 import type { OrganizeEvent, OrganizeSource } from '#lib/organize/types.ts';
 import { gainFixture } from '#lib/replaygain/fixture.ts';
 import { metadataFixture } from '#lib/metadata/fixture.ts';
+import { artSaveFixture, artSaveHeld } from '#lib/artsave/fixture.ts';
+import type { ArtSaveSource } from '#lib/artsave/types.ts';
 import { artworkFixture } from '#lib/choose/fixture.ts';
 import type { ArtworkSource } from '#lib/choose/types.ts';
 import type { MetadataStatusSource } from '#lib/metadata/types.ts';
@@ -435,10 +437,13 @@ export class Library {
 							this.probe();
 						}
 					});
-		// The fixtures say what a ReplayGain run changed as the server's `library` events would.
-		this.#source.replayGain.changed?.((albums) => {
+		// The fixtures say what a ReplayGain run or an art save changed as the server's `library` events
+		// would.
+		const changed = (albums: string[]): void => {
 			void this.#heardLibrary({ albums, all: false });
-		});
+		};
+		this.#source.replayGain.changed?.(changed);
+		this.#source.artSave.changed?.(changed);
 		this.#source.artArrives?.((ids) => {
 			this.#heardArtists(ids);
 		});
@@ -536,6 +541,11 @@ export class Library {
 	/** Choose artwork's routes. */
 	get artwork(): ArtworkSource {
 		return this.#source.artwork;
+	}
+
+	/** Save artwork to folder's routes. */
+	get artSave(): ArtSaveSource {
+		return this.#source.artSave;
 	}
 
 	/** The ReplayGain routes. */
@@ -2103,6 +2113,9 @@ function fromQuery(): Library {
 	const art = query.get('art') === 'late' ? 'late' : undefined;
 	const metadata = metadataFixture(query.get('metadata'));
 	const metadataArtist = Number(query.get('metadataArtist') ?? 0);
+	const save = artSaveFixture(query.get('save'));
+	const saveMs = Number(query.get('saveMs') ?? 0);
+	const saveHeld = artSaveHeld(query.get('saveHeld'));
 	const artwork = artworkFixture(query.get('artwork'));
 	const artworkMs = Number(query.get('artworkMs') ?? 0);
 	const shuffleMs = Number(query.get('shuffleMs') ?? 0);
@@ -2129,6 +2142,9 @@ function fromQuery(): Library {
 					art,
 					metadata,
 					artwork,
+					save,
+					...(saveMs > 0 ? { saveMs } : {}),
+					saveHeld,
 					...(artworkMs > 0 ? { artworkMs } : {}),
 					...(shuffleMs > 0 ? { shuffleMs } : {}),
 					...(metadataArtist > 0 ? { metadataArtistMs: metadataArtist } : {}),

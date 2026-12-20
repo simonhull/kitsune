@@ -1,4 +1,9 @@
 import { createArtFixture } from './artFixture.ts';
+import {
+	createArtSaveFixture,
+	type ArtSaveFixture,
+	type ArtSaveHeld
+} from '#lib/artsave/fixture.ts';
 import { createArtworkFixture, type ArtworkFixture } from '#lib/choose/fixture.ts';
 import { changedSettings, foldersFixture, settingsFixture } from './settingsFixtures.ts';
 import { fnv1a } from '#lib/cover/cover.ts';
@@ -962,6 +967,12 @@ export interface FixtureOptions {
 	metadata?: MetadataFixture | undefined;
 	/** How long each artist of the artist pass takes, in milliseconds. */
 	metadataArtistMs?: number | undefined;
+	/** What Save artwork to folder meets: see `createArtSaveFixture`. */
+	save?: ArtSaveFixture | undefined;
+	/** How long a save and its undo take, in milliseconds. */
+	saveMs?: number | undefined;
+	/** A save's answer held until `kitsune:save-answers`. */
+	saveHeld?: ArtSaveHeld | undefined;
 	/** Where Choose artwork starts: see `createArtworkFixture`. */
 	artwork?: ArtworkFixture | undefined;
 	/** How long Choose artwork's candidates take, in milliseconds. */
@@ -1033,7 +1044,10 @@ export function createFixtureSource(options: FixtureOptions = {}): LibrarySource
 	}
 	/** Whether a song is out of the library: in Trash, or deleted from it. */
 	const gone = (trackId: string): boolean => bin.has(trackId) || deleted.has(trackId);
-	const art = createArtFixture({ late: options.art === 'late' });
+	const art = createArtFixture({
+		late: options.art === 'late',
+		save: options.save !== undefined
+	});
 	const scans = createHealthFixture(health, role);
 	let fault = options.editFault;
 	// Each source has its own: an edit is for this tab, until a reload.
@@ -1943,6 +1957,20 @@ export function createFixtureSource(options: FixtureOptions = {}): LibrarySource
 				}),
 			mbid: (id) => art.mbid(id),
 			exists: (id) => artistLinks.some((artist) => artist.id === id)
+		}),
+		artSave: createArtSaveFixture({
+			art,
+			mode: options.save,
+			saveMs: options.saveMs ?? 0,
+			held: options.saveHeld,
+			writes: () => signedIn.canTrash,
+			album: liveAlbum,
+			artist: (id) => artistLinks.find((artist) => artist.id === id)?.name,
+			respond: (answer) =>
+				respond(() => {
+					adminOnly();
+					return answer();
+				})
 		}),
 		changeSettings: (change) =>
 			respond(() => {
