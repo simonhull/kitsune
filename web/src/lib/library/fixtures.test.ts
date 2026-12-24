@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { letterOf } from '#lib/pages/libraryRows.ts';
+import { letterOf } from './artistNames.ts';
 import { burstSize, burstTimes, createFixtureSource, createScanFixtureSource } from './fixtures';
 import { AlbumNotFoundError, ArtistNotFoundError, LoginError, type LibrarySource } from './source';
 
@@ -69,7 +69,10 @@ describe('fixtures', () => {
 		expect(names).toContain('Low Tide Choir');
 		expect(names).not.toContain('Ines Duarte');
 		expect(names).not.toContain('Various Artists');
-		expect(names).toEqual(names.toSorted((a, b) => a.localeCompare(b)));
+		// As the server sends them, by sort name: The Halden Set under H, Odile Marsh under M.
+		expect(names.indexOf('The Halden Set')).toBeLessThan(names.indexOf('Ilse Varga'));
+		expect(names.indexOf('Odile Marsh')).toBeLessThan(names.indexOf('Mere Coast'));
+		expect(names.indexOf('Mere Coast')).toBeLessThan(names.indexOf('Nadia Brandt'));
 	});
 
 	it('splits what an artist owns from where it appears', async () => {

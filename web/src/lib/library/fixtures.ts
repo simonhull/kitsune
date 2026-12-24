@@ -7,7 +7,7 @@ import {
 import { createArtworkFixture, type ArtworkFixture } from '#lib/choose/fixture.ts';
 import { changedSettings, foldersFixture, settingsFixture } from './settingsFixtures.ts';
 import { fnv1a } from '#lib/cover/cover.ts';
-import { letterOf } from '#lib/pages/libraryRows.ts';
+import { letterOf } from './artistNames.ts';
 import { normalizeCode } from '#lib/pages/passwords.ts';
 import { discOf, discsOf } from './format.ts';
 import { partOf } from './indexPatch.ts';
@@ -318,13 +318,18 @@ const listOnly = new Map<string, Album>(
 	].map((album) => [album.id, album])
 );
 
+/** Artists whose tags give a sort name surname first, as most libraries tag people. */
+const surnameFirst: Readonly<Record<string, string>> = { 'Odile Marsh': 'Marsh, Odile' };
+
+/** The sort name an artist's tags give. */
+function sortNameOf(name: string): string {
+	return surnameFirst[name] ?? (name.startsWith('The ') ? `${name.slice(4)}, The` : name);
+}
+
 /** Where an album files: as `GET /library/index` has it, the first of its artists, or their name. */
 function ownerOf({ artist, compilation }: Album): Pick<LibraryArtist, 'name' | 'sortName'> {
 	const name = artist.split(', ').at(0) ?? artist;
-	return {
-		name,
-		sortName: !compilation && name.startsWith('The ') ? `${name.slice(4)}, The` : name
-	};
+	return { name, sortName: compilation ? name : sortNameOf(name) };
 }
 
 function listed({ tracks, year, discs, ...album }: Album): LibraryAlbum {
@@ -626,7 +631,11 @@ const owners: ListedArtist[] = artistLinks
 		albumCount,
 		addedAt: owned.map(({ addedAt = '' }) => addedAt).reduce((a, b) => (a > b ? a : b), ''),
 		plays: 0
-	}));
+	}))
+	// As `GET /artists` sends them: by sort name, then ID.
+	.toSorted(
+		(a, b) => sortNameOf(a.name).localeCompare(sortNameOf(b.name)) || a.id.localeCompare(b.id)
+	);
 
 function hit(album: Album, entry: Track): TrackHit {
 	const { id, title, artists, durationMs } = entry;

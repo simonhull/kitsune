@@ -69,6 +69,7 @@
 
 	$effect(() => {
 		void sorts.albums.load();
+		void sorts.surnames.load();
 	});
 
 	// Plays and ratings are the songs': those orders read the Library's index, once.

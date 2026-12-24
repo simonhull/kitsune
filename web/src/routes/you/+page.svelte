@@ -22,6 +22,7 @@
 		type ConnectResult
 	} from '#lib/pages/you.ts';
 	import PasswordCard from '#lib/pages/PasswordCard.svelte';
+	import { sorts } from '#lib/pages/sortsView.svelte.ts';
 	import { theme, themeChoices, type Theme, type ThemeChoice } from '#lib/theme/theme.svelte.ts';
 
 	/** How often the words that depend on the clock are worked out again. */
@@ -79,6 +80,7 @@
 	);
 
 	onMount(() => {
+		void sorts.surnames.load();
 		// Every visit asks: a play, a rating or Last.fm may have moved on since.
 		void library.refreshLastfm();
 		library.listening().then(
@@ -307,6 +309,24 @@
 						? 'light'
 						: 'dark'}.
 				</p>
+				<div class="switches">
+					<label class="switch">
+						<span class="words">
+							<span class="name">Sort artists by surname</span>
+							<span class="hint">
+								Off, Hans Zimmer is under H. The Beatles stay under B either way.
+							</span>
+						</span>
+						<input
+							type="checkbox"
+							checked={sorts.surnames.value}
+							onchange={(event) => {
+								sorts.surnames.set(event.currentTarget.checked);
+							}}
+						/>
+						<span class="track" aria-hidden="true"><span class="knob"></span></span>
+					</label>
+				</div>
 			</div>
 		</section>
 
@@ -711,6 +731,11 @@
 		margin-top: 24px;
 		display: flex;
 		flex-direction: column;
+	}
+
+	/* The card's own gap spaces it from the theme. */
+	.appearance .switches {
+		margin-top: 0;
 	}
 
 	.switch {

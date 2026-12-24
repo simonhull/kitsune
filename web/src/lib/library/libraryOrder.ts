@@ -1,4 +1,5 @@
 import { sortKey } from './albumOrder.ts';
+import { filedName, filingKey } from './artistNames.ts';
 import type { IndexField, LibraryAlbum, LibraryArtist, LibraryIndex } from './source.ts';
 import {
 	byKnown,
@@ -15,18 +16,20 @@ import {
  * Puts the Library's index in the order a person chose. The server sends it in the default order
  * (`orderIndex` in `internal/store`): artists by name, their albums newest first, compilations and
  * albums with no year after the rest. That order comes back as it is, the same object, so the
- * default costs nothing. Any other is worked out here, from what the client already holds.
+ * default costs nothing. Any other is worked out here, from what the client already holds, and so is
+ * filing artists by their names as shown rather than by surname (`bySurname` false).
  */
-export function sortIndex(index: LibraryIndex, sort: LibrarySort): LibraryIndex {
+export function sortIndex(index: LibraryIndex, sort: LibrarySort, bySurname = true): LibraryIndex {
 	const artists = isDefault(sort.albums, defaultLibrarySort.albums)
 		? index.artists
 		: index.artists.map((artist) => ({
 				...artist,
 				albums: sortAlbums(artist.albums, sort.albums)
 			}));
-	const ordered = isDefault(sort.artists, defaultLibrarySort.artists)
-		? artists
-		: sortArtists(artists, sort.artists);
+	const ordered =
+		bySurname && isDefault(sort.artists, defaultLibrarySort.artists)
+			? artists
+			: sortArtists(artists, sort.artists, bySurname);
 	return ordered === index.artists ? index : { artists: ordered };
 }
 
@@ -150,25 +153,39 @@ function artistValue(
 	return newest;
 }
 
-/** What makes two artists the same name to the order: their sort name, as NOCASE compares it. */
-function nameKey({ sortName }: LibraryArtist): string {
-	return sortName.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
+/**
+ * The artists by the names they file under, as the server orders sort names: by surname they arrive
+ * so, and otherwise are put so here, by their names as shown.
+ */
+function byFiledName(
+	artists: readonly LibraryArtist[],
+	bySurname: boolean
+): { artist: LibraryArtist; key: string }[] {
+	const keyed = artists.map((artist) => ({
+		artist,
+		key: filingKey(filedName(artist.name, artist.sortName, bySurname))
+	}));
+	return bySurname
+		? keyed
+		: keyed.sort((a, b) => byText(a.key, b.key) || byText(a.artist.id ?? '', b.artist.id ?? ''));
 }
 
 /**
- * The artists in an order. They arrive by name, ties by ID, so where each stands is its name's
+ * The artists in an order. By name, ties by ID, comes first, so where each stands is its name's
  * rank: every other order breaks its ties by that. Z to A turns the names round, and keeps the
  * artists that share one in ID order.
  */
 export function sortArtists(
 	artists: readonly LibraryArtist[],
-	{ by, dir }: Sort<LibraryArtistOrder>
+	{ by, dir }: Sort<LibraryArtistOrder>,
+	bySurname = true
 ): LibraryArtist[] {
+	const named = byFiledName(artists, bySurname);
 	if (by === 'name') {
-		return dir === 'asc' ? [...artists] : turnRuns(artists);
+		return dir === 'asc' ? named.map(({ artist }) => artist) : turnRuns(named);
 	}
-	return artists
-		.map((artist, rank) => ({ artist, rank, value: artistValue(artist, by) }))
+	return named
+		.map(({ artist }, rank) => ({ artist, rank, value: artistValue(artist, by) }))
 		.sort((a, b) =>
 			by === 'plays'
 				? byNumber(a.value ?? 0, b.value ?? 0, dir) || a.rank - b.rank
@@ -178,11 +195,10 @@ export function sortArtists(
 }
 
 /** Turns the list round a name at a time: artists who share a name keep their order. */
-function turnRuns(artists: readonly LibraryArtist[]): LibraryArtist[] {
+function turnRuns(named: readonly { artist: LibraryArtist; key: string }[]): LibraryArtist[] {
 	const runs: LibraryArtist[][] = [];
 	let last: string | undefined;
-	for (const artist of artists) {
-		const key = nameKey(artist);
+	for (const { artist, key } of named) {
 		if (key === last) {
 			runs.at(-1)?.push(artist);
 		} else {

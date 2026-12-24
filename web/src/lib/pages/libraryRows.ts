@@ -1,3 +1,4 @@
+import { filedName, letterOf } from '#lib/library/artistNames.ts';
 import { discOf, isMultiDisc } from '#lib/library/format.ts';
 import type {
 	LibraryAlbum,
@@ -109,8 +110,14 @@ export interface RowWindow {
 /**
  * Works out where everything goes, or everything `keep` shows: one pass, so a library this size
  * costs a few milliseconds. An album with no song kept is left out, and so is an artist with none.
+ * Each artist's letter is where it files, by surname or not (`artists.surnames`), as the order has it.
  */
-export function layOut(index: LibraryIndex, metrics: RowMetrics, keep?: Keep): Layout {
+export function layOut(
+	index: LibraryIndex,
+	metrics: RowMetrics,
+	keep?: Keep,
+	bySurname = true
+): Layout {
 	const layout: Layout = {
 		rows: [],
 		albums: [],
@@ -157,7 +164,7 @@ export function layOut(index: LibraryIndex, metrics: RowMetrics, keep?: Keep): L
 			albums,
 			songs: layout.songs - songs
 		});
-		const letter = letterOf(artist.sortName);
+		const letter = letterOf(filedName(artist.name, artist.sortName, bySurname));
 		if (!layout.letters.has(letter)) {
 			layout.letters.set(letter, artistIndex);
 		}
@@ -264,12 +271,6 @@ export function windowAt(layout: Layout, y: number, height: number, mounted: Row
 		first: rowAt(layout, y - height),
 		last: Math.min(lastRow, rowAt(layout, y + height * 2))
 	};
-}
-
-/** The letter an artist files under: its first, with any accent off, or `#` for anything else. */
-export function letterOf(name: string): string {
-	const first = String.fromCodePoint(name.codePointAt(0) ?? 0).normalize('NFD');
-	return /^[a-z]/i.test(first) ? first.charAt(0).toUpperCase() : '#';
 }
 
 const alphabet = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
