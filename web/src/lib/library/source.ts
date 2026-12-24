@@ -595,8 +595,8 @@ export interface Prefs {
 	'library.sort': LibrarySort;
 	'albums.sort': Sort<AlbumOrder>;
 	'artists.sort': Sort<ArtistOrder>;
-	/** Whether artists file under their tags' sort names, usually surname first; else as shown, past "The". */
-	'artists.surnames': boolean;
+	/** Whether artists file under the sort names their sort tags give; else as shown, past "The". */
+	'artists.sort_tags': boolean;
 	/** How an artist page's full song list runs, for every artist. */
 	'artist.songs': ArtistSongs;
 	/** The gain in dB, from -20 to 0, a song plays at while it has no ReplayGain. */

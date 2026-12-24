@@ -36,7 +36,7 @@ describe('withoutThe', () => {
 });
 
 describe('filedName', () => {
-	it('is the sort name by surname, as the server orders them', () => {
+	it('is the sort name with sort tags on, as the server orders them', () => {
 		expect(filedName('Hans Zimmer', 'Zimmer, Hans', true)).toBe('Zimmer, Hans');
 		expect(filedName('The Beatles', 'Beatles, The', true)).toBe('Beatles, The');
 	});

@@ -31,8 +31,8 @@ describe('orderArtists', () => {
 		expect(ids('name', 'desc')).toEqual(['zed', 'bob-1', 'bob-2', 'ann']);
 	});
 
-	it('files by the names as shown, past a leading The, with surnames off', () => {
-		// As the server sends them: by sort name, surname first.
+	it('files by the names as shown, past a leading The, with sort tags off', () => {
+		// As the server sends them: by sort name, which these tags give last name first.
 		const people = [
 			listed('beatles', 1, '2026-01-01T00:00:00Z', 0, 'The Beatles'),
 			listed('hall', 2, '2026-01-01T00:00:00Z', 0, 'Daryl Hall'),

@@ -165,14 +165,14 @@ describe('sortIndex', () => {
 	});
 });
 
-describe('sortIndex with surnames off', () => {
+describe('sortIndex with sort tags off', () => {
 	const person = (id: string, name: string, sortName: string, plays = 0): LibraryArtist => ({
 		id,
 		name,
 		sortName,
 		albums: [album(`${id}-album`, added('2026-01-01T00:00:00Z', plays))]
 	});
-	// As the server sends it: by sort name, which the tags give surname first.
+	// As the server sends it: by sort name, which these tags give surname first.
 	const people: LibraryIndex = {
 		artists: [
 			person('beatles', 'The Beatles', 'Beatles, The', 3),
@@ -209,7 +209,7 @@ describe('sortIndex with surnames off', () => {
 		]);
 	});
 
-	it('keeps the server’s order with surnames on', () => {
+	it('keeps the server’s order with sort tags on', () => {
 		expect(sortIndex(people, defaultLibrarySort, true)).toBe(people);
 	});
 });

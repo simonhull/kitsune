@@ -24,7 +24,7 @@ const whole: Readonly<Record<string, string>> = {
 
 /** The articles a name is sorted past: "the", "a" and "an". */
 const articles = /^(?:the|an?)\s+(?=\S)/;
-/** Only "the", as an artist filed by first name is (`artists.surnames` off). */
+/** Only "the", as an artist filed by first name is (`artists.sort_tags` off). */
 const onlyThe = /^the\s+(?=\S)/;
 
 /**
@@ -51,14 +51,14 @@ export interface Keyed {
 }
 
 /**
- * Works out what an album sorts by. Its artist files by the sort tag, usually surname first, or with
- * surnames off (`bySurname` false) by the name as shown, past only a leading "The".
+ * Works out what an album sorts by. Its artist files by the sort name its sort tag gives, or with
+ * sort tags off (`bySortTags` false) by the name as shown, past only a leading "The".
  */
-export function keyed(album: AlbumEntry, bySurname = true): Keyed {
+export function keyed(album: AlbumEntry, bySortTags = true): Keyed {
 	return {
 		album,
 		name: sortKey(album.sortName ?? album.title),
-		artist: bySurname ? sortKey(album.sortArtist ?? album.artist) : sortKey(album.artist, onlyThe),
+		artist: bySortTags ? sortKey(album.sortArtist ?? album.artist) : sortKey(album.artist, onlyThe),
 		added: Date.parse(album.addedAt ?? '') || 0
 	};
 }

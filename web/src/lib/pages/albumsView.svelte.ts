@@ -31,12 +31,12 @@ class AlbumsView {
 
 	readonly order = $derived(sorts.albums.value);
 	readonly #keyed = $derived.by(() => {
-		const bySurname = sorts.surnames.value;
+		const bySortTags = sorts.sortTags.value;
 		return (
 			library.trashed.empty
 				? library.albums
 				: library.albums.filter(({ id }) => !library.trashed.hidesAlbum(id))
-		).map((album) => keyed(album, bySurname));
+		).map((album) => keyed(album, bySortTags));
 	});
 	/** Each album's plays and stars, off the index, for the orders that need them. */
 	readonly #standing: ReadonlyMap<string, Standing> = $derived.by(() => {

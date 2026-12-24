@@ -110,13 +110,13 @@ export interface RowWindow {
 /**
  * Works out where everything goes, or everything `keep` shows: one pass, so a library this size
  * costs a few milliseconds. An album with no song kept is left out, and so is an artist with none.
- * Each artist's letter is where it files, by surname or not (`artists.surnames`), as the order has it.
+ * Each artist's letter is where it files, by sort tag or as shown (`artists.sort_tags`), as the order has it.
  */
 export function layOut(
 	index: LibraryIndex,
 	metrics: RowMetrics,
 	keep?: Keep,
-	bySurname = true
+	bySortTags = true
 ): Layout {
 	const layout: Layout = {
 		rows: [],
@@ -164,7 +164,7 @@ export function layOut(
 			albums,
 			songs: layout.songs - songs
 		});
-		const letter = letterOf(filedName(artist.name, artist.sortName, bySurname));
+		const letter = letterOf(filedName(artist.name, artist.sortName, bySortTags));
 		if (!layout.letters.has(letter)) {
 			layout.letters.set(letter, artistIndex);
 		}

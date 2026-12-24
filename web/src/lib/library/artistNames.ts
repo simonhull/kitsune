@@ -1,11 +1,11 @@
 /**
- * Where an artist files. By surname, under the sort name the tags give (`ARTISTSORT`, usually
- * "Zimmer, Hans"), which is how the server orders every list. With `artists.surnames` off, under the
+ * Where an artist files. By default under the sort name the tags give (`ARTISTSORT`, which may say
+ * "Zimmer, Hans"), which is how the server orders every list. With `artists.sort_tags` off, under the
  * name as shown, past a leading "The": Hans Zimmer under H, The Beatles under B either way. Every
  * list that files artists by name asks here, so its order and its rail never disagree.
  */
-export function filedName(name: string, sortName: string, bySurname: boolean): string {
-	return bySurname ? sortName : withoutThe(name);
+export function filedName(name: string, sortName: string, bySortTags: boolean): string {
+	return bySortTags ? sortName : withoutThe(name);
 }
 
 /** A name past a leading "The" and its space; only "The", and never all of a name ("The The" is "The"). */

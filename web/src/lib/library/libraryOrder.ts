@@ -17,9 +17,9 @@ import {
  * (`orderIndex` in `internal/store`): artists by name, their albums newest first, compilations and
  * albums with no year after the rest. That order comes back as it is, the same object, so the
  * default costs nothing. Any other is worked out here, from what the client already holds, and so is
- * filing artists by their names as shown rather than by surname (`bySurname` false).
+ * filing artists by their names as shown rather than by their sort tags (`bySortTags` false).
  */
-export function sortIndex(index: LibraryIndex, sort: LibrarySort, bySurname = true): LibraryIndex {
+export function sortIndex(index: LibraryIndex, sort: LibrarySort, bySortTags = true): LibraryIndex {
 	const artists = isDefault(sort.albums, defaultLibrarySort.albums)
 		? index.artists
 		: index.artists.map((artist) => ({
@@ -27,9 +27,9 @@ export function sortIndex(index: LibraryIndex, sort: LibrarySort, bySurname = tr
 				albums: sortAlbums(artist.albums, sort.albums)
 			}));
 	const ordered =
-		bySurname && isDefault(sort.artists, defaultLibrarySort.artists)
+		bySortTags && isDefault(sort.artists, defaultLibrarySort.artists)
 			? artists
-			: sortArtists(artists, sort.artists, bySurname);
+			: sortArtists(artists, sort.artists, bySortTags);
 	return ordered === index.artists ? index : { artists: ordered };
 }
 
@@ -154,18 +154,18 @@ function artistValue(
 }
 
 /**
- * The artists by the names they file under, as the server orders sort names: by surname they arrive
- * so, and otherwise are put so here, by their names as shown.
+ * The artists by the names they file under, as the server orders sort names: by sort tags they
+ * arrive so, and otherwise are put so here, by their names as shown.
  */
 function byFiledName(
 	artists: readonly LibraryArtist[],
-	bySurname: boolean
+	bySortTags: boolean
 ): { artist: LibraryArtist; key: string }[] {
 	const keyed = artists.map((artist) => ({
 		artist,
-		key: filingKey(filedName(artist.name, artist.sortName, bySurname))
+		key: filingKey(filedName(artist.name, artist.sortName, bySortTags))
 	}));
-	return bySurname
+	return bySortTags
 		? keyed
 		: keyed.sort((a, b) => byText(a.key, b.key) || byText(a.artist.id ?? '', b.artist.id ?? ''));
 }
@@ -178,9 +178,9 @@ function byFiledName(
 export function sortArtists(
 	artists: readonly LibraryArtist[],
 	{ by, dir }: Sort<LibraryArtistOrder>,
-	bySurname = true
+	bySortTags = true
 ): LibraryArtist[] {
-	const named = byFiledName(artists, bySurname);
+	const named = byFiledName(artists, bySortTags);
 	if (by === 'name') {
 		return dir === 'asc' ? named.map(({ artist }) => artist) : turnRuns(named);
 	}

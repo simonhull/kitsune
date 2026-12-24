@@ -13,7 +13,7 @@
 	const load = $derived(library.artists);
 	const sort = $derived(sorts.artists.value);
 	const shown = $derived(
-		load.kind === 'ready' ? orderArtists(load.value, sort, sorts.surnames.value) : []
+		load.kind === 'ready' ? orderArtists(load.value, sort, sorts.sortTags.value) : []
 	);
 	const sortGroups: SortGroup[] = $derived([
 		{
@@ -30,7 +30,7 @@
 		// Every visit asks again: a list on screen stays up, and a scan may have found more.
 		void library.loadArtists();
 		void sorts.artists.load();
-		void sorts.surnames.load();
+		void sorts.sortTags.load();
 	});
 </script>
 

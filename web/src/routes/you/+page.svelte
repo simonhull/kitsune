@@ -80,7 +80,7 @@
 	);
 
 	onMount(() => {
-		void sorts.surnames.load();
+		void sorts.sortTags.load();
 		// Every visit asks: a play, a rating or Last.fm may have moved on since.
 		void library.refreshLastfm();
 		library.listening().then(
@@ -312,16 +312,17 @@
 				<div class="switches">
 					<label class="switch">
 						<span class="words">
-							<span class="name">Sort artists by surname</span>
+							<span class="name">Sort artists by their sort tags</span>
 							<span class="hint">
-								Off, Hans Zimmer is under H. The Beatles stay under B either way.
+								Off, everyone files under the name you see: Hans Zimmer under H. The Beatles stay
+								under B either way.
 							</span>
 						</span>
 						<input
 							type="checkbox"
-							checked={sorts.surnames.value}
+							checked={sorts.sortTags.value}
 							onchange={(event) => {
-								sorts.surnames.set(event.currentTarget.checked);
+								sorts.sortTags.set(event.currentTarget.checked);
 							}}
 						/>
 						<span class="track" aria-hidden="true"><span class="knob"></span></span>

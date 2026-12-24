@@ -13,11 +13,11 @@ import {
 
 type SortKey = Extract<
 	PrefKey,
-	'library.sort' | 'albums.sort' | 'artists.sort' | 'artists.surnames' | 'artist.songs'
+	'library.sort' | 'albums.sort' | 'artists.sort' | 'artists.sort_tags' | 'artist.songs'
 >;
 
-/** Whether artists file by surname: on unless it was turned off. */
-function savedSurnames(saved: unknown): boolean {
+/** Whether artists file by their sort tags: on unless it was turned off. */
+function savedSortTags(saved: unknown): boolean {
 	return saved !== false;
 }
 
@@ -70,7 +70,7 @@ class SortPref<K extends SortKey> {
 
 /**
  * The orders a person chose for the Library, the Albums page and the Artists page, how an
- * artist page's songs run, and whether artists file by surname (`surnames`), which every list
+ * artist page's songs run, and whether artists file by their sort tags (`sortTags`), which every list
  * that orders artists by name follows.
  */
 export const sorts = {
@@ -78,12 +78,12 @@ export const sorts = {
 	albums: new SortPref('albums.sort', defaultAlbumSort, savedAlbumSort),
 	artists: new SortPref('artists.sort', defaultArtistSort, savedArtistSort),
 	artistSongs: new SortPref('artist.songs', defaultArtistSongs, savedArtistSongs),
-	surnames: new SortPref('artists.surnames', true, savedSurnames),
+	sortTags: new SortPref('artists.sort_tags', true, savedSortTags),
 	reset(): void {
 		this.library.reset();
 		this.albums.reset();
 		this.artists.reset();
 		this.artistSongs.reset();
-		this.surnames.reset();
+		this.sortTags.reset();
 	}
 };

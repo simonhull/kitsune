@@ -29,10 +29,10 @@ async function jumpTo(page: Page, letter: string): Promise<string | null> {
 	});
 }
 
-test('with surnames off, a person tagged surname first files under their first name', async ({
+test('with sort tags off, a person whose sort tag puts them last name first files under their name as shown', async ({
 	page
 }) => {
-	// Odile Marsh's tags say "Marsh, Odile": by surname she is under M, before Mere Coast.
+	// Odile Marsh's tags say "Marsh, Odile": by her sort tag she is under M, before Mere Coast.
 	await page.goto(fixtures('/artists'));
 	await page.locator('nav[aria-label="Main"] [data-room="home"]').waitFor();
 	await landed(page);
@@ -43,10 +43,10 @@ test('with surnames off, a person tagged surname first files under their first n
 	expect(await jumpTo(page, 'M')).toBe('Odile Marsh');
 
 	await go(page, 'you', '/you');
-	const surnames = page.getByRole('checkbox', { name: /Sort artists by surname/u });
-	await expect(surnames).toBeChecked();
-	await surnames.uncheck();
-	await expect(surnames).not.toBeChecked();
+	const sortTags = page.getByRole('checkbox', { name: /Sort artists by their sort tags/u });
+	await expect(sortTags).toBeChecked();
+	await sortTags.uncheck();
+	await expect(sortTags).not.toBeChecked();
 
 	await go(page, 'library', '/library');
 	expect(await jumpTo(page, 'M')).toBe('Mere Coast');

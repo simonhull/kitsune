@@ -4,18 +4,18 @@ import { byKnown, byNumber, byText, type ArtistOrder, type Sort } from './sorts.
 
 /**
  * Puts the Artists page in an order. The server sends the artists by sort name, ties by ID; with
- * surnames off (`bySurname` false) they are put by their names as shown, past a leading "The",
+ * sort tags off (`bySortTags` false) they are put by their names as shown, past a leading "The",
  * instead. Where each then stands is its name's rank, and every other order breaks its ties by
  * that. Z to A turns the names round, and keeps artists who share a name in their order.
  */
 export function orderArtists(
 	artists: readonly ListedArtist[],
 	{ by, dir }: Sort<ArtistOrder>,
-	bySurname = true
+	bySortTags = true
 ): ListedArtist[] {
-	const named = bySurname ? artists : byShownName(artists);
+	const named = bySortTags ? artists : byShownName(artists);
 	if (by === 'name') {
-		return dir === 'asc' ? [...named] : turnNames(named, bySurname);
+		return dir === 'asc' ? [...named] : turnNames(named, bySortTags);
 	}
 	const value = (artist: ListedArtist): number | undefined => {
 		switch (by) {
@@ -46,11 +46,11 @@ function byShownName(artists: readonly ListedArtist[]): ListedArtist[] {
 		.map(({ artist }) => artist);
 }
 
-function turnNames(artists: readonly ListedArtist[], bySurname: boolean): ListedArtist[] {
+function turnNames(artists: readonly ListedArtist[], bySortTags: boolean): ListedArtist[] {
 	const runs: ListedArtist[][] = [];
 	let last: string | undefined;
 	for (const artist of artists) {
-		const key = bySurname ? artist.name.toLowerCase() : filingKey(withoutThe(artist.name));
+		const key = bySortTags ? artist.name.toLowerCase() : filingKey(withoutThe(artist.name));
 		if (key === last) {
 			runs.at(-1)?.push(artist);
 		} else {

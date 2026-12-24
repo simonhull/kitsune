@@ -318,7 +318,7 @@ const listOnly = new Map<string, Album>(
 	].map((album) => [album.id, album])
 );
 
-/** Artists whose tags give a sort name surname first, as most libraries tag people. */
+/** Artists whose tags give a sort name surname first, as many libraries tag people. */
 const surnameFirst: Readonly<Record<string, string>> = { 'Odile Marsh': 'Marsh, Odile' };
 
 /** The sort name an artist's tags give. */

@@ -164,7 +164,7 @@ class LibraryView {
 		sortIndex(
 			library.index.kind === 'ready' ? library.index.value : noLibrary,
 			sorts.library.value,
-			sorts.surnames.value
+			sorts.sortTags.value
 		)
 	);
 	/** Moves on to look at the marks again: a filter reads them once, and a press doesn't move rows. */
@@ -177,9 +177,9 @@ class LibraryView {
 		const index = this.#index;
 		const { metrics } = this.frame;
 		const filter = this.filter;
-		const bySurname = sorts.surnames.value;
+		const bySortTags = sorts.sortTags.value;
 		void this.#looked;
-		return untrack(() => layOut(index, metrics, keepFor(filter, library.marks), bySurname));
+		return untrack(() => layOut(index, metrics, keepFor(filter, library.marks), bySortTags));
 	});
 	readonly mounted: MountedArtist[] = $derived(this.#mount());
 

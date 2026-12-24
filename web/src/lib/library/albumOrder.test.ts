@@ -90,15 +90,15 @@ describe('ordered', () => {
 		expect(ids(albums, 'artist')).toEqual(['a', 'b', 'c', 'd']);
 	});
 
-	it('sorts by who owns the album as shown, past only a The, with surnames off', () => {
+	it('sorts by who owns the album as shown, past only a The, with sort tags off', () => {
 		const albums = [
 			album('zimmer', { artist: 'Hans Zimmer', sortArtist: 'Zimmer, Hans' }),
 			album('beatles', { artist: 'The Beatles', sortArtist: 'Beatles, The' }),
 			album('tribe', { artist: 'A Tribe Called Quest', sortArtist: 'A Tribe Called Quest' })
 		];
-		const order = (bySurname: boolean): string[] =>
+		const order = (bySortTags: boolean): string[] =>
 			ordered(
-				albums.map((each) => keyed(each, bySurname)),
+				albums.map((each) => keyed(each, bySortTags)),
 				way('artist')
 			).map((entry) => entry.album.id);
 		expect(order(true)).toEqual(['beatles', 'tribe', 'zimmer']);

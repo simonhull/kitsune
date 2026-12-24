@@ -3996,7 +3996,7 @@ components:
       description: >-
         The preference: `library.columns`, `ui.theme`, `shuffle.ratings`,
         `shuffle.flow`, `shuffle.memory`, `library.sort`, `albums.sort`,
-        `artists.sort`, `artists.surnames`, `artist.songs` or
+        `artists.sort`, `artists.sort_tags`, `artist.songs` or
         `playback.untagged_gain`. The server knows which keys there are.
       schema: { type: string }
     ItemID:
@@ -5984,7 +5984,7 @@ components:
         - $ref: "#/components/schemas/UITheme"
         - $ref: "#/components/schemas/ShuffleAmount"
         - $ref: "#/components/schemas/ShuffleMemory"
-        - $ref: "#/components/schemas/ArtistSurnames"
+        - $ref: "#/components/schemas/ArtistSortTags"
         - $ref: "#/components/schemas/UntaggedGain"
         - $ref: "#/components/schemas/LibrarySort"
         - $ref: "#/components/schemas/ListSort"
@@ -6070,12 +6070,13 @@ components:
       description: >-
         `playback.untagged_gain`: the gain in dB a song plays at while it has no
         ReplayGain, neither tagged nor measured yet; -8 when never set.
-    ArtistSurnames:
+    ArtistSortTags:
       type: boolean
       description: >-
-        `artists.surnames`: whether artists file under the sort names their
-        tags give, usually surname first ("Zimmer, Hans"). Off, the web client
-        files them under their names as shown, past a leading "The". The
+        `artists.sort_tags`: whether artists file under the sort names their
+        files' sort tags give (`ARTISTSORT`, `ALBUMARTISTSORT`), which may put
+        a person under their last name ("Zimmer, Hans"). Off, the web client
+        files every artist under the name as shown, past a leading "The". The
         server's own orders stay the sort names'. True when never set.
     ShuffleMemory:
       type: boolean

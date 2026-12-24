@@ -93,7 +93,7 @@
 	const letter = $derived(
 		artist === undefined
 			? undefined
-			: letterOf(filedName(artist.name, artist.sortName, sorts.surnames.value))
+			: letterOf(filedName(artist.name, artist.sortName, sorts.sortTags.value))
 	);
 	const letters = $derived(railFor(railLetters(layout), sort));
 	const railAt = $derived(letter === undefined ? undefined : railLit(letters, letter));
@@ -402,7 +402,7 @@
 			facts !== null &&
 			columnsView.known &&
 			sorts.library.known &&
-			sorts.surnames.known &&
+			sorts.sortTags.known &&
 			(library.indexStale || library.index.kind === 'loading' || !library.holdsFields(wanted))
 		) {
 			untrack(() => void library.loadIndex(fields));
@@ -438,7 +438,7 @@
 		const stopWatching = view.watch();
 		void columnsView.load();
 		void sorts.library.load();
-		void sorts.surnames.load();
+		void sorts.sortTags.load();
 		return () => {
 			cancelAnimationFrame(frame);
 			removeEventListener('scroll', onScroll);
