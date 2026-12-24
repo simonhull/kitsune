@@ -65,6 +65,11 @@ const (
 	AlbumsSort = "albums.sort"
 	// ArtistsSort is the Artists page's order, a [Sort].
 	ArtistsSort = "artists.sort"
+	// ArtistsSurnames is whether artists file under their sort names, which tags
+	// usually give surname first ("Zimmer, Hans"), a boolean. Off, the web client
+	// files them under their names as shown, past a leading "The". The server's
+	// own order stays the sort names'.
+	ArtistsSurnames = "artists.surnames"
 	// ArtistSongs is how an artist page's full song list groups and orders its
 	// songs, an [ArtistSongsValue]: one for every artist.
 	ArtistSongs = "artist.songs"
@@ -87,6 +92,7 @@ var keys = map[string]Key{
 	ArtistsSort:    {name: ArtistsSort, check: checkSortOf(artistsOrders)},
 	ArtistSongs:    {name: ArtistSongs, check: checkArtistSongs},
 
+	ArtistsSurnames:      {name: ArtistsSurnames, check: checkSwitch},
 	PlaybackUntaggedGain: {name: PlaybackUntaggedGain, check: checkUntaggedGain},
 }
 
