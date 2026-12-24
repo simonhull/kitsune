@@ -9,6 +9,7 @@
 	import { morph } from '#lib/morph/registry.ts';
 	import ResetCard from '#lib/pages/ResetCard.svelte';
 	import Icon from '#lib/shell/Icon.svelte';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	let busy = $state(false);
 	let failure = $state.raw<LoginFailure | null>(null);
@@ -121,11 +122,9 @@
 	onDestroy(() => {
 		clearInterval(countdown);
 	});
-</script>
 
-<svelte:head>
-	<title>Sign in · Kitsune</title>
-</svelte:head>
+	pageTitle(() => 'Sign in · Kitsune');
+</script>
 
 <div class="door">
 	<div class="column" class:wide={resetting}>

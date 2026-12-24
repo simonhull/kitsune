@@ -22,6 +22,7 @@
 	import Why from '#lib/shuffle/Why.svelte';
 	import { whyShown } from '#lib/shuffle/why.ts';
 	import { upNextLine } from '#lib/shuffle/words.ts';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	const playing = $derived(library.playing);
 	/** The shuffle playing, if one is: then Up next is its list, and says what it shuffles. */
@@ -84,13 +85,11 @@
 			history.back();
 		}
 	}
+
+	pageTitle(() => `${playing?.track.title ?? 'Now playing'} · Kitsune`);
 </script>
 
 {#snippet reason(item: UpNextItem)}<Why {item} />{/snippet}
-
-<svelte:head>
-	<title>{playing?.track.title ?? 'Now playing'} · Kitsune</title>
-</svelte:head>
 
 {#if playing === null}
 	<!-- Nothing played and nothing remembered, or the moment before a remembered record lands. -->

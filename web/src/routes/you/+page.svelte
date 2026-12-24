@@ -213,11 +213,10 @@
 	}
 	import ShuffleCard from '#lib/shuffle/ShuffleCard.svelte';
 	import PlaybackCard from '#lib/player/PlaybackCard.svelte';
-</script>
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
-<svelte:head>
-	<title>You · Kitsune</title>
-</svelte:head>
+	pageTitle(() => 'You · Kitsune');
+</script>
 
 {#if user !== null}
 	<div class="page-frame you">

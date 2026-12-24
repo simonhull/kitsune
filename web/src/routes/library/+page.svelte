@@ -53,6 +53,7 @@
 	import { librarySource } from '#lib/shuffle/sources.ts';
 	import { cubicOut } from 'svelte/easing';
 	import type { TransitionConfig } from 'svelte/transition';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	/** The headline's weight and tracking: the fit is worked out for exactly these. */
 	const nameWeight = 900;
@@ -439,11 +440,9 @@
 			stopWatching();
 		};
 	});
-</script>
 
-<svelte:head>
-	<title>Library · Kitsune</title>
-</svelte:head>
+	pageTitle(() => 'Library · Kitsune');
+</script>
 
 <svelte:window onkeydown={onWindowKey} />
 

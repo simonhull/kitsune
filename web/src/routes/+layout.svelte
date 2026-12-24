@@ -32,6 +32,7 @@
 	import { player } from '#lib/player/player.svelte.ts';
 	import { resume } from '#lib/player/resume.svelte.ts';
 	import { reloadsInto } from '#lib/shell/freshness.ts';
+	import { currentPageTitle, tabTitle } from '#lib/shell/title.svelte.ts';
 	import { shuffles } from '#lib/shuffle/session.svelte.ts';
 	import { shuffleSettings } from '#lib/shuffle/settings.svelte.ts';
 	import Backdrop from '#lib/shell/Backdrop.svelte';
@@ -65,6 +66,8 @@
 	const nav = $derived(navOf(routeId));
 	/** At a door, signing in or making the first account: nothing of the app shows there. */
 	const atDoor = $derived(nav.look === 'door');
+	/** The one `<title>`: the page's own, or the song while it sounds. It reads state, never layout. */
+	const title = $derived(tabTitle(currentPageTitle(), player));
 
 	// The stage keeps its last album so it has something to fade away. It's derived, not an
 	// effect: the stage must exist the moment the route changes, for the morph to pick it up.
@@ -255,6 +258,10 @@
 	}}
 />
 <svelte:document onvisibilitychange={onVisibilityChange} />
+
+<svelte:head>
+	<title>{title}</title>
+</svelte:head>
 
 <div
 	class="shell"

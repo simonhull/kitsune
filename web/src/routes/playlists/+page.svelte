@@ -19,6 +19,7 @@
 	import type { PlaylistSummary } from '#lib/library/source.ts';
 	import { playlistActions } from '#lib/pages/playlistActions.svelte.ts';
 	import { cardLine, newPlaylistName } from '#lib/pages/playlistWords.ts';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	const lists = $derived(library.playlists.list);
 	const all = $derived(library.playlists.all);
@@ -53,11 +54,9 @@
 			void library.playlists.loadDetail(id);
 		}
 	}
-</script>
 
-<svelte:head>
-	<title>Playlists · Kitsune</title>
-</svelte:head>
+	pageTitle(() => 'Playlists · Kitsune');
+</script>
 
 <div class="page-frame playlists">
 	<div class="intro">

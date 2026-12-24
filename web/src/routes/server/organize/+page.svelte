@@ -32,6 +32,7 @@
 	} from '#lib/organize/words.ts';
 	import Switch from '#lib/pages/Switch.svelte';
 	import Icon from '#lib/shell/Icon.svelte';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	const phone = new MediaQuery('(max-width: 720px)', false);
 	const o = organizer;
@@ -193,11 +194,9 @@
 		folderTemplate = own?.template ?? o.template;
 		folderCompilations = own?.compilations ?? o.compilations;
 	}
-</script>
 
-<svelte:head>
-	<title>Organize · Kitsune</title>
-</svelte:head>
+	pageTitle(() => 'Organize · Kitsune');
+</script>
 
 {#if !library.admin}
 	<p class="gone">Organize is for administrators. <a href={resolve('/you')}>Back to You</a></p>

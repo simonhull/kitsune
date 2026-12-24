@@ -29,6 +29,7 @@
 		type SecretDraft,
 		type SectionId
 	} from '#lib/pages/serverForm.ts';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	/** How long a section says SAVED. */
 	const savedMs = 2400;
@@ -242,11 +243,9 @@
 	function folderOf(path: string): LibraryFolder | undefined {
 		return settings?.folders.find((folder) => folder.path === path);
 	}
-</script>
 
-<svelte:head>
-	<title>Server · Kitsune</title>
-</svelte:head>
+	pageTitle(() => 'Server · Kitsune');
+</script>
 
 <div class="server">
 	<div class="intro">

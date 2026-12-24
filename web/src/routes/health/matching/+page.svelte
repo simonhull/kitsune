@@ -14,6 +14,7 @@
 	import { matchSheet } from '#lib/matching/sheet.svelte.ts';
 	import type { MatchCandidate, MatchQueue, MatchState, QueuedAlbum } from '#lib/matching/types.ts';
 	import { chipOf, factsLine, labelOf } from '#lib/matching/words.ts';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	// As last read (Health's card read it), so the number has its headline to land in at once.
 	let queue = $state.raw<MatchQueue | null>(knownQueue());
@@ -129,13 +130,11 @@
 			void goto(resolve('/health'));
 		}
 	}
+
+	pageTitle(() => 'Albums to match · Kitsune');
 </script>
 
 <svelte:window {onkeydown} />
-
-<svelte:head>
-	<title>Albums to match · Kitsune</title>
-</svelte:head>
 
 {#if !library.admin}
 	<p class="gone">Matching is for administrators.</p>

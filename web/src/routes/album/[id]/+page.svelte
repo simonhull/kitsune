@@ -25,6 +25,7 @@
 	import { focusRow, SongList } from '#lib/pages/songRow.ts';
 	import { player } from '#lib/player/player.svelte.ts';
 	import type { PageProps } from './$types';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	let { params }: PageProps = $props();
 
@@ -160,13 +161,11 @@
 	function openEditor(): void {
 		tagEditor.open({ kind: 'album', albumId: id }, true);
 	}
+
+	pageTitle(() => `${entry?.title ?? 'Album'} · Kitsune`);
 </script>
 
 <svelte:window onkeydown={onWindowKey} bind:innerWidth />
-
-<svelte:head>
-	<title>{entry?.title ?? 'Album'} · Kitsune</title>
-</svelte:head>
 
 {#if library.failed(id) && entry === undefined}
 	<div class="missing">

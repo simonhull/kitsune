@@ -12,6 +12,7 @@
 	import AlbumCard from '#lib/pages/AlbumCard.svelte';
 	import TopResult from '#lib/pages/TopResult.svelte';
 	import SearchSongs from '#lib/pages/SearchSongs.svelte';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	/** The URL waits this long on a word in progress, so history isn't a key-by-key record. */
 	const debounceMs = 180;
@@ -118,11 +119,9 @@
 		clearTimeout(pending);
 		search.stop();
 	});
-</script>
 
-<svelte:head>
-	<title>{query === '' ? 'Search' : query} · Kitsune</title>
-</svelte:head>
+	pageTitle(() => `${query === '' ? 'Search' : query} · Kitsune`);
+</script>
 
 <div class="page-frame search" data-answered={search.answered}>
 	<h1>Search</h1>
