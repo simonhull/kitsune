@@ -22,6 +22,7 @@
 	} from '#lib/duplicates/words.ts';
 	import { library } from '#lib/library/library.svelte.ts';
 	import ToolTabs from '#lib/organize/ToolTabs.svelte';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	const phone = new MediaQuery('(max-width: 720px)', false);
 	const d = duplicates;
@@ -57,11 +58,9 @@
 	}
 
 	const albumNames = (g: DuplicateGroupSummary): string => g.albums.map((a) => a.title).join(' · ');
-</script>
 
-<svelte:head>
-	<title>Duplicates · Kitsune</title>
-</svelte:head>
+	pageTitle(() => 'Duplicates · Kitsune');
+</script>
 
 {#if !library.admin}
 	<p class="gone">Duplicates is for administrators. <a href={resolve('/you')}>Back to You</a></p>

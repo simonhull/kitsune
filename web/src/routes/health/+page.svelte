@@ -7,6 +7,7 @@
 	import MetadataCard from '#lib/metadata/MetadataCard.svelte';
 	import IssuesPanel from '#lib/pages/IssuesPanel.svelte';
 	import ScanPanel from '#lib/pages/ScanPanel.svelte';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	/** How often the words that depend on the clock are worked out again. */
 	const tickMs = 1000;
@@ -64,11 +65,9 @@
 			untrack(() => void askAgain(key));
 		}
 	});
-</script>
 
-<svelte:head>
-	<title>Health · Kitsune</title>
-</svelte:head>
+	pageTitle(() => 'Health · Kitsune');
+</script>
 
 {#if facts !== null}
 	<div class="page-frame health">

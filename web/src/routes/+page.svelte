@@ -17,6 +17,7 @@
 	import HomeRow from '#lib/pages/HomeRow.svelte';
 	import ShuffleTile from '#lib/pages/ShuffleTile.svelte';
 	import { librarySource } from '#lib/shuffle/sources.ts';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	const facts = $derived(library.facts);
 	const name = $derived(library.user?.name ?? '');
@@ -40,11 +41,9 @@
 	onMount(() => {
 		void library.freshenHistory();
 	});
-</script>
 
-<svelte:head>
-	<title>Kitsune</title>
-</svelte:head>
+	pageTitle(() => 'Kitsune');
+</script>
 
 {#if facts !== null}
 	<div class="page-frame home">

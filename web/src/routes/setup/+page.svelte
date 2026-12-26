@@ -14,6 +14,7 @@
 	} from '#lib/pages/setup.ts';
 	import Icon from '#lib/shell/Icon.svelte';
 	import type { PageProps } from './$types';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	let { data }: PageProps = $props();
 
@@ -120,11 +121,9 @@
 	onDestroy(() => {
 		clearInterval(countdown);
 	});
-</script>
 
-<svelte:head>
-	<title>{done ? 'Already set up' : 'Make the first account'} · Kitsune</title>
-</svelte:head>
+	pageTitle(() => `${done ? 'Already set up' : 'Make the first account'} · Kitsune`);
+</script>
 
 <div class="sleeve">
 	<p class="line" data-morph-part="intro">{setupLine(done)}</p>

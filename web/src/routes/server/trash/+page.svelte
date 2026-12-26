@@ -19,6 +19,7 @@
 		whenWords
 	} from '#lib/pages/trashWords.ts';
 	import Icon from '#lib/shell/Icon.svelte';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	/** How often the days left are worked out again. */
 	const tickMs = 60_000;
@@ -64,11 +65,9 @@
 	}
 
 	const songIds = (album: TrashAlbum): string[] => album.tracks.map(({ id }) => id);
-</script>
 
-<svelte:head>
-	<title>Trash · Kitsune</title>
-</svelte:head>
+	pageTitle(() => 'Trash · Kitsune');
+</script>
 
 {#if !library.admin}
 	<p class="gone">Trash is for administrators. <a href={resolve('/you')}>Back to You</a></p>

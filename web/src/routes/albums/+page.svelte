@@ -18,6 +18,7 @@
 	import { albumOrders, wayOf } from '#lib/library/sorts.ts';
 	import SortControl, { type SortGroup } from '#lib/pages/SortControl.svelte';
 	import { sorts } from '#lib/pages/sortsView.svelte.ts';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	/** How many genres get a chip of their own: as many as the board's row holds. */
 	const chipCount = 5;
@@ -94,11 +95,9 @@
 	function isChosen(name: string): boolean {
 		return view.genre !== null && sameGenre(name, view.genre);
 	}
-</script>
 
-<svelte:head>
-	<title>Albums · Kitsune</title>
-</svelte:head>
+	pageTitle(() => 'Albums · Kitsune');
+</script>
 
 <div class="page-frame albums">
 	<div class="intro">

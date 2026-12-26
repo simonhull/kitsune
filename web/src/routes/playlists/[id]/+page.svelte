@@ -44,6 +44,7 @@
 	import { shuffles } from '#lib/shuffle/session.svelte.ts';
 	import { playlistSource } from '#lib/shuffle/sources.ts';
 	import type { PageProps } from './$types';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	let { params }: PageProps = $props();
 
@@ -193,13 +194,11 @@
 					return now.kind === 'ready' ? now.value.entries : [];
 				})
 	);
+
+	pageTitle(() => `${known?.name ?? 'Playlist'} · Kitsune`);
 </script>
 
 <svelte:window bind:innerWidth={windowWidth} />
-
-<svelte:head>
-	<title>{known?.name ?? 'Playlist'} · Kitsune</title>
-</svelte:head>
 
 <div class="page-frame playlist" class:editing={editing !== null}>
 	{#if editing !== null}

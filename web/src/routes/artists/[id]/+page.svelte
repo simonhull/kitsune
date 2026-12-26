@@ -20,6 +20,7 @@
 	import { morph } from '#lib/morph/registry.ts';
 	import { chooser } from '#lib/choose/chooser.svelte.ts';
 	import type { PageProps } from './$types';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	let { params }: PageProps = $props();
 
@@ -120,11 +121,9 @@
 		}
 		void goto(resolve('/artists/[id]', { id }), { replace: true, reset: false });
 	}
-</script>
 
-<svelte:head>
-	<title>{name === '' ? 'Artist' : name} · Kitsune</title>
-</svelte:head>
+	pageTitle(() => `${name === '' ? 'Artist' : name} · Kitsune`);
+</script>
 
 {#if load.kind === 'missing'}
 	<div class="missing">

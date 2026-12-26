@@ -9,6 +9,7 @@
 	import { sorts } from '#lib/pages/sortsView.svelte.ts';
 	import { morph } from '#lib/morph/registry.ts';
 	import ArtistThumb from '#lib/art/ArtistThumb.svelte';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	const load = $derived(library.artists);
 	const sort = $derived(sorts.artists.value);
@@ -32,11 +33,9 @@
 		void sorts.artists.load();
 		void sorts.sortTags.load();
 	});
-</script>
 
-<svelte:head>
-	<title>Artists · Kitsune</title>
-</svelte:head>
+	pageTitle(() => 'Artists · Kitsune');
+</script>
 
 <div class="page-frame artists">
 	<div class="intro">

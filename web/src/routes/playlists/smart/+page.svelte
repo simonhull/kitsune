@@ -10,6 +10,7 @@
 	import { newSmartName } from '#lib/library/smartlist.ts';
 	import SmartEditor from '#lib/pages/SmartEditor.svelte';
 	import { LivePreview, newSeed, SmartDraft } from '#lib/pages/smartRules.svelte.ts';
+	import { pageTitle } from '#lib/shell/title.svelte.ts';
 
 	const draft = SmartDraft.fresh();
 	const seed = newSeed();
@@ -57,11 +58,9 @@
 			saving = false;
 		}
 	}
-</script>
 
-<svelte:head>
-	<title>New smart playlist · Kitsune</title>
-</svelte:head>
+	pageTitle(() => 'New smart playlist · Kitsune');
+</script>
 
 <div class="page-frame smart">
 	<SmartEditor
