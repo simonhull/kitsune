@@ -30,9 +30,11 @@ function ids(
 	dir?: Direction,
 	standing: Record<string, Standing> = {}
 ): string[] {
-	return ordered(albums.map(keyed), way(by, dir), (id) => standing[id]).map(
-		(entry) => entry.album.id
-	);
+	return ordered(
+		albums.map((each) => keyed(each)),
+		way(by, dir),
+		(id) => standing[id]
+	).map((entry) => entry.album.id);
 }
 
 describe('sortKey', () => {
@@ -86,6 +88,32 @@ describe('ordered', () => {
 			album('d', { artist: 'Various' })
 		];
 		expect(ids(albums, 'artist')).toEqual(['a', 'b', 'c', 'd']);
+	});
+
+	it('sorts by who owns the album as shown, past only a The, with sort tags off', () => {
+		const albums = [
+			album('zimmer', { artist: 'Hans Zimmer', sortArtist: 'Zimmer, Hans' }),
+			album('beatles', { artist: 'The Beatles', sortArtist: 'Beatles, The' }),
+			album('tribe', { artist: 'A Tribe Called Quest', sortArtist: 'A Tribe Called Quest' })
+		];
+		const order = (bySortTags: boolean): string[] =>
+			ordered(
+				albums.map((each) => keyed(each, bySortTags)),
+				way('artist')
+			).map((entry) => entry.album.id);
+		expect(order(true)).toEqual(['beatles', 'tribe', 'zimmer']);
+		expect(order(false)).toEqual(['tribe', 'beatles', 'zimmer']);
+		expect(
+			marksOf(
+				ordered(
+					albums.map((each) => keyed(each, false)),
+					way('artist')
+				),
+				way('artist')
+			)
+				.filter(({ index }) => index !== null)
+				.map(({ label }) => label)
+		).toEqual(['A', 'B', 'H']);
 	});
 
 	it('sorts by album year, newest first, and never loses an album with none', () => {
@@ -145,7 +173,7 @@ describe('ordered', () => {
 	});
 
 	it('leaves the list it was given alone', () => {
-		const albums = [album('b'), album('a')].map(keyed);
+		const albums = [album('b'), album('a')].map((each) => keyed(each));
 		ordered(albums, way('name'));
 		expect(albums.map((entry) => entry.album.id)).toEqual(['b', 'a']);
 	});
@@ -167,7 +195,7 @@ describe('marksOf', () => {
 	});
 
 	it('reads the artist’s letter under the artist sort', () => {
-		const albums = [album('x', { artist: 'The Kinks' })].map(keyed);
+		const albums = [album('x', { artist: 'The Kinks' })].map((each) => keyed(each));
 		expect(marksOf(albums, way('artist')).find(({ index }) => index === 0)?.label).toBe('K');
 	});
 
@@ -178,7 +206,15 @@ describe('marksOf', () => {
 			album('b', { year: 1991 }),
 			album('c', { year: 2001 })
 		];
-		expect(marksOf(ordered(albums.map(keyed), way('year')), way('year'))).toEqual([
+		expect(
+			marksOf(
+				ordered(
+					albums.map((each) => keyed(each)),
+					way('year')
+				),
+				way('year')
+			)
+		).toEqual([
 			{ label: '2000s', index: 0 },
 			{ label: '1990s', index: 1 },
 			{ label: '–', index: 3 }
@@ -225,7 +261,10 @@ describe('genres', () => {
 	});
 
 	it('filters to albums that show a genre, whatever the case of the URL', () => {
-		const found = withGenre(albums.map(keyed), 'rock');
+		const found = withGenre(
+			albums.map((each) => keyed(each)),
+			'rock'
+		);
 		expect(found.map((entry) => entry.album.id)).toEqual(['a', 'b']);
 		expect(sameGenre('Électronique', 'électronique')).toBe(true);
 	});

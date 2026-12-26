@@ -31,6 +31,27 @@ describe('orderArtists', () => {
 		expect(ids('name', 'desc')).toEqual(['zed', 'bob-1', 'bob-2', 'ann']);
 	});
 
+	it('files by the names as shown, past a leading The, with sort tags off', () => {
+		// As the server sends them: by sort name, which these tags give last name first.
+		const people = [
+			listed('beatles', 1, '2026-01-01T00:00:00Z', 0, 'The Beatles'),
+			listed('hall', 2, '2026-01-01T00:00:00Z', 0, 'Daryl Hall'),
+			listed('the-the', 1, '2026-01-01T00:00:00Z', 0, 'The The'),
+			listed('zimmer', 1, '2026-01-01T00:00:00Z', 0, 'Hans Zimmer')
+		];
+		const off = (by: ArtistOrder, dir: Direction): string[] =>
+			orderArtists(people, { by, dir }, false).map(({ id }) => id);
+		expect(off('name', 'asc')).toEqual(['beatles', 'hall', 'zimmer', 'the-the']);
+		expect(off('name', 'desc')).toEqual(['the-the', 'zimmer', 'hall', 'beatles']);
+		expect(off('albums', 'asc')).toEqual(['beatles', 'zimmer', 'the-the', 'hall']);
+		expect(orderArtists(people, { by: 'name', dir: 'asc' }, true).map(({ id }) => id)).toEqual([
+			'beatles',
+			'hall',
+			'the-the',
+			'zimmer'
+		]);
+	});
+
 	it('sorts by albums owned, ties by name', () => {
 		expect(ids('albums', 'desc')).toEqual(['ann', 'zed', 'bob-1', 'bob-2']);
 		expect(ids('albums', 'asc')).toEqual(['bob-1', 'bob-2', 'zed', 'ann']);

@@ -39,7 +39,8 @@
 		type SongActions,
 		type SongFacts
 	} from '#lib/pages/songActions.ts';
-	import { letterOf, railLetters } from '#lib/pages/libraryRows.ts';
+	import { filedName, letterOf } from '#lib/library/artistNames.ts';
+	import { railLetters } from '#lib/pages/libraryRows.ts';
 	import { hasLetters, railFor, railLit, sortFields } from '#lib/library/libraryOrder.ts';
 	import { artistAlbumOrders, libraryArtistOrders, wayOf } from '#lib/library/sorts.ts';
 	import SortControl, { type SortGroup } from '#lib/pages/SortControl.svelte';
@@ -89,7 +90,11 @@
 	const sort = $derived(sorts.library.value);
 	/** Only a name order has letters to jump to: under any other the rail goes. */
 	const lettered = $derived(hasLetters(sort));
-	const letter = $derived(artist === undefined ? undefined : letterOf(artist.sortName));
+	const letter = $derived(
+		artist === undefined
+			? undefined
+			: letterOf(filedName(artist.name, artist.sortName, sorts.sortTags.value))
+	);
 	const letters = $derived(railFor(railLetters(layout), sort));
 	const railAt = $derived(letter === undefined ? undefined : railLit(letters, letter));
 	/** The Sort menu: the artists' order, and their albums'. */
@@ -397,6 +402,7 @@
 			facts !== null &&
 			columnsView.known &&
 			sorts.library.known &&
+			sorts.sortTags.known &&
 			(library.indexStale || library.index.kind === 'loading' || !library.holdsFields(wanted))
 		) {
 			untrack(() => void library.loadIndex(fields));
@@ -432,6 +438,7 @@
 		const stopWatching = view.watch();
 		void columnsView.load();
 		void sorts.library.load();
+		void sorts.sortTags.load();
 		return () => {
 			cancelAnimationFrame(frame);
 			removeEventListener('scroll', onScroll);

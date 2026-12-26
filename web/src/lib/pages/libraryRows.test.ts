@@ -10,7 +10,6 @@ import {
 	artistAt,
 	keepFor,
 	layOut,
-	letterOf,
 	letterTarget,
 	railHere,
 	railLetters,
@@ -229,21 +228,6 @@ describe('windowAt', () => {
 	it('lets go of rows a shorter list no longer has', () => {
 		const shorter = layOut({ artists: index.artists.slice(0, 1) }, metrics);
 		expect(windowAt(shorter, 0, 100, { first: 0, last: 10 })).toEqual({ first: 0, last: 3 });
-	});
-});
-
-describe('letterOf', () => {
-	it.each([
-		['Élan', 'E'],
-		['élan', 'E'],
-		['abba', 'A'],
-		['Zed', 'Z'],
-		['3 Doors', '#'],
-		['東京', '#'],
-		['Ørsted', '#'],
-		['', '#']
-	])('files %s under %s', (name, letter) => {
-		expect(letterOf(name)).toBe(letter);
 	});
 });
 

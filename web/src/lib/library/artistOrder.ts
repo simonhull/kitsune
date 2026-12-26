@@ -1,17 +1,21 @@
+import { filingKey, withoutThe } from './artistNames.ts';
 import type { ListedArtist } from './source.ts';
-import { byKnown, byNumber, type ArtistOrder, type Sort } from './sorts.ts';
+import { byKnown, byNumber, byText, type ArtistOrder, type Sort } from './sorts.ts';
 
 /**
- * Puts the Artists page in an order. The server sends the artists by sort name, ties by ID, so where
- * each stands is its name's rank, and every other order breaks its ties by that. Z to A turns the
- * names round, and keeps artists who share a name in their order.
+ * Puts the Artists page in an order. The server sends the artists by sort name, ties by ID; with
+ * sort tags off (`bySortTags` false) they are put by their names as shown, past a leading "The",
+ * instead. Where each then stands is its name's rank, and every other order breaks its ties by
+ * that. Z to A turns the names round, and keeps artists who share a name in their order.
  */
 export function orderArtists(
 	artists: readonly ListedArtist[],
-	{ by, dir }: Sort<ArtistOrder>
+	{ by, dir }: Sort<ArtistOrder>,
+	bySortTags = true
 ): ListedArtist[] {
+	const named = bySortTags ? artists : byShownName(artists);
 	if (by === 'name') {
-		return dir === 'asc' ? [...artists] : turnNames(artists);
+		return dir === 'asc' ? [...named] : turnNames(named, bySortTags);
 	}
 	const value = (artist: ListedArtist): number | undefined => {
 		switch (by) {
@@ -25,7 +29,7 @@ export function orderArtists(
 			}
 		}
 	};
-	return artists
+	return named
 		.map((artist, rank) => ({ artist, rank, value: value(artist) }))
 		.sort((a, b) =>
 			by === 'added'
@@ -35,11 +39,18 @@ export function orderArtists(
 		.map(({ artist }) => artist);
 }
 
-function turnNames(artists: readonly ListedArtist[]): ListedArtist[] {
+function byShownName(artists: readonly ListedArtist[]): ListedArtist[] {
+	return artists
+		.map((artist) => ({ artist, key: filingKey(withoutThe(artist.name)) }))
+		.sort((a, b) => byText(a.key, b.key) || byText(a.artist.id, b.artist.id))
+		.map(({ artist }) => artist);
+}
+
+function turnNames(artists: readonly ListedArtist[], bySortTags: boolean): ListedArtist[] {
 	const runs: ListedArtist[][] = [];
 	let last: string | undefined;
 	for (const artist of artists) {
-		const key = artist.name.toLowerCase();
+		const key = bySortTags ? artist.name.toLowerCase() : filingKey(withoutThe(artist.name));
 		if (key === last) {
 			runs.at(-1)?.push(artist);
 		} else {

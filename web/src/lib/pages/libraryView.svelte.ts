@@ -161,7 +161,11 @@ class LibraryView {
 	 * plays on from a song. The default is the server's own order, and costs nothing.
 	 */
 	readonly #index = $derived(
-		sortIndex(library.index.kind === 'ready' ? library.index.value : noLibrary, sorts.library.value)
+		sortIndex(
+			library.index.kind === 'ready' ? library.index.value : noLibrary,
+			sorts.library.value,
+			sorts.sortTags.value
+		)
 	);
 	/** Moves on to look at the marks again: a filter reads them once, and a press doesn't move rows. */
 	#looked = $state(0);
@@ -173,8 +177,9 @@ class LibraryView {
 		const index = this.#index;
 		const { metrics } = this.frame;
 		const filter = this.filter;
+		const bySortTags = sorts.sortTags.value;
 		void this.#looked;
-		return untrack(() => layOut(index, metrics, keepFor(filter, library.marks)));
+		return untrack(() => layOut(index, metrics, keepFor(filter, library.marks), bySortTags));
 	});
 	readonly mounted: MountedArtist[] = $derived(this.#mount());
 

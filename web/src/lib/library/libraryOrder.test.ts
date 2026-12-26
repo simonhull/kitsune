@@ -165,6 +165,55 @@ describe('sortIndex', () => {
 	});
 });
 
+describe('sortIndex with sort tags off', () => {
+	const person = (id: string, name: string, sortName: string, plays = 0): LibraryArtist => ({
+		id,
+		name,
+		sortName,
+		albums: [album(`${id}-album`, added('2026-01-01T00:00:00Z', plays))]
+	});
+	// As the server sends it: by sort name, which these tags give surname first.
+	const people: LibraryIndex = {
+		artists: [
+			person('beatles', 'The Beatles', 'Beatles, The', 3),
+			person('hall', 'Daryl Hall', 'Hall, Daryl', 3),
+			person('the-the', 'The The', 'The, The'),
+			person('theory', 'Theory of a Deadman', 'Theory of a Deadman', 3),
+			person('zimmer', 'Hans Zimmer', 'Zimmer, Hans', 3)
+		]
+	};
+	const off = (sort: Partial<LibrarySort>): string[] =>
+		sortIndex(people, { ...defaultLibrarySort, ...sort }, false).artists.map(({ id = '' }) => id);
+
+	it('files people under their names as shown, past a leading The', () => {
+		expect(off({})).toEqual(['beatles', 'hall', 'zimmer', 'the-the', 'theory']);
+	});
+
+	it('turns that order round', () => {
+		expect(off({ artists: { by: 'name', dir: 'desc' } })).toEqual([
+			'theory',
+			'the-the',
+			'zimmer',
+			'hall',
+			'beatles'
+		]);
+	});
+
+	it('breaks the ties of other orders by that name', () => {
+		expect(off({ artists: { by: 'plays', dir: 'desc' } })).toEqual([
+			'beatles',
+			'hall',
+			'zimmer',
+			'theory',
+			'the-the'
+		]);
+	});
+
+	it('keeps the server’s order with sort tags on', () => {
+		expect(sortIndex(people, defaultLibrarySort, true)).toBe(people);
+	});
+});
+
 describe('albumAdded', () => {
 	it('is when its first song arrived, whatever the precision of the time', () => {
 		const a = album('a', {

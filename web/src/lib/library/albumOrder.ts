@@ -22,18 +22,23 @@ const whole: Readonly<Record<string, string>> = {
 	þ: 'th'
 };
 
+/** The articles a name is sorted past: "the", "a" and "an". */
+const articles = /^(?:the|an?)\s+(?=\S)/;
+/** Only "the", as an artist filed by first name is (`artists.sort_tags` off). */
+const onlyThe = /^the\s+(?=\S)/;
+
 /**
  * Makes a name comparable: folded to plain letters, past any leading punctuation and article, so
  * T isn't a fifth of the list. Whatever doesn't start with A to Z is marked to sort first, which
  * puts the `#` bucket in one piece at the top.
  */
-export function sortKey(name: string): string {
+export function sortKey(name: string, article: RegExp = articles): string {
 	const folded = name
 		.normalize('NFKD')
 		.replace(/\p{M}+/gu, '')
 		.toLowerCase()
 		.replace(/[øłđðħıæœßþ]/g, (letter) => whole[letter] ?? letter);
-	const word = folded.replace(/^[^\p{L}\p{N}]+/u, '').replace(/^(?:the|an?)\s+(?=\S)/, '');
+	const word = folded.replace(/^[^\p{L}\p{N}]+/u, '').replace(article, '');
 	return /^[a-z]/.test(word) ? word : `#${word}`;
 }
 
@@ -45,11 +50,15 @@ export interface Keyed {
 	added: number;
 }
 
-export function keyed(album: AlbumEntry): Keyed {
+/**
+ * Works out what an album sorts by. Its artist files by the sort name its sort tag gives, or with
+ * sort tags off (`bySortTags` false) by the name as shown, past only a leading "The".
+ */
+export function keyed(album: AlbumEntry, bySortTags = true): Keyed {
 	return {
 		album,
 		name: sortKey(album.sortName ?? album.title),
-		artist: sortKey(album.sortArtist ?? album.artist),
+		artist: bySortTags ? sortKey(album.sortArtist ?? album.artist) : sortKey(album.artist, onlyThe),
 		added: Date.parse(album.addedAt ?? '') || 0
 	};
 }
@@ -115,7 +124,10 @@ export function artistAlbums(
 	albums: readonly AlbumEntry[],
 	sort: Sort<ArtistAlbumOrder>
 ): AlbumEntry[] {
-	const list = ordered(albums.map(keyed), sort);
+	const list = ordered(
+		albums.map((each) => keyed(each)),
+		sort
+	);
 	if (sort.by === 'year') {
 		list.sort((a, b) => Number(a.album.compilation) - Number(b.album.compilation));
 	}
