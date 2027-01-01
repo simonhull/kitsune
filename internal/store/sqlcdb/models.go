@@ -168,6 +168,55 @@ type ArtworkPreview struct {
 	MadeAt   int64
 }
 
+type CoverPicture struct {
+	Hash []byte
+	Data []byte
+}
+
+type CoverWrite struct {
+	ID         int64
+	Ulid       string
+	Kind       string
+	Album      string
+	AlbumID    *int64
+	Image      []byte
+	Mime       *string
+	Width      *int64
+	Height     *int64
+	Bytes      *int64
+	ByUser     *int64
+	StartedAt  int64
+	FinishedAt *int64
+	State      string
+	Total      int64
+	Written    int64
+	LeftCount  int64
+	Failed     int64
+	UndoOf     *int64
+}
+
+type CoverWritePrior struct {
+	Song        int64
+	Pos         int64
+	Hash        []byte
+	Mime        string
+	Description string
+}
+
+type CoverWriteSong struct {
+	ID         int64
+	WriteID    int64
+	TrackID    *int64
+	Ord        int64
+	Root       string
+	RelPath    string
+	State      string
+	Reason     *string
+	SizeAfter  *int64
+	MtimeAfter *int64
+	Undoes     *int64
+}
+
 type DuplicateDismissal struct {
 	GroupKey    string
 	Tracks      string
