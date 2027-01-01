@@ -37,6 +37,9 @@ type Notifier interface {
 	// GainChanged gives a ReplayGain run's progress: at its start, after its
 	// albums (at most four times a second), and at its end.
 	GainChanged(p *GainProgress)
+	// CoverChanged gives a cover write's progress: at its start, after its
+	// batches (at most four times a second), and at its end.
+	CoverChanged(p *CoverProgress)
 	// ArtistsChanged says the artists with these public IDs have other images
 	// or another bio.
 	ArtistsChanged(ids []string)
@@ -52,6 +55,7 @@ func (noNotify) LoudnessChanged(LoudnessProgress)        {}
 func (noNotify) PlaylistsChanged([]string)               {}
 func (noNotify) OrganizeChanged(*OrganizeProgress)       {}
 func (noNotify) GainChanged(*GainProgress)               {}
+func (noNotify) CoverChanged(*CoverProgress)             {}
 func (noNotify) ArtistsChanged([]string)                 {}
 
 // throttle says when a running thing may tell again.
