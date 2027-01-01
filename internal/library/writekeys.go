@@ -716,6 +716,11 @@ func (f *field) save(t *audiometa.Tags, fam family, old, values []string) {
 			}
 		}
 	}
+	f.put(t, fam, values)
+}
+
+// put writes values to the field's keys in fam, and to nothing else.
+func (f *field) put(t *audiometa.Tags, fam family, values []string) {
 	if f.write != nil {
 		f.write(t, fam, f.keys(fam), values)
 		return
@@ -798,20 +803,20 @@ func chunkFamily(path string) (family, error) {
 }
 
 // apply makes the edit on f's tags, for [audiometa.Write] to save. Its errors
-// wrap [ErrUnsupportedEdit], unless the file can't be read.
+// wrap [ErrUnsupportedEdit], unless the file can't be read. An MP3 whose tags
+// come from an ID3v1 trailer gets them in ID3v2 first ([promoteID3v1]), so what
+// the edit leaves alone stays as the editor showed it.
 func (e *Edit) apply(f *audiometa.File) error {
 	fam, err := familyOf(f)
 	if err != nil {
 		return err
-	}
-	if readsFromID3v1(f) {
-		return fmt.Errorf("the tags are ID3v1 only: %w", ErrUnsupportedEdit)
 	}
 	for name := range e.Fields {
 		if !slices.ContainsFunc(fields, func(f field) bool { return f.name == name }) {
 			return fmt.Errorf("no field %q: %w", name, ErrUnsupportedEdit)
 		}
 	}
+	promoteID3v1(f, fam)
 	for i := range fields {
 		row := &fields[i]
 		if values, named := e.Fields[row.name]; named {
@@ -823,10 +828,49 @@ func (e *Edit) apply(f *audiometa.File) error {
 	return e.applyTags(&f.Tags, fam)
 }
 
-// readsFromID3v1 reports whether f's names came from an ID3v1 trailer. The
-// table reads ID3v2 frames, which such a file lacks, so an editor would show
-// its title, artist, album and year as empty though a scan shows them.
-func readsFromID3v1(f *audiometa.File) bool {
+// readsID3v1 reports whether audiometa filled f's tags from an MP3's ID3v1
+// trailer, which it does where the ID3v2 tag, if any, gives neither a title
+// nor an artist.
+func readsID3v1(f *audiometa.File) bool {
+	return f.Format == audiometa.FormatMP3 && slices.ContainsFunc(f.TagSources, func(s audiometa.TagSource) bool {
+		return s.Kind == audiometa.TagID3v1 && s.Used
+	})
+}
+
+// id3v1Fields are the fields an ID3v1 trailer gives that the table reads from
+// ID3v2 frames alone, each with the typed field audiometa reads it into. The
+// track number and the comment are typed rows already, and audiometa ignores
+// the trailer's genre byte.
+//
+//nolint:gochecknoglobals // A fixed table, never written.
+var id3v1Fields = []struct {
+	name  Field
+	value func(t *audiometa.Tags) string
+}{
+	{FieldTitle, func(t *audiometa.Tags) string { return t.Title }},
+	{FieldArtists, func(t *audiometa.Tags) string { return t.Artist }},
+	{FieldAlbum, func(t *audiometa.Tags) string { return t.Album }},
+	{FieldDate, func(t *audiometa.Tags) string {
+		if t.Year == 0 {
+			return ""
+		}
+		return strconv.Itoa(t.Year)
+	}},
+}
+
+// promoteID3v1 writes what f's ID3v1 trailer gives into the ID3v2 keys of fam,
+// where no frame holds the field, in f's tags: an editor then reads it, and a
+// write keeps it, as a scan reads it now. audiometa reads the trailer only
+// where ID3v2 lacks a value, so a frame the file has always wins.
+func promoteID3v1(f *audiometa.File, fam family) {
+	if !readsID3v1(f) {
+		return
+	}
 	t := &f.Tags
-	return f.Format == audiometa.FormatMP3 && (t.Title != "" || t.Artist != "") && multi(t, keysID3v2Names) == nil
+	for _, v1 := range id3v1Fields {
+		row := fieldRows[v1.name]
+		if values := clean([]string{v1.value(t)}); len(values) > 0 && len(row.values(t, fam)) == 0 {
+			row.put(t, fam, values)
+		}
+	}
 }
