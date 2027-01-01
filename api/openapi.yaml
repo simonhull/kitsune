@@ -1503,7 +1503,7 @@ paths:
         administrators only), `artists` (`EventArtists`) and
         `ready`/`resync` (`EventStream`) go to everyone; `fingerprints` (`FingerprintStatus`), `loudness`
         (`LoudnessStatus`), `organize` (`EventOrganize`), `replaygain`
-        (`EventReplayGain`) and `settings`
+        (`EventReplayGain`), `cover` (`EventCover`) and `settings`
         (`EventSettings`) to administrators; `marks` (`EventMarks`), `prefs`
         (`EventPrefs`), `shuffle-rules` (`EventShuffleRules`), `shuffle`
         (`EventShuffle`), `listening`
@@ -2656,6 +2656,193 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Problem" }
+  /admin/albums/{id}/cover:
+    get:
+      operationId: getAlbumCover
+      summary: Say what Choose cover shows of an album.
+      description: >-
+        For administrators. The album's cover now, as a `Picture`, and where it
+        comes from: `songs` (a picture embedded in them), `folder` (an image
+        file beside them) or `coverartarchive` (the Cover Art Archive's front);
+        absent with none. `songs` counts the live songs a write would go into,
+        and `fit` is the longest side of a cover written fitted. `why` says why
+        none can be written now: `tagWritesOff` or `noSongs`. Never a path.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The album's cover, and what a write would go into.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AlbumCover" }
+        "401":
+          description: Credentials are missing, invalid or expired.
+          headers:
+            WWW-Authenticate:
+              schema: { type: string }
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: postAlbumCover
+      summary: Write an uploaded image as the front cover of every song of an album.
+      description: >-
+        For administrators, with `library.tag_writes` on. The body is the image
+        itself, JPEG, PNG or WebP, at most 32 MiB and 64 megapixels, sent as is
+        with its media type, not a form, as Choose artwork's upload is. `size`
+        is `fit` (the default: re-encoded as a JPEG at most `fit` pixels on its
+        longest side, never upscaled) or `original` (the bytes as sent; a WebP
+        can't be, since M4A can't hold one and most players can't show one).
+        It answers 202 at once and the write goes on in the background, as the
+        app's work: it holds the scanner's claim, and the library lock one
+        batch of at most 64 songs at a time, journals each song with the front
+        covers it holds before writing it, writes it in place unless a stream
+        has it open, and reads it back, keeping its fingerprint and loudness
+        measure. Other pictures stay. A song changed since the last scan, or
+        that can't be written, is left with why. Then the album takes the cover
+        of its first song, which the files win over the Cover Art Archive's,
+        and `library` follows. Progress is the `cover` event, to
+        administrators. A 409 with tag writes off, while the library is busy or
+        a library folder the write would touch looks down (both with
+        Retry-After).
+      parameters:
+        - $ref: "#/components/parameters/KitsuneRequest"
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: size
+          in: query
+          required: false
+          schema: { type: string, enum: [fit, original], default: fit }
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema: { type: string, format: binary }
+          image/png:
+            schema: { type: string, format: binary }
+          image/webp:
+            schema: { type: string, format: binary }
+      responses:
+        "202":
+          description: The write, started.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CoverWrite" }
+        "400":
+          $ref: "#/components/responses/Problem"
+        "401":
+          description: Credentials are missing, invalid or expired.
+          headers:
+            WWW-Authenticate:
+              schema: { type: string }
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/CoverConflict"
+        "413":
+          description: The image is larger than 32 MiB.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "415":
+          description: The body isn't JPEG, PNG or WebP.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "422":
+          description: >-
+            An RFC 9457 problem: the image can't be read or has too many
+            pixels, a WebP was asked for as uploaded, or the album has no song
+            to write into.
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+  /admin/artwork/covers/{id}:
+    get:
+      operationId: getCoverWrite
+      summary: Read a cover write and the songs it left.
+      description: >-
+        For administrators. The write, or undo, with its live progress while it
+        runs, and up to 500 songs it left as they were, each with why:
+        `changed`, `unwritable`, `trashed`, `missing`, `retagged` (an undo's:
+        the song no longer holds the cover written), `interrupted` or
+        `failed`. Never a path.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The write and the songs it left.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CoverWriteDetail" }
+        "401":
+          description: Credentials are missing, invalid or expired.
+          headers:
+            WWW-Authenticate:
+              schema: { type: string }
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+  /admin/artwork/covers/{id}/undo:
+    post:
+      operationId: postCoverUndo
+      summary: Undo a cover write.
+      description: >-
+        For administrators, with `library.tag_writes` on. A write of its own,
+        in the background like the write: each song the write wrote gets back
+        exactly the front covers it held before, byte for byte, or none, found
+        wherever it is now; a song that no longer holds the cover written, or
+        changed since the last scan, stays. Answers 202 with the undo. A 409
+        for an undo, a write still running, undone, or with nothing left to
+        put back, with tag writes off, or while the library is busy or a folder
+        looks down (both with Retry-After).
+      parameters:
+        - $ref: "#/components/parameters/KitsuneRequest"
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "202":
+          description: The undo, started.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CoverWrite" }
+        "401":
+          description: Credentials are missing, invalid or expired.
+          headers:
+            WWW-Authenticate:
+              schema: { type: string }
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Problem" }
+        "403":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/CoverConflict"
   /admin/users:
     get:
       operationId: getUsers
@@ -4008,6 +4195,18 @@ components:
   responses:
     Problem:
       description: An RFC 9457 problem.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    CoverConflict:
+      description: >-
+        An RFC 9457 problem: tag writes are off, the library is busy, a library
+        folder the write would touch looks down (for the last two, Retry-After
+        says how long to wait), or, for an undo, nothing is left to put back.
+      headers:
+        Retry-After:
+          description: Seconds to wait before trying again, while the library is busy or a folder looks down.
+          schema: { type: integer }
       content:
         application/problem+json:
           schema: { $ref: "#/components/schemas/Problem" }
@@ -7653,6 +7852,86 @@ components:
                   longer read what the run wrote; `interrupted`: the server
                   stopped before it was written; `failed`.
                 enum: [changed, unwritable, stale, trashed, missing, retagged, interrupted, failed]
+    AlbumCover:
+      type: object
+      additionalProperties: false
+      description: >-
+        What Choose cover shows of an album: its cover now and where it comes
+        from, the songs a write would go into, and `why` none can be written now.
+      required: [album, songs, fit]
+      properties:
+        album: { type: string }
+        cover: { $ref: "#/components/schemas/Picture" }
+        source: { type: string, enum: [songs, folder, coverartarchive] }
+        songs: { type: integer }
+        why: { type: string, enum: [tagWritesOff, noSongs] }
+        fit: { type: integer, description: The longest side of a cover written fitted, in pixels. }
+    CoverWrite:
+      type: object
+      additionalProperties: false
+      description: >-
+        A cover write, or an undo of one (`undoOf`). `image` is what a write
+        writes (an undo writes each song's own); `done` counts the songs dealt
+        with of `total`; `written` the files it wrote (for an undo, put back),
+        `left` the songs it left as they were and `failed` those whose write
+        failed. `undoable` while an undo would put something back.
+      required: [id, kind, state, album, startedAt, total, done, written, left, failed, undoable]
+      properties:
+        id: { type: string }
+        kind: { type: string, enum: [write, undo] }
+        state: { type: string, enum: [running, done, stopped, undone] }
+        album: { type: string }
+        image:
+          type: object
+          additionalProperties: false
+          required: [hash, mime, width, height, bytes]
+          properties:
+            hash: { type: string, description: The SHA-256 of the bytes written, in hex. }
+            mime: { type: string }
+            width: { type: integer }
+            height: { type: integer }
+            bytes: { type: integer }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+        by: { type: string, description: The administrator who wrote it, while their account is. }
+        total: { type: integer }
+        done: { type: integer }
+        written: { type: integer }
+        left: { type: integer }
+        failed: { type: integer }
+        undoable: { type: boolean }
+        undoOf: { type: string }
+        undoneBy: { type: string }
+    CoverWriteDetail:
+      type: object
+      additionalProperties: false
+      required: [write, left]
+      properties:
+        write: { $ref: "#/components/schemas/CoverWrite" }
+        left:
+          type: array
+          description: Songs the write left as they were, at most 500, each with why.
+          items:
+            type: object
+            additionalProperties: false
+            required: [title, reason]
+            properties:
+              track: { type: string }
+              title: { type: string }
+              reason: { type: string, enum: [changed, unwritable, trashed, missing, retagged, interrupted, failed] }
+    EventCover:
+      type: object
+      additionalProperties: false
+      description: >-
+        A cover write's progress, to administrators: at its start, about every
+        quarter second, after each batch, and at its end. Never a path.
+      required: [write, album, state, done, total]
+      properties:
+        write: { type: string }
+        album: { type: string }
+        state: { type: string, enum: [running, done, stopped, undone] }
+        done: { type: integer }
+        total: { type: integer }
     EventReplayGain:
       type: object
       additionalProperties: false

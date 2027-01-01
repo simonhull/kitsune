@@ -160,6 +160,13 @@ func (e *LibraryEvents) OrganizeChanged(p *library.OrganizeProgress) {
 	publishJSON(e.hub, events.Organize, events.Admins(), &ev, nil)
 }
 
+// CoverChanged implements [library.Notifier]: administrators hear a cover
+// write's progress.
+func (e *LibraryEvents) CoverChanged(p *library.CoverProgress) {
+	ev := api.EventCover{Write: p.Write, Album: p.Album, State: p.State, Done: p.Done, Total: p.Total}
+	publishJSON(e.hub, events.Cover, events.Admins(), &ev, nil)
+}
+
 // GainChanged implements [library.Notifier]: administrators hear a ReplayGain
 // run's progress, never a path.
 func (e *LibraryEvents) GainChanged(p *library.GainProgress) {
