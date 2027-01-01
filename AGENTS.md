@@ -786,7 +786,8 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   its end `settleCover` makes the written image the album's cover (the files win over the Cover Art
   Archive's by `albums_cover_from_files`), and it publishes `library`. `StartCoverUndo` finds each song
   wherever it is now, leaves one whose front covers are no longer exactly the written image
-  (`retagged`) and writes its old ones back (`RemoveArtwork`, then each as it was). `RecoverCovers` runs
+  (`retagged`) and writes its old ones back (`RemoveArtwork`, then each as it was), then brings the
+  album's sources forward (`AskCoverAgain`), so an archive cover the write displaced comes back. `RecoverCovers` runs
   at start after `RecoverArtSaves`: a planned row whose file holds what it planned is read back and
   written, any other skipped `interrupted`, and a root that looks down waits for a later start. A test
   seam, `coverFault`, panics a write at each step.
@@ -1248,6 +1249,20 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   the pill ReplayGain's, Choose artwork's and this one share, and `newestToastOnly` (the layout) keeps
   one toast up among all of them: a new toast joins its list. The fixtures' states are `?save=` (see
   `fixture.ts`), `?saveMs=` and `?saveHeld=`; nothing on the play path waits on any of it.
+- Choose cover (`lib/albumcover/`): one item (`CoverItem.svelte`) in the album ⋯, for `library.admin`
+  whatever `canTrash` says: with tag writes off, or no songs, it stays, dimmed (`aria-disabled`, still a
+  stop), with the reason under it, as Save's does. Each opening of the ⋯ owns a `CoverChoice`
+  (`cover.svelte.ts`: what the album shows, the image chosen and its size), so an answer lands only on
+  the opening that asked. The menu's own box reshapes into the picker (`CoverPicker.svelte`: the cover
+  now with where it comes from, or the one Kitsune draws, and an upload tile a file dropped anywhere on
+  the picker reaches; its grid is where other sources' candidates will join), then into the confirm
+  (`CoverConfirm.svelte`, Floating's `confirm` look: the image large with its size, Fit to 1200 px or As
+  uploaded with what each adds to a song, As uploaded off for a WebP), `full` on a phone; Esc on the
+  confirm goes back to the picker. The size starts on Fit when the upload is over 1200 px, over 1 MB
+  or a WebP (`size.ts`, pure). The write's progress and its end are `coverWriter`'s toast
+  (`CoverToast.svelte`, one of `newestToastOnly`'s), following `cover` events (`Library.hearCover`, a
+  poll with none arriving), with Undo for exactly that write. Nothing is optimistic. Words live in
+  `words.ts`; the fixtures (`fixture.ts`, `?cover=partial`, `?coverMs=`) run on a timer.
 - Nothing is cued: `library.playing` follows the player, which starts empty until something plays or
   `resume` restores the record, paused. Saving (`lib/player/resume.svelte.ts`) never waits on the play
   path and only writes once this browser has changed something.
