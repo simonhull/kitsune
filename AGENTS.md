@@ -621,6 +621,11 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   disc numbers, comment) is mirrored by audiometa itself, which refuses an edit of both a field and a
   key it binds to the field. The ID3 version, which decides the family, comes from the chunk
   (`chunks.go`).
+- An MP3 whose tags audiometa reads from its ID3v1 trailer (`readsID3v1`, by `TagSources`) gets
+  them in ID3v2 keys of its family first, where no frame holds the field (`promoteID3v1`): the
+  editor reads the file that way, and an edit writes it, so the file gets an ID3v2.4 tag with every
+  value the trailer gave (audiometa ignores the genre byte). Every edit rewrites an existing trailer
+  from the new tags (`editTrailer`, `ID3v1Update`), as taggers do when they save.
 - One library lock covers a whole scan, walk included, and a whole edit. An edit that meets it
   gets `ErrBusy`; a scan that meets an edit waits. Readers never take it. The fingerprint pass holds
   it for one batch at a time (32 files or about 2 s), so an edit or a scan waits out a batch, and

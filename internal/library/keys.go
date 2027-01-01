@@ -75,9 +75,6 @@ var (
 	// keysDiscSubtitle hold a disc's name. ID3v2.4 has a frame for it, which
 	// ID3v2.3 lacks: there, and in Vorbis and M4A, it is a DISCSUBTITLE text.
 	keysDiscSubtitle = []string{"TSST", "DISCSUBTITLE"}
-	// keysID3v2Names hold the two fields whose absence makes the MP3 reader fall
-	// back to an ID3v1 trailer.
-	keysID3v2Names = []string{"TIT2", "TPE1"}
 )
 
 // GenreKeys returns the raw tag keys that hold genres, as the store keeps them:

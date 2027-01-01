@@ -29,6 +29,14 @@ var (
 // them, so the bits are checked as well as the open.
 const anyWrite = 0o222
 
+// editTrailer keeps an MP3's ID3v1 trailer in step with an edit, as taggers do
+// when they save, so a player that reads only the trailer never shows what the
+// edit replaced: the trailer of a file an edit gave its first ID3v2 tag above
+// all. A file without a trailer doesn't get one.
+//
+//nolint:gochecknoglobals // A fixed option, never written.
+var editTrailer = audiometa.WithID3v1(audiometa.ID3v1Update)
+
 // probePattern names the file that tests a folder. It matches [isWriteTemp], so
 // a crash can't leave one for good.
 const probePattern = ".kitsune-probe.audiometa-*.tmp"
@@ -189,7 +197,7 @@ func (s *Scanner) edit(ctx context.Context, edits []fileEdit, live map[int64]int
 	for i := range edits {
 		file := edits[i].file
 		path := filepath.Join(file.Root, file.RelPath)
-		if err = s.write(ctx, path, edits[i].edit.apply); err != nil {
+		if err = s.write(ctx, path, edits[i].edit.apply, editTrailer); err != nil {
 			if i == 0 {
 				undo()
 			}

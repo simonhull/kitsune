@@ -74,6 +74,7 @@ func readTags(ctx context.Context, file *store.EditFile) (TrackTags, error) {
 	case err != nil:
 		return TrackTags{}, err
 	}
+	promoteID3v1(f, fam) // What a write would keep, the editor shows.
 	covered := make(map[string]bool)
 	for i := range fields {
 		row := &fields[i]

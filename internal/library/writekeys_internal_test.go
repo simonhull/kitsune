@@ -682,38 +682,14 @@ func TestTimestampedLyricsAreReadOnly(t *testing.T) {
 	}
 }
 
-// id3v1Only rewrites the MP3 at path so its only tag is an ID3v1 trailer.
-func id3v1Only(t *testing.T, path string) {
-	t.Helper()
-	b, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	const headerLen = 10
-	size := 0
-	for _, c := range b[6:headerLen] { // Sync-safe: seven bits a byte.
-		size = size<<7 | int(c)
-	}
-	trailer := make([]byte, 128)
-	copy(trailer, "TAG")
-	copy(trailer[3:], "Old Title")
-	copy(trailer[33:], "Old Artist")
-	//nolint:gosec // G703: path is a temp file from copySample.
-	if err = os.WriteFile(path, append(b[headerLen+size:], trailer...), fileMode); err != nil {
-		t.Fatal(err)
-	}
-}
-
 func TestEditRefuses(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name, sample string
-		prepare      func(*testing.T, string)
 		edit         Edit
 	}{
 		{name: "empty title", sample: sampleFLAC, edit: Edit{Fields: map[Field][]string{FieldTitle: {""}}}},
 		{name: "blank title", sample: sampleMP3, edit: Edit{Fields: map[Field][]string{FieldTitle: {" \t "}}}},
-		{name: "ID3v1 only", sample: sampleMP3, prepare: id3v1Only, edit: Edit{Fields: map[Field][]string{FieldTitle: {newTitle}}}},
 		{name: "a year MP3 can't read back", sample: sampleMP3, edit: Edit{Fields: map[Field][]string{FieldDate: {"1850"}}}},
 		{name: "a BPM M4A can't hold", sample: sampleM4A, edit: Edit{Fields: map[Field][]string{FieldBPM: {"120.5"}}}},
 		{name: "a BPM M4A would read back otherwise", sample: sampleM4A, edit: Edit{Fields: map[Field][]string{FieldBPM: {"0120"}}}},
@@ -726,9 +702,6 @@ func TestEditRefuses(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			path := copySample(t, tt.sample)
-			if tt.prepare != nil {
-				tt.prepare(t, path)
-			}
 			before, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)
