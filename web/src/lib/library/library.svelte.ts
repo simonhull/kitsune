@@ -24,6 +24,8 @@ import type { DuplicatesSource } from '#lib/duplicates/types.ts';
 import type { OrganizeEvent, OrganizeSource } from '#lib/organize/types.ts';
 import { gainFixture } from '#lib/replaygain/fixture.ts';
 import { metadataFixture } from '#lib/metadata/fixture.ts';
+import { coverFixture } from '#lib/albumcover/fixture.ts';
+import type { CoverEvent, CoverSource } from '#lib/albumcover/types.ts';
 import { artSaveFixture, artSaveHeld } from '#lib/artsave/fixture.ts';
 import type { ArtSaveSource } from '#lib/artsave/types.ts';
 import { artworkFixture } from '#lib/choose/fixture.ts';
@@ -428,6 +430,11 @@ export class Library {
 						artists: ({ ids }) => {
 							this.#heardArtists(ids);
 						},
+						cover: (event) => {
+							for (const heard of this.#coverHeard) {
+								heard(event);
+							}
+						},
 						settings: () => {
 							this.settingsHeard += 1;
 							void this.#readSettled();
@@ -444,6 +451,7 @@ export class Library {
 		};
 		this.#source.replayGain.changed?.(changed);
 		this.#source.artSave.changed?.(changed);
+		this.#source.cover.changed?.(changed);
 		this.#source.artArrives?.((ids) => {
 			this.#heardArtists(ids);
 		});
@@ -532,6 +540,7 @@ export class Library {
 
 	/** Who hears a ReplayGain run's progress: Health's card, the nav's note and the album toast. */
 	readonly #gainHeard = new SvelteSet<(event: ReplayGainEvent) => void>();
+	readonly #coverHeard = new SvelteSet<(event: CoverEvent) => void>();
 
 	/** Health's Metadata card's route. */
 	get metadata(): MetadataStatusSource {
@@ -546,6 +555,24 @@ export class Library {
 	/** Save artwork to folder's routes. */
 	get artSave(): ArtSaveSource {
 		return this.#source.artSave;
+	}
+
+	/** Choose cover's routes. */
+	get cover(): CoverSource {
+		return this.#source.cover;
+	}
+
+	/**
+	 * Calls `heard` with every cover write's progress, from the server's events, or from the
+	 * fixtures' own clock. Returns what stops it.
+	 */
+	hearCover(heard: (event: CoverEvent) => void): () => void {
+		this.#coverHeard.add(heard);
+		const stopFixture = this.#source.cover.listen?.(heard);
+		return () => {
+			this.#coverHeard.delete(heard);
+			stopFixture?.();
+		};
 	}
 
 	/** The ReplayGain routes. */
@@ -2116,6 +2143,8 @@ function fromQuery(): Library {
 	const save = artSaveFixture(query.get('save'));
 	const saveMs = Number(query.get('saveMs') ?? 0);
 	const saveHeld = artSaveHeld(query.get('saveHeld'));
+	const cover = coverFixture(query.get('cover'));
+	const coverMs = Number(query.get('coverMs') ?? 0);
 	const artwork = artworkFixture(query.get('artwork'));
 	const artworkMs = Number(query.get('artworkMs') ?? 0);
 	const shuffleMs = Number(query.get('shuffleMs') ?? 0);
@@ -2145,6 +2174,8 @@ function fromQuery(): Library {
 					save,
 					...(saveMs > 0 ? { saveMs } : {}),
 					saveHeld,
+					cover,
+					...(coverMs > 0 ? { coverMs } : {}),
 					...(artworkMs > 0 ? { artworkMs } : {}),
 					...(shuffleMs > 0 ? { shuffleMs } : {}),
 					...(metadataArtist > 0 ? { metadataArtistMs: metadataArtist } : {}),

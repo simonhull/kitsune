@@ -1,5 +1,6 @@
 /** The contract's types, by name: see `api/openapi.yaml`. Real tags are messy, so much is optional. */
 
+import type { CoverEvent, CoverSource } from '#lib/albumcover/types.ts';
 import type { ArtSaveSource } from '#lib/artsave/types.ts';
 import type { ArtworkSource } from '#lib/choose/types.ts';
 import type { DuplicatesSource } from '#lib/duplicates/types.ts';
@@ -810,6 +811,8 @@ export interface ServerEvents {
 	replaygain: ReplayGainEvent;
 	/** Artists whose images or bio changed: a page holding one reads it again. */
 	artists: { ids: string[] };
+	/** A cover write's progress, to administrators. */
+	cover: CoverEvent;
 }
 
 export type ServerEventKind = keyof ServerEvents;
@@ -1511,6 +1514,8 @@ export interface LibrarySource {
 	readonly artwork: ArtworkSource;
 	/** Save artwork to folder's routes, for administrators. */
 	readonly artSave: ArtSaveSource;
+	/** Choose cover's routes, for administrators: an upload written into an album's songs. */
+	readonly cover: CoverSource;
 	/**
 	 * Only the fixtures: calls `heard` with the artists whose art arrived, as the server's `artists`
 	 * event says. Returns what stops it.

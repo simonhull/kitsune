@@ -21,6 +21,8 @@ import {
 } from '#lib/metadata/fixture.ts';
 import { createOrganizeFixture } from '#lib/organize/fixture.ts';
 import { createReplayGainFixture, type GainFixture } from '#lib/replaygain/fixture.ts';
+import { createCoverFixture, type CoverFixture } from '#lib/albumcover/fixture.ts';
+import { CoverError } from '#lib/albumcover/types.ts';
 import { defaultCompilations, defaultTemplate } from '#lib/organize/template.ts';
 import type { SongFacts } from './smartEval.ts';
 import { createHealthFixture, type HealthFixture } from './healthFixtures.ts';
@@ -982,6 +984,10 @@ export interface FixtureOptions {
 	saveMs?: number | undefined;
 	/** A save's answer held until `kitsune:save-answers`. */
 	saveHeld?: ArtSaveHeld | undefined;
+	/** What Choose cover meets: see `createCoverFixture`. */
+	cover?: CoverFixture | undefined;
+	/** How long Choose cover takes over each song, in milliseconds. */
+	coverMs?: number | undefined;
 	/** Where Choose artwork starts: see `createArtworkFixture`. */
 	artwork?: ArtworkFixture | undefined;
 	/** How long Choose artwork's candidates take, in milliseconds. */
@@ -1966,6 +1972,19 @@ export function createFixtureSource(options: FixtureOptions = {}): LibrarySource
 				}),
 			mbid: (id) => art.mbid(id),
 			exists: (id) => artistLinks.some((artist) => artist.id === id)
+		}),
+		cover: createCoverFixture({
+			mode: options.cover,
+			songMs: options.coverMs ?? 150,
+			writes: () => signedIn.canTrash,
+			album: liveAlbum,
+			respond: (answer) =>
+				respond(() => {
+					if (role !== 'admin') {
+						throw new CoverError(403, 'administrators only');
+					}
+					return answer();
+				})
 		}),
 		artSave: createArtSaveFixture({
 			art,

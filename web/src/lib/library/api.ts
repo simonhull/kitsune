@@ -62,6 +62,7 @@ import {
 	type User
 } from './source.ts';
 
+import { createCoverApi } from '#lib/albumcover/api.ts';
 import { createArtSaveApi } from '#lib/artsave/api.ts';
 import { createArtworkApi } from '#lib/choose/api.ts';
 import { createDuplicatesApi } from '#lib/duplicates/api.ts';
@@ -823,6 +824,7 @@ export function createApiSource({
 		artwork: createArtworkApi(call, onUnauthorized),
 
 		artSave: createArtSaveApi(call, onUnauthorized),
+		cover: createCoverApi(call, onUnauthorized),
 
 		async changeSettings(change) {
 			const response = await call('/admin/settings', {

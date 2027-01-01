@@ -47,6 +47,8 @@
 	import PlaylistToast from '#lib/shell/PlaylistToast.svelte';
 	import ArtworkToast from '#lib/shell/ArtworkToast.svelte';
 	import ArtSaveToast from '#lib/shell/ArtSaveToast.svelte';
+	import CoverToast from '#lib/shell/CoverToast.svelte';
+	import { coverWriter } from '#lib/albumcover/cover.svelte.ts';
 	import { newestToastOnly } from '#lib/shell/oneToast.svelte.ts';
 	import { artSaver } from '#lib/artsave/saver.svelte.ts';
 	import { chooser } from '#lib/choose/chooser.svelte.ts';
@@ -232,7 +234,15 @@
 		};
 	});
 
-	newestToastOnly([trashBin, playlistActions, organizeEntry, replayGain, chooser, artSaver]);
+	newestToastOnly([
+		trashBin,
+		playlistActions,
+		organizeEntry,
+		replayGain,
+		chooser,
+		artSaver,
+		coverWriter
+	]);
 
 	$effect(() => {
 		// An organize run's progress, for the nav's note on every page, while an administrator is in.
@@ -243,6 +253,7 @@
 		} else {
 			organizer.deafen();
 			replayGain.deafen();
+			coverWriter.deafen();
 		}
 	});
 </script>
@@ -318,7 +329,7 @@
 	<div class="morph-layer" aria-hidden="true"></div>
 	<AlbumMenu />
 	{#if !atDoor}<TrashToast /><PlaylistToast /><OrganizeToast /><GainToast /><ArtworkToast
-		/><ArtSaveToast />{/if}
+		/><ArtSaveToast /><CoverToast />{/if}
 	{#if library.admin && !atDoor}<MatchSheet /><ArtistMenu />{/if}
 	{#if import.meta.env.DEV}<Hud />{/if}
 </div>

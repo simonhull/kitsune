@@ -1,10 +1,15 @@
 <!--
 	An album's own ⋯: Play, Play next, Add to queue and Shuffle, then Edit tags…, Find matches… and Go to artist. One
 	menu, from the album page's hero and from any album card. Its confirms (Write ReplayGain…, Save
-	artwork to folder…) and, on a phone, Add to playlist's list are the same box reshaped in place: one surface whose face changes.
+	artwork to folder…), Choose cover's picker and confirm and, on a phone, Add to playlist's list are
+	the same box reshaped in place: one surface whose face changes.
 -->
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
+	import CoverConfirm from '#lib/albumcover/CoverConfirm.svelte';
+	import CoverItem from '#lib/albumcover/CoverItem.svelte';
+	import CoverPicker from '#lib/albumcover/CoverPicker.svelte';
+	import { CoverChoice, coverWriter } from '#lib/albumcover/cover.svelte.ts';
 	import SaveConfirm from '#lib/artsave/SaveConfirm.svelte';
 	import SaveItem from '#lib/artsave/SaveItem.svelte';
 	import { ArtSave, artSaver } from '#lib/artsave/saver.svelte.ts';
@@ -52,14 +57,25 @@
 		open === null ? null : new ArtSave({ album: true, id: open.entry.id, name: open.entry.title })
 	);
 	let saving = $state(false);
-	const face = $derived(saving ? 'save' : confirming ? 'confirm' : listing ? 'list' : 'menu');
+	/** Choose cover, this opening's own: its picker, then its confirm once an image is chosen. */
+	const choice = $derived(
+		open === null ? null : new CoverChoice({ id: open.entry.id, title: open.entry.title })
+	);
+	let covering = $state<'pick' | 'cover' | null>(null);
+	const face = $derived(
+		covering ?? (saving ? 'save' : confirming ? 'confirm' : listing ? 'list' : 'menu')
+	);
+	/** A face that sits as Save's does: a bigger box, clear of the nav, at a phone's foot. */
+	const roomy = $derived(face === 'save' || face === 'pick' || face === 'cover');
 	/** The face the box is drawn for: one that grows as what it says arrives reshapes to it. */
 	const drawn = $derived(
 		face === 'save'
 			? `save-${String(save?.shown)}`
-			: face === 'menu' && save?.why !== undefined
+			: face === 'menu' && (save?.why !== undefined || choice?.cover?.why !== undefined)
 				? 'menu-why'
-				: face
+				: face === 'pick' && choice?.problem !== ''
+					? 'pick-problem'
+					: face
 	);
 
 	// A menu opened on another album starts with its list shut, and asks nothing yet.
@@ -68,6 +84,15 @@
 		picking = null;
 		confirming = false;
 		saving = false;
+		covering = null;
+	});
+
+	// The image chosen is let go with the opening that held it.
+	$effect(() => {
+		const held = choice;
+		return () => {
+			held?.forget();
+		};
 	});
 
 	function pick(item: HTMLElement): void {
@@ -85,27 +110,74 @@
 {#if open !== null && actions !== null}
 	<Floating
 		x={open.x}
-		y={face !== 'save' ? open.y : phone.current ? innerHeight : open.y - 6}
-		above={face === 'save' && !phone.current}
-		below={face === 'save' ? 96 : 0}
+		y={!roomy ? open.y : phone.current ? innerHeight : open.y - 6}
+		above={roomy && !phone.current}
+		below={roomy ? 96 : 0}
 		label={face === 'confirm'
 			? 'Write ReplayGain'
 			: face === 'save'
 				? 'Save artwork to folder'
-				: open.entry.title}
-		width={face === 'confirm' ? 420 : face === 'save' ? 600 : 300}
+				: face === 'pick'
+					? 'Choose cover'
+					: face === 'cover'
+						? 'Write this cover'
+						: open.entry.title}
+		width={face === 'confirm'
+			? 420
+			: face === 'save'
+				? 600
+				: face === 'pick'
+					? 560
+					: face === 'cover'
+						? 480
+						: 300}
 		face={drawn}
 		full={face !== 'menu' && phone.current}
-		look={face === 'confirm' ? 'confirm' : face === 'save' ? 'files' : 'menu'}
-		role={face === 'confirm' || face === 'save' ? 'dialog' : 'menu'}
+		look={face === 'confirm' || face === 'cover' ? 'confirm' : roomy ? 'files' : 'menu'}
+		role={face === 'menu' || face === 'list' ? 'menu' : 'dialog'}
 		name="album-menu"
 		onclose={(refocus) => {
-			if (!writing && (save === null || save.busy === null)) {
-				albumMenu.close(refocus);
+			if (writing || (save !== null && save.busy !== null) || choice?.busy === true) {
+				return;
 			}
+			// Esc on the cover's confirm goes back to the picker; a press elsewhere closes it all.
+			if (refocus && face === 'cover') {
+				choice?.forget();
+				covering = 'pick';
+				return;
+			}
+			albumMenu.close(refocus);
 		}}
 	>
-		{#if confirming && actions.writeGain !== undefined}
+		{#if covering === 'cover' && choice?.chosen != null}
+			{@const chosen = choice.chosen}
+			<CoverConfirm
+				{choice}
+				{chosen}
+				phone={phone.current}
+				onwrite={() => {
+					void choice.write().then((started) => {
+						if (started) {
+							albumMenu.close(true);
+						}
+					});
+				}}
+				oncancel={(refocus) => {
+					albumMenu.close(refocus);
+				}}
+			/>
+		{:else if covering !== null && choice !== null}
+			<CoverPicker
+				{choice}
+				phone={phone.current}
+				onchosen={() => {
+					covering = 'cover';
+				}}
+				onclose={(refocus) => {
+					albumMenu.close(refocus);
+				}}
+			/>
+		{:else if confirming && actions.writeGain !== undefined}
 			{@const write = actions.writeGain}
 			<GainConfirm
 				count={measured.length}
@@ -281,6 +353,22 @@
 						onopen={() => {
 							// Add to playlist, opened beside the menu since, has the last word.
 							saving = picking === null;
+						}}
+					/>
+				{/key}
+			{/if}
+			{#if coverWriter.can && choice !== null}
+				{#if actions.editTags === undefined && actions.organize === undefined && actions.writeGain === undefined && !artSaver.can}<div
+						class="rule"
+					></div>{/if}
+				{#key choice}
+					<CoverItem
+						{choice}
+						onopen={() => {
+							// Add to playlist, opened beside the menu since, has the last word.
+							if (picking === null) {
+								covering = 'pick';
+							}
 						}}
 					/>
 				{/key}

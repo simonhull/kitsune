@@ -42,7 +42,8 @@ const kinds: readonly ServerEventKind[] = [
 	'playlists',
 	'organize',
 	'replaygain',
-	'artists'
+	'artists',
+	'cover'
 ];
 
 /**
