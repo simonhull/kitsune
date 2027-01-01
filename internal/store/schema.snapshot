@@ -406,6 +406,128 @@ CREATE INDEX artwork_previews_made ON artwork_previews (made_at);
 --   key seqno=1 cid=0 name=source desc=0 coll=BINARY key=0
 --   key seqno=2 cid=1 name=remote_id desc=0 coll=BINARY key=0
 
+-- table cover_pictures
+CREATE TABLE cover_pictures (
+	hash BLOB PRIMARY KEY CHECK (length(hash) = 32),
+	data BLOB NOT NULL
+) STRICT, WITHOUT ROWID;
+--   column cid=0 name=hash type=BLOB notnull=1 dflt_value=<nil> pk=1 hidden=0
+--   column cid=1 name=data type=BLOB notnull=1 dflt_value=<nil> pk=0 hidden=0
+
+-- table cover_write_priors
+CREATE TABLE cover_write_priors (
+	song        INTEGER NOT NULL REFERENCES cover_write_songs (id) ON DELETE CASCADE,
+	pos         INTEGER NOT NULL,
+	hash        BLOB    NOT NULL REFERENCES cover_pictures (hash),
+	mime        TEXT    NOT NULL,
+	description TEXT    NOT NULL DEFAULT '',
+	PRIMARY KEY (song, pos)
+) STRICT, WITHOUT ROWID;
+--   column cid=0 name=song type=INTEGER notnull=1 dflt_value=<nil> pk=1 hidden=0
+--   column cid=1 name=pos type=INTEGER notnull=1 dflt_value=<nil> pk=2 hidden=0
+--   column cid=2 name=hash type=BLOB notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=3 name=mime type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=4 name=description type=TEXT notnull=1 dflt_value='' pk=0 hidden=0
+--   foreign key id=0 seq=0 table=cover_pictures from=hash to=hash on_update=NO ACTION on_delete=NO ACTION match=NONE
+--   foreign key id=1 seq=0 table=cover_write_songs from=song to=id on_update=NO ACTION on_delete=CASCADE match=NONE
+
+-- index cover_write_priors_hash
+CREATE INDEX cover_write_priors_hash ON cover_write_priors (hash);
+--   key seqno=0 cid=2 name=hash desc=0 coll=BINARY key=1
+--   key seqno=1 cid=0 name=song desc=0 coll=BINARY key=0
+--   key seqno=2 cid=1 name=pos desc=0 coll=BINARY key=0
+
+-- table cover_write_songs
+CREATE TABLE cover_write_songs (
+	id          INTEGER PRIMARY KEY,
+	write_id    INTEGER NOT NULL REFERENCES cover_writes (id) ON DELETE CASCADE,
+	track_id    INTEGER REFERENCES tracks (id) ON DELETE SET NULL,
+	ord         INTEGER NOT NULL,
+	root        TEXT    NOT NULL,
+	rel_path    TEXT    NOT NULL,
+	state       TEXT    NOT NULL CHECK (state IN ('planned', 'written', 'skipped', 'undone')),
+	reason      TEXT,
+	size_after  INTEGER,
+	mtime_after INTEGER,
+	undoes      INTEGER REFERENCES cover_write_songs (id) ON DELETE SET NULL
+) STRICT;
+--   column cid=0 name=id type=INTEGER notnull=0 dflt_value=<nil> pk=1 hidden=0
+--   column cid=1 name=write_id type=INTEGER notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=2 name=track_id type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=3 name=ord type=INTEGER notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=4 name=root type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=5 name=rel_path type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=6 name=state type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=7 name=reason type=TEXT notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=8 name=size_after type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=9 name=mtime_after type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=10 name=undoes type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   foreign key id=0 seq=0 table=cover_write_songs from=undoes to=id on_update=NO ACTION on_delete=SET NULL match=NONE
+--   foreign key id=1 seq=0 table=tracks from=track_id to=id on_update=NO ACTION on_delete=SET NULL match=NONE
+--   foreign key id=2 seq=0 table=cover_writes from=write_id to=id on_update=NO ACTION on_delete=CASCADE match=NONE
+
+-- index cover_write_songs_planned
+CREATE INDEX cover_write_songs_planned ON cover_write_songs (write_id) WHERE state = 'planned';
+--   key seqno=0 cid=1 name=write_id desc=0 coll=BINARY key=1
+--   key seqno=1 cid=-1 name=<nil> desc=0 coll=BINARY key=0
+
+-- index cover_write_songs_write
+CREATE INDEX cover_write_songs_write ON cover_write_songs (write_id, state);
+--   key seqno=0 cid=1 name=write_id desc=0 coll=BINARY key=1
+--   key seqno=1 cid=6 name=state desc=0 coll=BINARY key=1
+--   key seqno=2 cid=-1 name=<nil> desc=0 coll=BINARY key=0
+
+-- table cover_writes
+CREATE TABLE cover_writes (
+	id          INTEGER PRIMARY KEY,
+	ulid        TEXT    NOT NULL UNIQUE CHECK (length(ulid) = 26),
+	kind        TEXT    NOT NULL CHECK (kind IN ('write', 'undo')),
+	album       TEXT    NOT NULL,
+	album_id    INTEGER REFERENCES albums (id) ON DELETE SET NULL,
+	image       BLOB    CHECK (image IS NULL OR length(image) = 32),
+	mime        TEXT,
+	width       INTEGER,
+	height      INTEGER,
+	bytes       INTEGER,
+	by_user     INTEGER REFERENCES users (id) ON DELETE SET NULL,
+	started_at  INTEGER NOT NULL,
+	finished_at INTEGER,
+	state       TEXT    NOT NULL CHECK (state IN ('running', 'done', 'stopped', 'undone')),
+	total       INTEGER NOT NULL DEFAULT 0,
+	written     INTEGER NOT NULL DEFAULT 0,
+	left_count  INTEGER NOT NULL DEFAULT 0,
+	failed      INTEGER NOT NULL DEFAULT 0,
+	undo_of     INTEGER REFERENCES cover_writes (id) ON DELETE SET NULL,
+	CHECK ((kind = 'write') = (image IS NOT NULL))
+) STRICT;
+--   column cid=0 name=id type=INTEGER notnull=0 dflt_value=<nil> pk=1 hidden=0
+--   column cid=1 name=ulid type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=2 name=kind type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=3 name=album type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=4 name=album_id type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=5 name=image type=BLOB notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=6 name=mime type=TEXT notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=7 name=width type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=8 name=height type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=9 name=bytes type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=10 name=by_user type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=11 name=started_at type=INTEGER notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=12 name=finished_at type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   column cid=13 name=state type=TEXT notnull=1 dflt_value=<nil> pk=0 hidden=0
+--   column cid=14 name=total type=INTEGER notnull=1 dflt_value=0 pk=0 hidden=0
+--   column cid=15 name=written type=INTEGER notnull=1 dflt_value=0 pk=0 hidden=0
+--   column cid=16 name=left_count type=INTEGER notnull=1 dflt_value=0 pk=0 hidden=0
+--   column cid=17 name=failed type=INTEGER notnull=1 dflt_value=0 pk=0 hidden=0
+--   column cid=18 name=undo_of type=INTEGER notnull=0 dflt_value=<nil> pk=0 hidden=0
+--   foreign key id=0 seq=0 table=cover_writes from=undo_of to=id on_update=NO ACTION on_delete=SET NULL match=NONE
+--   foreign key id=1 seq=0 table=users from=by_user to=id on_update=NO ACTION on_delete=SET NULL match=NONE
+--   foreign key id=2 seq=0 table=albums from=album_id to=id on_update=NO ACTION on_delete=SET NULL match=NONE
+
+-- index cover_writes_undo_of
+CREATE INDEX cover_writes_undo_of ON cover_writes (undo_of) WHERE undo_of IS NOT NULL;
+--   key seqno=0 cid=18 name=undo_of desc=0 coll=BINARY key=1
+--   key seqno=1 cid=-1 name=<nil> desc=0 coll=BINARY key=0
+
 -- table duplicate_dismissals
 CREATE TABLE duplicate_dismissals (
 	group_key    TEXT    PRIMARY KEY,

@@ -19,6 +19,7 @@ type notes struct {
 	loud    []LoudnessProgress
 	lists   [][]string
 	runs    []OrganizeProgress
+	covers  []CoverProgress
 	gains   []GainProgress
 	artists [][]string
 }
@@ -74,6 +75,12 @@ func (h *heard) GainChanged(p *GainProgress) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.gains = append(h.gains, *p)
+}
+
+func (h *heard) CoverChanged(p *CoverProgress) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.covers = append(h.covers, *p)
 }
 
 func (h *heard) ArtistsChanged(ids []string) {

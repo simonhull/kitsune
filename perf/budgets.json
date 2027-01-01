@@ -239,6 +239,10 @@
       "interaction": "The first GET /admin/artists/{id}/images?kind=background: fanart.tv asked and 12 previews fetched and rendered, against a stand-in",
       "p95Ms": 6
     },
+    "cover-write": {
+      "interaction": "Choose cover over an album of 12 real FLACs: a 1500 px JPEG fitted to 1200 px, each song's old cover journaled, the new one written in place and read back, and the album's cover rendered (writes and undos in turn)",
+      "p95Ms": 450
+    },
     "art-save": {
       "interaction": "POST /admin/artists/{id}/save of an artist's four images at real size, against stand-ins: each original fetched again and checked, written and synced, and the folder read back (its images already rendered)",
       "p95Ms": 14

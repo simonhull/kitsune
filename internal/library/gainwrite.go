@@ -605,6 +605,13 @@ func checkWritableOnce(path string, probed map[string]error) error {
 // fileReason is why a song stays when its file failed with err, logged when
 // it is nothing a person can be told plainly.
 func (s *Scanner) fileReason(ctx context.Context, it *gainItem, err error) GainReason {
+	return s.songReason(ctx, it.track, it.root, "a ReplayGain write failed; the file stays as it was", err)
+}
+
+// songReason is why a run leaves the song of track, under root, as it was when
+// its file failed with err, logged with msg when it is nothing a person can be
+// told plainly.
+func (s *Scanner) songReason(ctx context.Context, track int64, root, msg string, err error) GainReason {
 	switch err = classify(err); {
 	case errors.Is(err, errGainChanged), errors.Is(err, ErrStale):
 		return GainChanged
@@ -619,8 +626,7 @@ func (s *Scanner) fileReason(ctx context.Context, it *gainItem, err error) GainR
 	if _, unsupported := errors.AsType[*audiometa.UnsupportedFormatError](err); unsupported {
 		return GainUnwritable
 	}
-	s.log.WarnContext(ctx, "a ReplayGain write failed; the file stays as it was",
-		"track", it.track, "err", StripRoot(err.Error(), it.root))
+	s.log.WarnContext(ctx, msg, "track", track, "err", StripRoot(err.Error(), root))
 	return GainFailed
 }
 

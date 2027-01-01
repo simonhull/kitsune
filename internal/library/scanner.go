@@ -71,6 +71,8 @@ type Options struct {
 	GainStep func(step, rel string)
 	// ArtSaveStep is the same for a save of artwork to a folder.
 	ArtSaveStep func(step, name string)
+	// CoverStep is the same for a cover write.
+	CoverStep func(step, rel string)
 	// Reader names the tag reader, stamped on the issues it raises so that a
 	// newer one reads their files again. Empty means audiometa's version.
 	Reader string
@@ -151,6 +153,12 @@ type Scanner struct {
 	// artSaveFault, nil but in tests, is told each step of a save of artwork
 	// or its undo: it may stop it there by panicking, as a crash would.
 	artSaveFault func(step, name string)
+
+	covering  atomic.Pointer[coverTask] // The cover write going now, if any.
+	coverNote throttle                  // When the notifier last heard of its progress.
+	// coverFault, nil but in tests, is told each step of a cover write: it may
+	// stop the write there by panicking, as a crash would.
+	coverFault func(step, rel string)
 }
 
 // NewScanner returns a scanner that writes to st.
@@ -159,7 +167,7 @@ func NewScanner(st *store.Store, opts Options) *Scanner { //nolint:gocritic // h
 		st: st, reader: cmp.Or(opts.Reader, audiometa.GetVersion()), workers: opts.Workers,
 		batchSize: defaultBatchSize, log: opts.Logger, now: opts.Now, artwork: opts.Artwork,
 		write: opts.Write, genres: opts.Genres, claim: newLibraryLock(), lock: newLibraryLock(), organizeFault: opts.OrganizeStep,
-		gainFault: opts.GainStep, artSaveFault: opts.ArtSaveStep,
+		gainFault: opts.GainStep, artSaveFault: opts.ArtSaveStep, coverFault: opts.CoverStep,
 		fingerprint: readFingerprint, wantPass: make(chan struct{}, 1), redaily: make(chan struct{}, 1),
 		measure: measureFile, wantLoudness: make(chan struct{}, 1), edits: editsPending{want: make(chan struct{}, 1)},
 		rerooted: make(chan struct{}, 1), scanEnded: make(chan struct{}, 1),

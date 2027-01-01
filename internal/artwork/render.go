@@ -155,15 +155,21 @@ func scaled(src image.Image, st rendition, alpha bool) *image.RGBA {
 
 // encode is img as PNG, keeping alpha, or as JPEG.
 func encode(img image.Image, alpha bool) ([]byte, error) {
-	var buf bytes.Buffer
-	var err error
-	if alpha {
-		err = png.Encode(&buf, img)
-	} else {
-		err = jpeg.Encode(&buf, img, &jpeg.Options{Quality: jpegQuality})
+	if !alpha {
+		return encodeJPEG(img, jpegQuality)
 	}
-	if err != nil {
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
 		return nil, err //nolint:wrapcheck // render wraps it with the rung.
+	}
+	return buf.Bytes(), nil
+}
+
+// encodeJPEG is img as a JPEG of quality.
+func encodeJPEG(img image.Image, quality int) ([]byte, error) {
+	var buf bytes.Buffer
+	if err := jpeg.Encode(&buf, img, &jpeg.Options{Quality: quality}); err != nil {
+		return nil, err //nolint:wrapcheck // Its callers wrap it.
 	}
 	return buf.Bytes(), nil
 }

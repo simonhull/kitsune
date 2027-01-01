@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json/v2"
+	"image/color"
 	"io"
 	"net/http"
 	"os"
@@ -39,6 +40,7 @@ var eventSchemas = map[string]string{ //nolint:gochecknoglobals // A read-only t
 	string(events.Playlists):    "EventPlaylists",
 	string(events.Organize):     "EventOrganize",
 	string(events.ReplayGain):   "EventReplayGain",
+	string(events.Cover):        "EventCover",
 	string(events.Artists):      "EventArtists",
 	string(events.Ready):        "EventStream",
 	string(events.Resync):       "EventStream",
@@ -413,6 +415,8 @@ func TestNoEventHoldsASecret(t *testing.T) {
 		t.Fatal(err)
 	}
 	fx.waitGain(t, fx.startGain(t, gainRunsPath, `{}`).ID)
+	covered := fx.postCover(t, "", pngCover(t, 10, 10, color.RGBA{}), "image/png")
+	fx.waitCover(t, startCover(t, &covered).ID)
 	if err = os.RemoveAll(fx.root); err != nil {
 		t.Fatal(err)
 	}
@@ -431,6 +435,7 @@ func TestNoEventHoldsASecret(t *testing.T) {
 		t.Fatalf("heard %d events, want every kind: %v", len(heard), heard)
 	}
 	wantHeard(t, heard, events.Artists)
+	wantHeard(t, heard, events.Cover)
 	for _, ev := range heard {
 		for _, secret := range []string{secretValue, fanartProjectKey, fanartPersonalKey, token, testPassword, newPassword, code, fx.root} {
 			if strings.Contains(ev, secret) {

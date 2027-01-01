@@ -503,6 +503,9 @@ func (a *app) serve(ctx context.Context, ln net.Listener) error {
 	if err := a.scanner.RecoverArtSaves(context.WithoutCancel(ctx)); err != nil {
 		return fmt.Errorf("recover an interrupted save of artwork: %w", err)
 	}
+	if err := a.scanner.RecoverCovers(context.WithoutCancel(ctx)); err != nil {
+		return fmt.Errorf("recover an interrupted cover write: %w", err)
+	}
 	bgCtx, cancelBackground := context.WithCancel(ctx)
 	a.workMu.Lock()
 	a.workCtx = bgCtx

@@ -95,10 +95,12 @@ func TestArchiveCoverIsTheAlbumsUntilItsFilesHaveOne(t *testing.T) {
 	ss.Scraper.Pass(t.Context())
 
 	ss.checkArchiveCover(t, token, id)
+	admin := ss.tokenFor(t, store.RoleAdmin)
+	ss.wantChooseCover(t, admin, id, ss.album(t, token, id).Artwork.Hash, api.CoverOfArchive)
 	if heard := drainTap(tap); !slices.ContainsFunc(heard, func(h string) bool { return strings.HasPrefix(h, "library") && strings.Contains(h, id) }) {
 		t.Errorf("events = %q, want a library event for the album", heard)
 	}
-	if m := ss.metadata(t, ss.tokenFor(t, store.RoleAdmin)); m.Albums.FromArchive != 1 || m.Albums.WithoutCover != 0 || m.Sources[4].State != "on" {
+	if m := ss.metadata(t, admin); m.Albums.FromArchive != 1 || m.Albums.WithoutCover != 0 || m.Sources[4].State != "on" {
 		t.Errorf("metadata = %+v", m)
 	}
 
@@ -106,6 +108,22 @@ func TestArchiveCoverIsTheAlbumsUntilItsFilesHaveOne(t *testing.T) {
 	if a := ss.album(t, token, id); a.Artwork == nil || a.Artwork.Hash != hex.EncodeToString(files.Hash[:]) ||
 		a.Extras.CoverSource != api.CoverFromFiles || a.Extras.Back == nil {
 		t.Errorf("after a scan found one: %+v, want the files' cover and the archive's back still", a)
+	}
+	ss.wantChooseCover(t, admin, id, hex.EncodeToString(files.Hash[:]), api.CoverInSongs)
+}
+
+// wantChooseCover holds Choose cover's picker to the album page: the cover
+// hash, from source.
+func (ss *scrapeServer) wantChooseCover(t *testing.T, admin, id, hash, source string) {
+	t.Helper()
+	var c api.AlbumCover
+	if r := ss.send(t, call{method: http.MethodGet, path: albumCoverPath(id), header: bearer(admin)}); r.Status != http.StatusOK {
+		t.Fatalf("GET cover = %d: %s", r.Status, r.Body)
+	} else if err := json.Unmarshal(r.Body, &c); err != nil {
+		t.Fatal(err)
+	}
+	if c.Cover == nil || c.Cover.Hash != hash || c.Source != source {
+		t.Errorf("Choose cover says %+v from %q, want %s from %q, as the album page does", c.Cover, c.Source, hash, source)
 	}
 }
 

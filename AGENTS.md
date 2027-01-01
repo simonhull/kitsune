@@ -223,6 +223,20 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   down). Gated by `canTrash`; the server fetches
   the originals (`Scraper.Original`) before taking the lock. A save publishes what the folder's read
   gives (`artists`, `library`); no new event.
+- Choose cover is four admin routes. `GET /admin/albums/{id}/cover` says what the album shows
+  (`cover`, a `Picture`, and `source`: `songs`, `folder` or `coverartarchive`), how many live `songs`
+  a write would touch, `why` none can be made (`tagWritesOff`, `noSongs`) and `fit`, the long side Fit
+  makes (1200). `POST /admin/albums/{id}/cover` takes the image as the body itself (JPEG, PNG or WebP,
+  at most 32 MiB, as Choose artwork's upload) and `size` (`fit`, the default: a JPEG at quality 90 no
+  longer than 1200 px, never upscaled; `original`: the bytes sent, refused for a WebP), and answers 202
+  at once with the write (`CoverWrite`); the write goes on as `Config.Work`. `GET
+  /admin/artwork/covers/{id}` is a write with up to 500 songs it left and why, `POST .../undo` puts back
+  what it replaced (202; a 409 once undone or with nothing left to put back). A 409 with tag writes
+  off, busy or a root that looks down (Retry-After for the last two), a 422 for an image that can't be
+  read, has over 64 MP or can't be written as asked, and for an album with no songs. Progress is the
+  `cover` event, to administrators: write, album, state, done of total, never a path. The page itself
+  changes on the `library` event the write publishes. Gated by `requireAdmin`; the client offers it
+  by `canTrash`'s rule.
 - `GET /admin/metadata` is Health's Metadata card (see Scrape): `remote`, `language`, each source
   (`musicbrainz`, `wikipedia`, `fanarttv`, `lastfm`, `coverartarchive`) with `enabled`, `state` (`on`,
   `off`, `needsKey`, `refused`, `resting` with `until`), `key` and `clientKey` (`set`, `missing` or
@@ -454,6 +468,15 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   `PutBackAlbumArt` restore `was` after an undo while its artwork is kept (a cover only while it is
   still the album's, or the copy's: then the archive's goes back over it); `FilesGiveCover` takes the
   archive's front off once a saved `cover.jpg` is the same image.
+- Cover writes (`coverwrite.go`, migration `0031`): `cover_writes` (kind `write` or `undo`, the album by
+  ULID and row, ON DELETE SET NULL, the image's hash, MIME and size for a write and none for an undo, a
+  CHECK, state `running`, `done`, `stopped` or `undone`, counts, `undo_of`) and `cover_write_songs` (one
+  row per song: `ord`, the root and path at the time, `planned`, then `written` with size and mtime
+  after, or `skipped` with a reason, or `undone`; an undo's row names the row it `undoes`). What each
+  song held as front covers before is `cover_write_priors` (in order: MIME, description and the hash of
+  `cover_pictures`, which keeps each picture's bytes once, by SHA-256), so Undo puts back exactly those
+  bytes after a restart too. The uploaded image is never stored, only its hash. The last 10 writes, or
+  90 days, whichever keeps more, stay, and a picture goes when no kept row names it.
 
 ## Matching
 - `internal/matching` finds an album's release at a source (MusicBrainz now; Discogs later, as another
@@ -751,6 +774,23 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   `RecoverGain` and leaves a save whose root looks down for a later start: a planned file whose name
   holds its sum is written, any other skipped `interrupted` with its asides put back; an undo goes on
   to its end. A test seam, `artSaveFault`, panics at each step.
+- Choose cover (`coverwrite.go`) embeds an uploaded image as the front cover of every live song of an
+  album, through audiometa's `ReplaceArtwork` (other picture types stay), and never runs on its own.
+  `StartCoverWrite` checks the album, tag writes and the image (`artwork.Inspect`, then `artwork.Fit`
+  for Fit), takes the claim through `claimRun` and answers at once; the write takes the library lock one
+  batch at a time (at most 64 songs), as a ReplayGain run does, and per batch: refuses while a root looks
+  down, checks each song (live, at its path, size and mtime as the store and the disk have them,
+  writable, a format that holds the image: M4A takes no WebP, which Fit never leaves), reads its front
+  covers, journals them, writes each file (in place unless a stream has it open, `writeMode`), reads it
+  back with `retagged` (so the fingerprint and the loudness measure stay) and settles the journal. At
+  its end `settleCover` makes the written image the album's cover (the files win over the Cover Art
+  Archive's by `albums_cover_from_files`), and it publishes `library`. `StartCoverUndo` finds each song
+  wherever it is now, leaves one whose front covers are no longer exactly the written image
+  (`retagged`) and writes its old ones back (`RemoveArtwork`, then each as it was), then brings the
+  album's sources forward (`AskCoverAgain`), so an archive cover the write displaced comes back. `RecoverCovers` runs
+  at start after `RecoverArtSaves`: a planned row whose file holds what it planned is read back and
+  written, any other skipped `interrupted`, and a root that looks down waits for a later start. A test
+  seam, `coverFault`, panics a write at each step.
 - A scan reads the release group's MBID (`MUSICBRAINZ_RELEASEGROUPID` and its TXXX, through the field
   table's `scan` list) onto the album, for the fetching phases' album art.
 - A targeted scan refreshes genres and names only when it read a song or marked one missing.
@@ -931,6 +971,9 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   cover, and the writer drops a cover that arrives after a better one, so worker order never
   decides. Art never fails a file: bad images become warnings, cache failures are logged. Folder art is read through
   `os.Root`, never through `fs.FS` (it rejects non-UTF-8 names).
+- `Fit` makes an upload a cover (Choose cover's Fit): a JPEG at quality 90, its long side at most the
+  size asked, never upscaled, transparency flattened onto the ground; `Inspect` reads what an upload is
+  (JPEG, PNG or WebP, at most 64 MP) without decoding it.
 - A cover's accent and ground colors come from the encoded 128 rendition, so a fresh render and
   an idempotent `Put` agree; a PNG's pixels less than half opaque have no say, so a logo's colors are
   its ink's.
@@ -1206,6 +1249,22 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   the pill ReplayGain's, Choose artwork's and this one share, and `newestToastOnly` (the layout) keeps
   one toast up among all of them: a new toast joins its list. The fixtures' states are `?save=` (see
   `fixture.ts`), `?saveMs=` and `?saveHeld=`; nothing on the play path waits on any of it.
+- Choose cover (`lib/albumcover/`): one item (`CoverItem.svelte`) in the album ⋯, for `library.admin`
+  whatever `canTrash` says: with tag writes off, or no songs, it stays, dimmed (`aria-disabled`, still a
+  stop), with the reason under it, as Save's does. Each opening of the ⋯ owns a `CoverChoice`
+  (`cover.svelte.ts`: what the album shows, the image chosen and its size), so an answer lands only on
+  the opening that asked. The menu's own box reshapes into the picker (`CoverPicker.svelte`: the cover
+  now with where it comes from, or the one Kitsune draws, and an upload tile a file dropped anywhere on
+  the picker reaches; its grid is where other sources' candidates will join), then into the confirm
+  (`CoverConfirm.svelte`, Floating's `confirm` look: the image large with its size, Fit to 1200 px or As
+  uploaded with what each adds to a song, As uploaded off for a WebP), `full` on a phone; Esc on the
+  confirm goes back to the picker. A WebP is always Fit; anything else starts on Fit only when it is
+  over 1200 px or 1 MB and Fit's JPEG is lighter (`size.ts`, pure), which the browser weighs by
+  encoding it as the server will (`fittedBytes`: 1200 px, quality 90), off the play path. The picker
+  says where the cover comes from as the album page does (`source` is `extras.coverSource`'s rule). The write's progress and its end are `coverWriter`'s toast
+  (`CoverToast.svelte`, one of `newestToastOnly`'s), following `cover` events (`Library.hearCover`, a
+  poll with none arriving), with Undo for exactly that write. Nothing is optimistic. Words live in
+  `words.ts`; the fixtures (`fixture.ts`, `?cover=partial`, `?coverMs=`) run on a timer.
 - Nothing is cued: `library.playing` follows the player, which starts empty until something plays or
   `resume` restores the record, paused. Saving (`lib/player/resume.svelte.ts`) never waits on the play
   path and only writes once this browser has changed something.
@@ -1233,7 +1292,8 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   the album pass over one album (`scrape-album`: a release-group lookup, the archive's 1200 px front and
   back and fanart.tv's disc art rendered, one library write), and Choose artwork's list of 12
   backgrounds, kept (`choose-candidates`) and on a first look with every preview fetched and rendered
-  (`choose-candidates-first`), and Save artwork to folder of an artist's four images (`art-save`). The
+  (`choose-candidates-first`), Save artwork to folder of an artist's four images (`art-save`), and Choose
+  cover over an album of 12 FLACs (`cover-write`: a 1500 px upload fitted, written, read back, rendered). The
   browser suite also holds that a song plays on while its file moves. Each fails past its budget,
   and CI runs both on every PR: the speed tests in their own job, the browser suite as four shards (each
   library in two, the files split by time in `web/perf/shards.ts`, one worker each), and the `perf` job

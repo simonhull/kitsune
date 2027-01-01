@@ -283,6 +283,8 @@ export interface ArtFixture {
 	bio(artistId: string): ArtistBio | undefined;
 	mbid(artistId: string): string | undefined;
 	extras(albumId: string): AlbumExtras | undefined;
+	/** The Cover Art Archive's front an album shows while its files have none, as `extras` says. */
+	archiveCover(albumId: string): ExtraImage | undefined;
 	/** Calls `heard` with the artists whose art arrived. Returns what stops it. */
 	changed(heard: (ids: string[]) => void): () => void;
 	/** What the folders and the sources give one kind, a pin aside: what Automatic goes back to. */
@@ -496,6 +498,8 @@ export function createArtFixture({
 		mbid: (artistId) =>
 			artistId === lowTideChoir ? '6a1b4c2e-0d5f-4c1a-9a3e-1f0b2c3d4e5f' : undefined,
 		extras: extrasOf,
+		archiveCover: (albumId) =>
+			extrasOf(albumId).coverSource === 'coverartarchive' ? ferryFront[0] : undefined,
 		changed: (heard) => {
 			listeners.add(heard);
 			return () => listeners.delete(heard);
