@@ -35,8 +35,15 @@ type FileInfo struct {
 
 // NewTrackWrite maps an opened file and its file facts to a store write. It
 // never fails: missing tags give zero values, and a missing title falls back to
-// the file name. ID and ULID stay zero for the scanner to assign.
+// the file name. ID and ULID stay zero for the scanner to assign. An MP3 whose
+// tags come from an ID3v1 trailer gets them in ID3v2 keys first
+// ([promoteID3v1]), so the store keeps the genre the editor shows.
 func NewTrackWrite(f *audiometa.File, fi *FileInfo) store.TrackWrite {
+	if readsID3v1(f) { // Checked first: familyOf opens an MP3 to read its ID3 version.
+		if fam, err := familyOf(f); err == nil {
+			promoteID3v1(f, fam)
+		}
+	}
 	tw := store.TrackWrite{
 		Root: fi.Root, RelPath: fi.RelPath, Size: fi.Size, MTime: fi.MTime, Digest: fi.Digest,
 		Format: f.Format.String(), Codec: f.Audio.Codec,

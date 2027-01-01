@@ -839,29 +839,29 @@ func readsID3v1(f *audiometa.File) bool {
 
 // id3v1Fields are the fields an ID3v1 trailer gives that the table reads from
 // ID3v2 frames alone, each with the typed field audiometa reads it into. The
-// track number and the comment are typed rows already, and audiometa ignores
-// the trailer's genre byte.
+// track number and the comment are typed rows already.
 //
 //nolint:gochecknoglobals // A fixed table, never written.
 var id3v1Fields = []struct {
-	name  Field
-	value func(t *audiometa.Tags) string
+	name   Field
+	values func(t *audiometa.Tags) []string
 }{
-	{FieldTitle, func(t *audiometa.Tags) string { return t.Title }},
-	{FieldArtists, func(t *audiometa.Tags) string { return t.Artist }},
-	{FieldAlbum, func(t *audiometa.Tags) string { return t.Album }},
-	{FieldDate, func(t *audiometa.Tags) string {
+	{FieldTitle, func(t *audiometa.Tags) []string { return []string{t.Title} }},
+	{FieldArtists, func(t *audiometa.Tags) []string { return []string{t.Artist} }},
+	{FieldAlbum, func(t *audiometa.Tags) []string { return []string{t.Album} }},
+	{FieldDate, func(t *audiometa.Tags) []string {
 		if t.Year == 0 {
-			return ""
+			return nil
 		}
-		return strconv.Itoa(t.Year)
+		return []string{strconv.Itoa(t.Year)}
 	}},
+	{FieldGenres, func(t *audiometa.Tags) []string { return t.Genres }},
 }
 
 // promoteID3v1 writes what f's ID3v1 trailer gives into the ID3v2 keys of fam,
-// where no frame holds the field, in f's tags: an editor then reads it, and a
-// write keeps it, as a scan reads it now. audiometa reads the trailer only
-// where ID3v2 lacks a value, so a frame the file has always wins.
+// where no frame holds the field, in f's tags: a scan stores it, an editor reads
+// it and a write keeps it, all by this one rule. audiometa reads the trailer
+// only where ID3v2 lacks a value, so a frame the file has always wins.
 func promoteID3v1(f *audiometa.File, fam family) {
 	if !readsID3v1(f) {
 		return
@@ -869,7 +869,7 @@ func promoteID3v1(f *audiometa.File, fam family) {
 	t := &f.Tags
 	for _, v1 := range id3v1Fields {
 		row := fieldRows[v1.name]
-		if values := clean([]string{v1.value(t)}); len(values) > 0 && len(row.values(t, fam)) == 0 {
+		if values := clean(v1.values(t)); len(values) > 0 && len(row.values(t, fam)) == 0 {
 			row.put(t, fam, values)
 		}
 	}

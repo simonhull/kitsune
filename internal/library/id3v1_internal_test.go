@@ -22,15 +22,17 @@ const (
 	v1Comment = "V1 comment"
 	v1Track   = 5
 	v1Genre   = 17 // Rock.
+	v1Rock    = "Rock"
 	v1Len     = 128
+	noGenre   = 255 // The byte of a trailer that names no genre.
 )
 
 // v1Fields are the fields an editor shows of id3v1Only's file: every value its
-// trailer gives but the genre, which audiometa doesn't read.
+// trailer gives, the genre byte as its name.
 func v1Fields() map[Field][]string {
 	return map[Field][]string{
 		FieldTitle: {v1Title}, FieldArtists: {v1Artist}, FieldAlbum: {v1Album},
-		FieldDate: {v1Year}, FieldTrack: {"5"}, FieldComment: {v1Comment},
+		FieldDate: {v1Year}, FieldTrack: {"5"}, FieldComment: {v1Comment}, FieldGenres: {v1Rock},
 	}
 }
 
@@ -39,6 +41,12 @@ func v1Fields() map[Field][]string {
 // bytes of "TAG", title, artist, album, year, comment, a zero, the track and the
 // genre go on the end.
 func id3v1Only(t *testing.T, path string) {
+	t.Helper()
+	id3v1OnlyWith(t, path, v1Genre)
+}
+
+// id3v1OnlyWith is id3v1Only with the trailer's genre byte.
+func id3v1OnlyWith(t *testing.T, path string, genre byte) {
 	t.Helper()
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -56,7 +64,7 @@ func id3v1Only(t *testing.T, path string) {
 	copy(trailer[63:], v1Album)
 	copy(trailer[93:], v1Year)
 	copy(trailer[97:], v1Comment)
-	trailer[126], trailer[127] = v1Track, v1Genre
+	trailer[126], trailer[127] = v1Track, genre
 	//nolint:gosec // G703: path is a temp file from the test.
 	if err = os.WriteFile(path, append(b[headerLen+size:], trailer...), fileMode); err != nil {
 		t.Fatal(err)
@@ -131,6 +139,23 @@ func TestEditorShowsWhatAnID3v1TrailerGives(t *testing.T) {
 		tw.Year != 2001 || tw.TrackNo != v1Track {
 		t.Errorf("scan = %q by %q on %q, %d, track %d", tw.Title, artistNames(tw.Artists), tw.Album.Name, tw.Year, tw.TrackNo)
 	}
+	if got := rawValues(&tw, "TCON"); !slices.Equal(got, []string{v1Rock}) {
+		t.Errorf("scan's genres = %q, want %q", got, v1Rock)
+	}
+}
+
+func TestATrailerThatNamesNoGenreShowsNone(t *testing.T) {
+	t.Parallel()
+	path := copySample(t, sampleMP3)
+	id3v1OnlyWith(t, path, noGenre)
+	want := v1Fields()
+	delete(want, FieldGenres)
+	if got := fieldsOf(t, path).Fields; !maps.EqualFunc(got, want, slices.Equal) {
+		t.Errorf("fields = %q, want %q", got, want)
+	}
+	if tw := reread(t, path); rawValues(&tw, "TCON") != nil {
+		t.Errorf("scan's genres = %q, want none", rawValues(&tw, "TCON"))
+	}
 }
 
 // v1Lib is a scanned library of one ID3v1-only MP3.
@@ -157,7 +182,13 @@ func newV1Lib(t *testing.T) *v1Lib {
 // setArtist edits the album's artist to name, as the tag editor sends it.
 func (l *v1Lib) setArtist(name string) {
 	l.t.Helper()
-	edit := AlbumEdit{All: Edit{Fields: map[Field][]string{FieldArtists: {name}}}}
+	l.set(FieldArtists, name)
+}
+
+// set edits the album's field to value, as the tag editor sends it.
+func (l *v1Lib) set(name Field, value string) {
+	l.t.Helper()
+	edit := AlbumEdit{All: Edit{Fields: map[Field][]string{name: {value}}}}
 	if _, err := l.scanner.EditAlbum(l.t.Context(), l.album.ID, l.album.ETag, &edit); err != nil {
 		l.t.Fatalf("EditAlbum: %v", err)
 	}
@@ -168,6 +199,14 @@ func (l *v1Lib) setArtist(name string) {
 // gave, the artist as artist, in the frames the editor writes, and a trailer
 // that says the same.
 func (l *v1Lib) wantTags(artist string) {
+	l.t.Helper()
+	l.wantFields(map[Field][]string{FieldArtists: {artist}}, v1Genre)
+}
+
+// wantFields checks the file holds an ID3v2.4 tag with every value the trailer
+// gave but those in changed, in the frames the editor writes, and a trailer
+// that says the same, its genre byte genre.
+func (l *v1Lib) wantFields(changed map[Field][]string, genre byte) {
 	l.t.Helper()
 	b, err := os.ReadFile(l.path)
 	if err != nil {
@@ -185,7 +224,7 @@ func (l *v1Lib) wantTags(artist string) {
 		l.t.Error("the tags are still read from the trailer")
 	}
 	fields := v1Fields()
-	fields[FieldArtists] = []string{artist}
+	maps.Copy(fields, changed)
 	for name, values := range fields {
 		key := fieldRows[name].mp3[0]
 		if got := get(&f.Tags, key); !slices.Equal(got, values) {
@@ -195,7 +234,9 @@ func (l *v1Lib) wantTags(artist string) {
 	if got := fieldsOf(l.t, l.path).Fields; !maps.EqualFunc(got, fields, slices.Equal) {
 		l.t.Errorf("editor = %q, want %q", got, fields)
 	}
-	want := v1Trailer{title: v1Title, artist: artist, album: v1Album, year: v1Year, track: v1Track, genre: v1Genre}
+	want := v1Trailer{
+		title: v1Title, artist: fields[FieldArtists][0], album: v1Album, year: v1Year, track: v1Track, genre: genre,
+	}
 	if got := trailerOf(l.t, l.path); got != want {
 		l.t.Errorf("trailer = %+v, want %+v", got, want)
 	}
@@ -208,6 +249,15 @@ func (l *v1Lib) wantAlbum(artist string) {
 	if l.album.Title != v1Album || l.album.Year != 2001 || tr.Title != v1Title || tr.TrackNo != v1Track ||
 		!slices.Equal(tr.Artists, []string{artist}) {
 		l.t.Errorf("album %q (%d), track %q #%d by %q", l.album.Title, l.album.Year, tr.Title, tr.TrackNo, tr.Artists)
+	}
+	l.wantGenres(v1Rock)
+}
+
+// wantGenres checks the library gives the album genres.
+func (l *v1Lib) wantGenres(genres ...string) {
+	l.t.Helper()
+	if got := l.scanner.genres.Of(l.album.ID); !slices.Equal(got, genres) {
+		l.t.Errorf("genres = %q, want %q", got, genres)
 	}
 }
 
@@ -238,4 +288,21 @@ func TestEditGivesAnID3v1OnlyMP3AModernTag(t *testing.T) {
 	l.setArtist(v1Artist)
 	l.wantTags(v1Artist)
 	l.wantAlbum(v1Artist)
+}
+
+func TestAGenreTheTrailerCantNameClearsItsByte(t *testing.T) {
+	t.Parallel()
+	l := newV1Lib(t)
+	l.wantGenres(v1Rock)
+
+	// Not one of the 192 genres a trailer's byte can name.
+	const vaporwave = "Vaporwave"
+	l.set(FieldGenres, vaporwave)
+	l.wantFields(map[Field][]string{FieldGenres: {vaporwave}}, noGenre)
+	l.wantGenres(vaporwave)
+
+	// One it can, in another case, names it again.
+	const shouted = "ROCK"
+	l.set(FieldGenres, shouted)
+	l.wantFields(map[Field][]string{FieldGenres: {shouted}}, v1Genre)
 }
