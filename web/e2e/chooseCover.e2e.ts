@@ -35,22 +35,56 @@ function chunk(type: string, data: Buffer): Buffer {
 	return Buffer.concat([length, body, crc]);
 }
 
-/** A PNG of one color, `width` × `height`. */
-function png(width: number, height: number, rgb: [number, number, number] = [214, 96, 40]): Buffer {
+/** A PNG of `width` × `height` whose pixels `at` colors. */
+function encodePng(
+	width: number,
+	height: number,
+	at: (x: number, y: number) => [number, number, number]
+): Buffer {
 	const header = Buffer.alloc(13);
 	header.writeUInt32BE(width, 0);
 	header.writeUInt32BE(height, 4);
 	header.set([8, 2, 0, 0, 0], 8);
-	const row = Buffer.alloc(1 + width * 3);
-	for (let x = 0; x < width; x += 1) {
-		row.set(rgb, 1 + x * 3);
+	const rows = Buffer.alloc(height * (1 + width * 3));
+	for (let y = 0; y < height; y += 1) {
+		for (let x = 0; x < width; x += 1) {
+			rows.set(at(x, y), y * (1 + width * 3) + 1 + x * 3);
+		}
 	}
-	const rows = Buffer.concat(Array.from({ length: height }, () => row));
 	return Buffer.concat([
 		Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
 		chunk('IHDR', header),
 		chunk('IDAT', deflateSync(rows)),
 		chunk('IEND', Buffer.alloc(0))
+	]);
+}
+
+/** A PNG of one color, `width` × `height`: tiny, and heavier as any JPEG. */
+function png(width: number, height: number, rgb: [number, number, number] = [214, 96, 40]): Buffer {
+	return encodePng(width, height, () => rgb);
+}
+
+/**
+ * A PNG of few colors and hard edges, as a logo or pixel art is: tiny as a PNG, and heavier as any
+ * JPEG, whose blocks pay for every edge. (One flat color is not: a JPEG of it is tinier still.)
+ */
+function flat(width: number, height: number): Buffer {
+	return encodePng(width, height, (x, y) =>
+		(Math.floor(x / 5) + Math.floor(y / 5)) % 2 === 0 ? [214, 96, 40] : [20, 24, 60]
+	);
+}
+
+/** A photo-like PNG: a gradient with grain, heavy as a PNG and far lighter as a JPEG. */
+function photo(width: number, height: number): Buffer {
+	let seed = 7;
+	const grain = () => {
+		seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+		return (seed >> 16) % 24;
+	};
+	return encodePng(width, height, (x, y) => [
+		(x * 200) / width + grain(),
+		(y * 160) / height + grain(),
+		120 + grain()
 	]);
 }
 
@@ -83,23 +117,26 @@ test('an upload is fitted, written into every song, and Undo puts the old pictur
 	await openPicker(page);
 	await expect(page.getByRole('dialog', { name: 'Choose cover' })).toBeVisible();
 	await expect(page.locator('[data-surface][role="menu"]')).toHaveCount(0);
-	await expect(page.getByTestId('cover-current')).toContainText('NONE IN THE SONGS OR THE FOLDER');
+	// As the album page says: the Cover Art Archive's, until the songs have one.
+	await expect(page.getByTestId('cover-current')).toContainText('FROM THE COVER ART ARCHIVE');
+	await expect(page.getByTestId('cover-current')).toContainText('YOURS REPLACES IT');
 	await expect(picker(page)).toContainText('JPEG, PNG OR WEBP · UP TO 32 MB');
 
-	await upload(page, 'big.png', png(1600, 1000));
+	await upload(page, 'big.png', photo(1600, 1000));
 	await expect(confirm(page)).toBeVisible();
 	await expect(confirm(page)).toContainText('1,600 × 1,000 PX · PNG');
 	await expect(confirm(page)).toContainText(
 		/Writes this cover into \d+ songs\. Undo puts their old pictures back\./
 	);
-	// Bigger than Fit makes: it starts on Fit.
+	// Bigger than Fit makes, and lighter fitted: it starts on Fit, weighed by a real encode.
 	await expect(confirm(page).getByRole('radio', { name: /Fit to 1,200 px/ })).toBeChecked();
-	await expect(confirm(page)).toContainText('1,200 × 750 · JPG · ABOUT 270 KB A SONG');
+	await expect(confirm(page)).toContainText(/1,200 × 750 · JPG · ABOUT \d+ KB A SONG/);
+	await expect(confirm(page)).toContainText(/1,600 × 1,000 · PNG · \d\.\d MB A SONG/);
 
 	// Esc goes back to the picker, and the image can be chosen again.
 	await page.keyboard.press('Escape');
 	await expect(picker(page)).toBeVisible();
-	await upload(page, 'big.png', png(1600, 1000));
+	await upload(page, 'big.png', photo(1600, 1000));
 	await confirm(page)
 		.getByRole('button', { name: /^Write into \d+ songs$/ })
 		.click();
@@ -131,6 +168,16 @@ test('a small, light image starts on As uploaded, and the size chosen is the one
 		.getByRole('radio', { name: /As a JPEG/ })
 		.check();
 	await expect(kept).not.toBeChecked();
+});
+
+test('a large image of few colors starts on As uploaded: Fit would only make it heavier', async ({
+	page
+}) => {
+	await openPicker(page);
+	await upload(page, 'flat.png', flat(1600, 1600));
+	await expect(confirm(page)).toContainText(/1,200 × 1,200 · JPG · ABOUT \d+ KB A SONG/);
+	await expect(confirm(page).getByRole('radio', { name: /As uploaded/ })).toBeChecked();
+	await expect(confirm(page).getByRole('radio', { name: /Fit to 1,200 px/ })).not.toBeChecked();
 });
 
 test('a file dropped on the picker is taken, and one it can’t take says why', async ({ page }) => {

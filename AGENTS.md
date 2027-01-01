@@ -1258,8 +1258,10 @@ and written through [audiometa](https://github.com/simonhull/audiometa).
   the picker reaches; its grid is where other sources' candidates will join), then into the confirm
   (`CoverConfirm.svelte`, Floating's `confirm` look: the image large with its size, Fit to 1200 px or As
   uploaded with what each adds to a song, As uploaded off for a WebP), `full` on a phone; Esc on the
-  confirm goes back to the picker. The size starts on Fit when the upload is over 1200 px, over 1 MB
-  or a WebP (`size.ts`, pure). The write's progress and its end are `coverWriter`'s toast
+  confirm goes back to the picker. A WebP is always Fit; anything else starts on Fit only when it is
+  over 1200 px or 1 MB and Fit's JPEG is lighter (`size.ts`, pure), which the browser weighs by
+  encoding it as the server will (`fittedBytes`: 1200 px, quality 90), off the play path. The picker
+  says where the cover comes from as the album page does (`source` is `extras.coverSource`'s rule). The write's progress and its end are `coverWriter`'s toast
   (`CoverToast.svelte`, one of `newestToastOnly`'s), following `cover` events (`Library.hearCover`, a
   poll with none arriving), with Undo for exactly that write. Nothing is optimistic. Words live in
   `words.ts`; the fixtures (`fixture.ts`, `?cover=partial`, `?coverMs=`) run on a timer.

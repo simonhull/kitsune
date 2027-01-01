@@ -1,6 +1,6 @@
 /** What Choose cover says: the menu's item, the picker, the confirm and the toast. Pure. */
 
-import { fitBytes, fitted, keepable, type CoverUpload } from './size.ts';
+import { fitted, keepable, type CoverUpload } from './size.ts';
 import type { AlbumCover, CoverFrom, CoverSize, CoverWhy, CoverWrite } from './types.ts';
 
 const n = (count: number): string => count.toLocaleString('en-US');
@@ -122,7 +122,7 @@ export function sizeChoices(upload: CoverUpload, longest: number): SizeChoice[] 
 		{
 			size: 'fit',
 			label: same ? 'As a JPEG' : `Fit to ${n(longest)} px`,
-			note: `${n(fit.width)} × ${n(fit.height)} · JPG · ABOUT ${bytesWords(fitBytes(upload, longest))} A SONG`,
+			note: `${n(fit.width)} × ${n(fit.height)} · JPG · ABOUT ${bytesWords(upload.fitBytes)} A SONG`,
 			off: false
 		},
 		{

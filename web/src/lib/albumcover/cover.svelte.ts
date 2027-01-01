@@ -6,7 +6,14 @@
  */
 import { library } from '#lib/library/library.svelte.ts';
 import { UnauthorizedError } from '#lib/library/source.ts';
-import { refusal, startingSize, type CoverUpload } from './size.ts';
+import {
+	estimatedFitBytes,
+	fitPixels,
+	fitted,
+	refusal,
+	startingSize,
+	type CoverUpload
+} from './size.ts';
 import {
 	CoverError,
 	type AlbumCover,
@@ -102,10 +109,12 @@ export class CoverChoice {
 			this.problem = refusedFileWords('unreadable');
 			return false;
 		}
+		const longest = this.cover?.fit ?? fitPixels;
+		const fitBytes = (await fittedBytes(file, size, longest)) ?? estimatedFitBytes(size, longest);
 		this.forget();
-		const upload = { ...size, bytes: file.size, type: file.type };
+		const upload = { ...size, bytes: file.size, type: file.type, fitBytes };
 		this.chosen = { file, upload, url: URL.createObjectURL(file) };
-		this.size = startingSize(upload, this.cover?.fit);
+		this.size = startingSize(upload, longest);
 		return true;
 	}
 
@@ -137,6 +146,37 @@ export class CoverChoice {
 }
 
 /** The browser's read of an image's size, or null for one it can't decode. */
+/**
+ * What Fit's JPEG of `file` weighs, encoded here as the server writes it (its long side at most
+ * `longest`, quality 90), or null where the browser can't. Tens of milliseconds once an image is
+ * chosen, never on the play path.
+ */
+async function fittedBytes(
+	file: Blob,
+	size: { width: number; height: number },
+	longest: number
+): Promise<number | null> {
+	try {
+		const target = fitted(size, longest);
+		const bitmap = await createImageBitmap(file, {
+			resizeWidth: target.width,
+			resizeHeight: target.height,
+			resizeQuality: 'high'
+		});
+		const canvas = new OffscreenCanvas(target.width, target.height);
+		const context = canvas.getContext('2d');
+		if (context !== null) {
+			context.drawImage(bitmap, 0, 0);
+		}
+		bitmap.close();
+		return context === null
+			? null
+			: (await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.9 })).size;
+	} catch {
+		return null;
+	}
+}
+
 async function naturalSize(file: Blob): Promise<{ width: number; height: number } | null> {
 	try {
 		const bitmap = await createImageBitmap(file);

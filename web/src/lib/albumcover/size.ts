@@ -12,6 +12,11 @@ export interface CoverUpload {
 	bytes: number;
 	/** Its media type: `image/jpeg`, `image/png` or `image/webp`. */
 	type: string;
+	/**
+	 * What Fit's JPEG weighs: the browser's own encode at quality 90, or {@link estimatedFitBytes}
+	 * where it can't make one.
+	 */
+	fitBytes: number;
 }
 
 /** The long side Fit makes, as the server says in `fit`. */
@@ -26,7 +31,7 @@ export const mostBytes = 32 * 1024 * 1024;
 /** The media types the server takes. */
 export const uploadTypes = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
-/** About what a photo weighs as a JPEG at quality 90, per pixel. */
+/** About what a photo weighs as a JPEG at quality 90, per pixel: only where no encode can be made. */
 const jpegBytesPerPixel = 0.3;
 
 /** The size Fit makes of an upload: its long side at most `longest`, never larger than it was. */
@@ -51,18 +56,22 @@ export function keepable({ type }: Pick<CoverUpload, 'type'>): boolean {
 }
 
 /**
- * The size the confirm starts on: Fit when the upload is bigger than Fit makes, heavier than
- * {@link heavyBytes} or a WebP, else As uploaded. A cover in every song is paid for in every song,
- * and players read 1200 px well; a small, light image is already what Fit would make, and is kept
- * as it was.
+ * The size the confirm starts on. A WebP is always Fit: it can't be kept as it is. Otherwise Fit
+ * when the upload is bigger than Fit makes or heavier than {@link heavyBytes}, and Fit's JPEG is
+ * lighter than the upload: a cover is paid for in every song, and players read 1200 px well. A
+ * flat image Fit would only make heavier (a large PNG of few colors) is kept as it was, and so is
+ * a small, light one, which is already what Fit would make.
  */
 export function startingSize(upload: CoverUpload, longest = fitPixels): CoverSize {
-	const big = Math.max(upload.width, upload.height) > longest;
-	return big || upload.bytes > heavyBytes || !keepable(upload) ? 'fit' : 'original';
+	if (!keepable(upload)) {
+		return 'fit';
+	}
+	const big = Math.max(upload.width, upload.height) > longest || upload.bytes > heavyBytes;
+	return big && upload.fitBytes < upload.bytes ? 'fit' : 'original';
 }
 
-/** About what Fit's JPEG weighs: what each song grows by. */
-export function fitBytes(
+/** About what Fit's JPEG of a photo weighs, with no encode to measure. */
+export function estimatedFitBytes(
 	upload: Pick<CoverUpload, 'width' | 'height'>,
 	longest = fitPixels
 ): number {

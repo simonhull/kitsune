@@ -22,7 +22,7 @@ const picture = {
 	height: 1200,
 	alpha: false
 };
-const png = { width: 1600, height: 1000, bytes: 2_400_000, type: 'image/png' };
+const png = { width: 1600, height: 1000, bytes: 2_400_000, type: 'image/png', fitBytes: 270_000 };
 
 describe('the menu', () => {
 	it('says how many songs the cover goes into', () => {
@@ -80,7 +80,7 @@ describe('the confirm', () => {
 	});
 
 	it('calls Fit of a small image what it is, and keeps a WebP from As uploaded', () => {
-		const webp = { width: 600, height: 600, bytes: 40_000, type: 'image/webp' };
+		const webp = { width: 600, height: 600, bytes: 40_000, type: 'image/webp', fitBytes: 52_000 };
 		const [fit, kept] = sizeChoices(webp, 1200);
 		expect(fit?.label).toBe('As a JPEG');
 		expect(kept?.off).toBe(true);
