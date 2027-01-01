@@ -1978,6 +1978,7 @@ export function createFixtureSource(options: FixtureOptions = {}): LibrarySource
 			songMs: options.coverMs ?? 150,
 			writes: () => signedIn.canTrash,
 			album: liveAlbum,
+			archive: (id) => art.archiveCover(id),
 			respond: (answer) =>
 				respond(() => {
 					if (role !== 'admin') {

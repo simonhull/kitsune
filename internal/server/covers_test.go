@@ -14,6 +14,7 @@ import (
 
 	"github.com/simonhull/kitsune/api"
 	"github.com/simonhull/kitsune/internal/artwork"
+	"github.com/simonhull/kitsune/internal/events"
 	"github.com/simonhull/kitsune/internal/store"
 )
 
@@ -137,6 +138,9 @@ func TestCoverWriteAndUndo(t *testing.T) {
 	}
 
 	// Small, so a race build renders it quickly: Fit's scaling is the library's and artwork's to test.
+	tap := fx.Events.Subscribe(events.Viewer{UserID: 99}, "")
+	defer fx.Events.Unsubscribe(tap)
+	<-tap.C() // Ready.
 	resp := fx.postCover(t, "", pngCover(t, 300, 300, color.RGBA{R: 180}), "image/png")
 	w := startCover(t, &resp)
 	if w.Kind != store.CoverKindWrite || w.Total != 2 || w.Image == nil || w.Image.Width != 300 || w.Image.MIME != "image/jpeg" {
@@ -144,6 +148,7 @@ func TestCoverWriteAndUndo(t *testing.T) {
 	}
 	done := fx.waitCover(t, w.ID)
 	fx.wantCoverWritten(t, &w, &done)
+	wantLibraryEvent(t, tap, fx.album.ID)
 
 	undoResp := fx.undoCover(t, w.ID)
 	undo := startCover(t, &undoResp)
@@ -240,4 +245,21 @@ func TestCoverOfAnAlbumWithNoSongs(t *testing.T) {
 		t.Errorf("cover = %+v, want why noSongs", c)
 	}
 	fx.postCover(t, "", pngCover(t, 10, 10, color.RGBA{}), "image/png").problem(t, http.StatusUnprocessableEntity)
+}
+
+// wantLibraryEvent waits for a library event naming album, as any write the
+// page shows publishes: it is how the album page learns its cover changed.
+func wantLibraryEvent(t *testing.T, tap *events.Subscription, album string) {
+	t.Helper()
+	deadline := time.After(10 * time.Second)
+	for {
+		select {
+		case ev := <-tap.C():
+			if ev.Kind == events.Library && strings.Contains(string(ev.Data), album) {
+				return
+			}
+		case <-deadline:
+			t.Fatalf("no library event for album %s", album)
+		}
+	}
 }

@@ -13,6 +13,7 @@ import {
 	CoverError,
 	type AlbumCover,
 	type CoverEvent,
+	type CoverFrom,
 	type CoverLeft,
 	type CoverSource,
 	type CoverWrite
@@ -32,6 +33,8 @@ export interface CoverFixtureOptions {
 	/** Whether writes are on: an administrator, with tag writes on. */
 	writes: () => boolean;
 	album: (id: string) => Album | undefined;
+	/** The Cover Art Archive's front an album shows while its songs have none, as its page says. */
+	archive: (id: string) => Picture | undefined;
 	respond: <T>(answer: () => T) => Promise<T>;
 }
 
@@ -40,9 +43,15 @@ interface Kept {
 	write: CoverWrite;
 	left: CoverLeft[];
 	/** What the album showed before it, which its undo puts back. */
-	before: Picture | undefined;
+	before: Shown | undefined;
 	/** The songs it wrote, which its undo takes. */
 	wrote: number;
+}
+
+/** The cover an album shows, and where it comes from. */
+interface Shown {
+	cover: Picture;
+	source: CoverFrom;
 }
 
 /** A stand-in hash, 64 hex digits, new for each upload. */
@@ -68,14 +77,18 @@ export function createCoverFixture(o: CoverFixtureOptions): CoverSource {
 	const heard = new Set<(event: CoverEvent) => void>();
 	const changed = new Set<(albums: string[]) => void>();
 	/** What a write left each album showing: its own cover until one. */
-	const shown = new Map<string, Picture | undefined>();
+	const shown = new Map<string, Shown | undefined>();
 	let made = 0;
 
-	function coverOf(album: Album): Picture | undefined {
+	function coverOf(album: Album): Shown | undefined {
 		if (shown.has(album.id)) {
 			return shown.get(album.id);
 		}
-		return album.artwork === undefined ? undefined : { ...album.artwork, alpha: false };
+		if (album.artwork !== undefined) {
+			return { cover: { ...album.artwork, alpha: false }, source: 'songs' };
+		}
+		const archive = o.archive(album.id);
+		return archive === undefined ? undefined : { cover: archive, source: 'coverartarchive' };
 	}
 
 	function albumOf(id: string): Album {
@@ -162,7 +175,7 @@ export function createCoverFixture(o: CoverFixtureOptions): CoverSource {
 				const cover = coverOf(album);
 				return {
 					album: id,
-					...(cover === undefined ? {} : { cover, source: 'songs' as const }),
+					...cover,
 					songs,
 					...(why === undefined ? {} : { why }),
 					fit: fitPixels
@@ -196,8 +209,8 @@ export function createCoverFixture(o: CoverFixtureOptions): CoverSource {
 			writes.set(write.id, kept);
 			const picture: Picture = {
 				hash,
-				accent: kept.before?.accent ?? '#f28c28',
-				ground: kept.before?.ground ?? '#0a0908',
+				accent: kept.before?.cover.accent ?? '#f28c28',
+				ground: kept.before?.cover.ground ?? '#0a0908',
 				...fittedSize,
 				alpha: false
 			};
@@ -205,7 +218,7 @@ export function createCoverFixture(o: CoverFixtureOptions): CoverSource {
 				kept.wrote = write.written;
 				write.undoable = write.written > 0;
 				if (write.written > 0) {
-					shown.set(id, picture);
+					shown.set(id, { cover: picture, source: 'songs' });
 				}
 			});
 			return { ...write };
